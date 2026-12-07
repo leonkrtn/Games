@@ -278,6 +278,25 @@ Uhr), dafür die Regeln in Node mit festen Zeitpunkten simulieren (`advance(h, t
 zwei Konten: adoptieren (`/api/hai` mit `t: 'adopt'`), Meilen über zwei Partien Tic-Tac-Toe per API sammeln, dann
 reisen. Beim Schrubben mit `touchPath` über den Hai prüfen, dass `scrollY` gleich bleibt.
 
+## Plattformseiten: der Hai (alle Größen)
+
+`hai.cjs` legt zwei Konten mit langen Namen und einen Hai an, verdient per API Münzen und Rekorde, kauft ein und
+fotografiert dann jede Ansicht in allen Größen mit Befunden und Übersichtsblatt: Küche mit Essen, Bad beim Putzen,
+Schlafzimmer mit Kleiderschrank und Tapeten, Nickerchen, Nacht, Spielzimmer, Schatztauchen (laufend und am Ende),
+die vier Minispiele im Vordergrund, Ergebnis, Laden, Weltkarte, weggeschwommen und die Startseite. Tageszeit und
+Werte täuscht es in den Antworten vor (`fake` im Skript); Züge gehen echt an den Server.
+
+```bash
+node .claude/skills/spiel-testen/hai.cjs <scratchpad>/hai                    # alle Phasen
+node .claude/skills/spiel-testen/hai.cjs <scratchpad>/hai laden,memory      # nur diese fotografieren
+```
+
+Jede Größe ist ein eigener Browser mit demselben Konto: Spielen alle gleichzeitig ein Minispiel zu Ende, kostet jede
+Runde Energie, und die letzten lehnt der Server als „zu müde“ ab (400 in der Fehlerliste, die Ergebnisansicht zeigt
+dann keine Münzen). Das ist gewollt und prüft den Fehlerweg. Wischen zwischen den Räumen und Schrubben mit
+`touchDrag` auf `.hai-stage` prüfen (Raum wechselt, `scrollY` bleibt gleich), ohne Bewegung mit
+`reducedMotion: 'reduce'` im Kontext.
+
 ## Plattformseiten: Tagesbild (Testuhr, alle Größen)
 
 Das Tagesbild hängt an der Uhrzeit des Servers (10, 21 und 23 Uhr in Berlin). Abgefangene Antworten reichen dafür

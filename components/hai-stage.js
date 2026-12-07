@@ -1,20 +1,24 @@
-// Die Bühne des Hais: Bühnenbild des Orts, der Hai und alle Bewegungen (Futter fliegt ins Maul, Glas kippt,
-// Flecken wegschrubben, Herzchen, Wegschwimmen). Ohne React: Die Seite (components/Hai.js) baut die Bühne
-// einmal und ruft danach nur Methoden auf, damit laufende Animationen nicht neu starten.
+// Die Bühne des Hais: der Raum, in dem er gerade ist (Küche, Bad, Schlafzimmer, Spielzimmer), der Hai mit seiner
+// Kleidung und alle Bewegungen (Futter fliegt ins Maul, Glas kippt, Flecken wegschrubben, Herzchen, Wegschwimmen,
+// Raumwechsel, Gähnen, Kichern beim Anstupsen, Blick folgt dem Finger). Ohne React: Die Seite (components/Hai.js)
+// baut die Bühne einmal und ruft danach nur Methoden auf, damit laufende Animationen nicht neu starten.
 
-import { shark, stain, SPOTS, FOOD_ART, SPONGE, heart, INK } from './hai-art';
-import { scene, NIGHT } from './hai-orte';
+import { shark, stain, wear, SPOTS, FOOD_ART, SPONGE, heart, INK } from './hai-art';
+import { room } from './hai-zimmer';
+import { ROOMS, growth } from '@/lib/hai';
 
 export const ACTOR = { x: 10, y: 110 };
-const MOUTH = { x: ACTOR.x + 31, y: ACTOR.y + 66 };
-const HEAD = { x: ACTOR.x + 44, y: ACTOR.y + 22 };
+const ORIGIN = { x: 60, y: 100 }; // um diesen Punkt (im Hai) wächst er
+const EYE = { x: 34, y: 47 };
 const FACES = {
   froh: { auge: 'auf', mund: 'froh' },
   mittel: { auge: 'auf', mund: 'mittel' },
   traurig: { auge: 'muede', mund: 'traurig' },
+  muede: { auge: 'schlaefrig', mund: 'mittel' },
   schlaf: { auge: 'zu', mund: 'schlaf' },
   weg: { auge: 'auf', mund: 'mittel' },
 };
+const roomIndex = (id) => ROOMS.findIndex((r) => r.id === id);
 // Krümel in der Farbe des Essens, Tropfen in der Farbe des Getränks
 const CRUMB = {
   fischstaebchen: '#dc9b3f',
@@ -67,10 +71,10 @@ const at = (p, extra = '') => `translate(${p.x}px, ${p.y}px) ${extra}`;
  * Baut die Bühne in `host`. onScrubbed() meldet, dass beim Putzen alle Flecken weg sind.
  * Rückgabe: Methoden zum Steuern, siehe unten.
  */
-export function createStage(host, { onScrubbed } = {}) {
+export function createStage(host, { onScrubbed, onTap, onSwipe } = {}) {
   host.innerHTML = `<svg class="hai-stage" viewBox="0 0 360 260" aria-hidden="true">
-<svg class="hai-backdrop" width="360" height="260" viewBox="0 0 360 260"><g class="hai-scene"></g><g class="hai-scene-old"></g><g class="hai-night">${NIGHT}</g></svg>
-<g class="hai-actor" transform="translate(${ACTOR.x} ${ACTOR.y})"><g class="hai-swim"><g class="hai-bob">${shark()}</g></g></g>
+<svg class="hai-backdrop" width="360" height="260" viewBox="0 0 360 260" style="overflow:hidden"><g class="hai-rooms-old"></g><g class="hai-rooms"></g><rect class="hai-dim" width="360" height="260" fill="#17202a"/></svg>
+<g class="hai-actor" transform="translate(${ACTOR.x} ${ACTOR.y})"><g class="hai-grow"><g class="hai-swim"><g class="hai-bob">${shark()}</g></g></g></g>
 <g class="hai-zzz">${[0, 1, 2].map((i) => `<text x="${ACTOR.x + 70 + i * 12}" y="${ACTOR.y + 4 - i * 14}" style="animation-delay:${i * 0.8}s">Z</text>`).join('')}</g>
 <g class="hai-fx"></g>
 </svg>`;
@@ -78,12 +82,22 @@ export function createStage(host, { onScrubbed } = {}) {
   const $ = (sel) => svg.querySelector(sel);
   const fx = $('.hai-fx');
   const swim = $('.hai-swim');
+  const grow = $('.hai-grow');
+  const eyes = $('.hai-eyes');
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ctl = new AbortController();
+  const signal = ctl.signal;
 
-  let state = { place: null, mood: 'froh', stains: [], away: false, night: false };
+  let state = { room: null, tapete: {}, place: null, mood: 'froh', stains: [], away: false, night: false, nap: false, outfit: {}, level: 1 };
   let busy = 0; // laufende Animationen mit eigenem Gesicht
   let cleaning = null;
+  let scale = 1;
+
+  // Punkte im Hai (wie in hai-art.js gezeichnet) → Bühne, mit Wachstum
+  const pt = (x, y) => ({ x: ACTOR.x + ORIGIN.x + (x - ORIGIN.x) * scale, y: ACTOR.y + ORIGIN.y + (y - ORIGIN.y) * scale });
+  const inShark = (p) => ({ x: (p.x - ACTOR.x - ORIGIN.x) / scale + ORIGIN.x, y: (p.y - ACTOR.y - ORIGIN.y) / scale + ORIGIN.y });
+  const mouth = () => pt(31, 66);
+  const head = () => pt(44, 22);
 
   const face = ({ auge, mund }) => {
     if (auge) svg.dataset.auge = auge;
@@ -109,14 +123,14 @@ export function createStage(host, { onScrubbed } = {}) {
     if (reduced()) return;
     for (let i = 0; i < n; i++) {
       const g = node(fx, '', heart(0, 0, 1.3));
-      const x = HEAD.x - 10 + i * 14;
+      const x = head().x - 10 + i * 14;
       const sway = i % 2 ? 8 : -8;
       done(
         g.animate(
           [
-            { transform: at({ x, y: HEAD.y }, 'scale(.3)'), opacity: 0 },
-            { transform: at({ x: x + sway, y: HEAD.y - 22 }, 'scale(1)'), opacity: 1, offset: 0.3 },
-            { transform: at({ x: x - sway, y: HEAD.y - 58 }, 'scale(.9)'), opacity: 0 },
+            { transform: at({ x, y: head().y }, 'scale(.3)'), opacity: 0 },
+            { transform: at({ x: x + sway, y: head().y - 22 }, 'scale(1)'), opacity: 1, offset: 0.3 },
+            { transform: at({ x: x - sway, y: head().y - 58 }, 'scale(.9)'), opacity: 0 },
           ],
           { duration: 1300, delay: i * 130, easing: ARRIVE, fill: 'both' },
         ),
@@ -210,25 +224,56 @@ export function createStage(host, { onScrubbed } = {}) {
 
   const api = {
     svg,
-    /** Zustand zeigen: { place, mood, stains: [Stellen], away, night }. first = Auftakt beim Öffnen. */
+    /**
+     * Zustand zeigen: { room, tapete: { Raum: id }, place, mood, stains: [Stellen], away, night, nap, outfit, level }.
+     * first = Auftakt beim Öffnen.
+     */
     update(next, { first = false } = {}) {
       const prev = state;
       state = { ...state, ...next };
-      if (state.place !== prev.place) {
-        const old = $('.hai-scene');
-        const leaving = $('.hai-scene-old');
-        if (prev.place && !reduced()) {
-          leaving.innerHTML = old.innerHTML;
-          done(leaving.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' })).then(() => {
-            leaving.innerHTML = '';
+      const tapete = state.tapete?.[state.room];
+      if (state.room !== prev.room || tapete !== prev.tapete?.[prev.room] || state.place !== prev.place) {
+        const now = $('.hai-rooms');
+        const old = $('.hai-rooms-old');
+        const moved = prev.room && state.room !== prev.room && !reduced();
+        if (moved) {
+          const dir = Math.sign(roomIndex(state.room) - roomIndex(prev.room)) || 1;
+          old.getAnimations().forEach((a) => a.cancel());
+          old.innerHTML = now.innerHTML;
+          now.innerHTML = room(state.room, { tapete, place: state.place });
+          const opts = { duration: 420, easing: PATH, fill: 'forwards' };
+          done(old.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * 360}px)` }], opts)).then(() => {
+            old.innerHTML = '';
+            old.getAnimations().forEach((a) => a.cancel());
           });
-          done(swim.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0)' }], { duration: 520, easing: 'ease-in-out' }));
+          now.animate([{ transform: `translateX(${dir * 360}px)` }, { transform: 'translateX(0)' }], { duration: 420, easing: PATH });
+          swim.animate(
+            [{ transform: 'translate(0, 0) rotate(0deg)' }, { transform: `translate(${dir * 10}px, -12px) rotate(${dir * -3}deg)` }, { transform: 'translate(0, 0) rotate(0deg)' }],
+            { duration: 520, easing: 'ease-in-out' },
+          );
+        } else {
+          if (prev.room === state.room && prev.place && state.place !== prev.place && !reduced())
+            now.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+          now.innerHTML = room(state.room, { tapete, place: state.place });
         }
-        old.innerHTML = scene(state.place);
       }
+      svg.dataset.room = state.room;
       svg.dataset.nacht = state.night ? '1' : '';
+      svg.dataset.licht = state.nap ? 'aus' : 'an';
       svg.dataset.schlaf = state.mood === 'schlaf' && !state.away ? '1' : '';
+      svg.dataset.muede = state.mood === 'muede' ? '1' : '';
       if (!cleaning && state.stains.join() !== prev.stains.join()) setStains(state.stains);
+      for (const slot of ['kopf', 'augen', 'hals']) {
+        if ((state.outfit?.[slot] ?? '') === (prev.outfit?.[slot] ?? '') && !first) continue;
+        const g = $(`.hai-wear-${slot}`);
+        g.innerHTML = wear(slot, state.outfit);
+        if (!first && state.outfit?.[slot] && !reduced())
+          g.animate([{ opacity: 0, transform: 'translateY(-14px) scale(1.15)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: ARRIVE });
+      }
+      if (state.level !== prev.level || first) {
+        scale = growth(state.level);
+        grow.setAttribute('transform', `translate(${ORIGIN.x} ${ORIGIN.y}) scale(${scale}) translate(${-ORIGIN.x} ${-ORIGIN.y})`);
+      }
       if (state.away !== prev.away) {
         if (state.away) {
           if (!first && !reduced()) {
@@ -249,11 +294,45 @@ export function createStage(host, { onScrubbed } = {}) {
       }
     },
 
+    /** Neue Stufe: er wächst sichtbar, Sterne und Herzchen. */
+    async levelUp() {
+      busy++;
+      try {
+        face({ auge: 'froh', mund: 'auf' });
+        if (!reduced()) {
+          sparkle(pt(70, 40), 8, 80);
+          await done(swim.animate([{ transform: 'scale(1)' }, { transform: 'scale(.9, 1.1) translateY(-8px)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 900, easing: ARRIVE }));
+          hearts(4);
+          await wait(500);
+        } else await wait(900);
+      } finally {
+        busy--;
+        restFace();
+      }
+    },
+
+    /** Angestupst: kichert und wackelt (nur hier, ohne Server). */
+    async poke() {
+      if (busy || cleaning || state.away || state.mood === 'schlaf') return false;
+      busy++;
+      try {
+        face({ auge: 'froh', mund: 'froh' });
+        if (!reduced())
+          await done(swim.animate([0, -6, 5, -4, 3, 0].map((d, i) => ({ transform: `rotate(${d}deg) translateY(${i % 2 ? -4 : 0}px)` })), { duration: 600, easing: 'ease-in-out' }));
+        if (Math.random() < 0.5) hearts(2);
+        await wait(reduced() ? 600 : 300);
+      } finally {
+        busy--;
+        restFace();
+      }
+      return true;
+    },
+
     /** Futter fliegt von `from` (Bildschirmpunkt) ins Maul. result = Promise der Server-Antwort. */
     async feed(item, from, result) {
       busy++;
       const start = from ? toStage(from.x, from.y) : { x: 230, y: 300 };
-      const end = { x: MOUTH.x + 4, y: MOUTH.y - 2 };
+      const end = { x: mouth().x + 4, y: mouth().y - 2 };
       const g = flyer(item);
       try {
         if (!reduced()) {
@@ -290,7 +369,7 @@ export function createStage(host, { onScrubbed } = {}) {
     async drink(item, from, result) {
       busy++;
       const start = from ? toStage(from.x, from.y) : { x: 230, y: 300 };
-      const end = { x: MOUTH.x - 12, y: MOUTH.y - 14 };
+      const end = { x: mouth().x - 12, y: mouth().y - 14 };
       const g = flyer(item);
       try {
         if (!reduced()) {
@@ -310,7 +389,7 @@ export function createStage(host, { onScrubbed } = {}) {
           const liquid = g.querySelector('.hai-liquid');
           liquid?.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.1)' }], { duration: 900, easing: 'ease-in-out', fill: 'forwards' });
           for (let i = 0; i < 3; i++) {
-            crumbs(item, { x: MOUTH.x + 2, y: MOUTH.y }, 1);
+            crumbs(item, { x: mouth().x + 2, y: mouth().y }, 1);
             await done(swim.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.025, .975)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-in-out' }));
           }
           face({ mund: 'mittel' });
@@ -332,11 +411,11 @@ export function createStage(host, { onScrubbed } = {}) {
       busy++;
       try {
         if (kind === 'putzen') {
-          sparkle({ x: ACTOR.x + 80, y: ACTOR.y + 50 }, 6, 60);
+          sparkle(pt(80, 50), 6, 60);
           await react(null);
         } else if (item) {
           const g = flyer(item);
-          const p = { x: MOUTH.x + 4, y: MOUTH.y - 2 };
+          const p = { x: mouth().x + 4, y: mouth().y - 2 };
           g.style.transform = at(p, 'scale(.8)');
           face({ mund: 'auf' });
           await wait(reduced() ? 400 : 260);
@@ -388,12 +467,11 @@ export function createStage(host, { onScrubbed } = {}) {
       const finish = () => {
         if (cleaning.finished) return;
         cleaning.finished = true;
-        sparkle({ x: ACTOR.x + 80, y: ACTOR.y + 50 }, 8, 70);
+        sparkle(pt(80, 50), 8, 70);
         onScrubbed?.();
       };
       const scrub = (p, dist) => {
-        const lx = p.x - ACTOR.x;
-        const ly = p.y - ACTOR.y;
+        const { x: lx, y: ly } = inShark(p);
         for (const [i, d] of dirt) {
           const s = SPOTS[i];
           if (Math.hypot(lx - s.x, ly - s.y) > s.r + 16) continue;
@@ -402,7 +480,7 @@ export function createStage(host, { onScrubbed } = {}) {
           if (left <= 0) {
             dirt.delete(i);
             if (el) el.style.opacity = '0';
-            sparkle({ x: ACTOR.x + s.x, y: ACTOR.y + s.y }, 3, 14);
+            sparkle(pt(s.x, s.y), 3, 14);
           } else {
             dirt.set(i, left);
             if (el) el.style.opacity = String(Math.max(0.15, left));
@@ -456,7 +534,7 @@ export function createStage(host, { onScrubbed } = {}) {
       for (const i of [...dirt.keys()]) {
         if (!cleaning) return;
         const s = SPOTS[i];
-        const p = { x: ACTOR.x + s.x, y: ACTOR.y + s.y };
+        const p = pt(s.x, s.y);
         if (!reduced()) {
           await done(sponge.animate([{ transform: sponge.style.transform || at(p) }, { transform: at(p, 'rotate(-12deg)') }], { duration: 260, easing: PATH, fill: 'forwards' }));
           sponge.style.transform = at(p, 'rotate(-12deg)');
@@ -487,9 +565,68 @@ export function createStage(host, { onScrubbed } = {}) {
 
     destroy() {
       api.stopCleaning();
+      clearTimeout(yawnTimer);
       ctl.abort();
       host.innerHTML = '';
     },
   };
+
+  // Gähnen, wenn er müde ist (ab und zu, nur wenn gerade nichts anderes läuft)
+  let yawnTimer = null;
+  const yawn = () => {
+    yawnTimer = setTimeout(async () => {
+      if (state.mood === 'muede' && !busy && !cleaning && !reduced() && document.visibilityState === 'visible') {
+        busy++;
+        face({ auge: 'zu', mund: 'gaehn' });
+        await done(swim.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03, .97) translateY(2px)' }, { transform: 'scale(1)' }], { duration: 1300, easing: 'ease-in-out' }));
+        busy--;
+        restFace();
+      }
+      yawn();
+    }, 5000 + Math.random() * 5000);
+  };
+  yawn();
+
+  // Blick folgt dem Finger bzw. der Maus; Tippen auf den Hai oder auf Möbel; Wischen wechselt den Raum
+  const look = (e) => {
+    if (state.mood === 'schlaf' || cleaning) return;
+    const p = inShark(toStage(e.clientX, e.clientY));
+    const dx = p.x - EYE.x;
+    const dy = p.y - EYE.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const k = Math.min(1.8, d / 30) / d;
+    eyes.setAttribute('transform', `translate(${(dx * k).toFixed(2)} ${(dy * k).toFixed(2)})`);
+  };
+  svg.addEventListener('pointermove', look, { signal });
+  svg.addEventListener('pointerleave', () => eyes.removeAttribute('transform'), { signal });
+  let start = null;
+  svg.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (cleaning) return;
+      start = { x: e.clientX, y: e.clientY, t: performance.now(), target: e.target };
+      look(e);
+    },
+    { signal },
+  );
+  svg.addEventListener(
+    'pointerup',
+    (e) => {
+      if (!start || cleaning) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      const target = start.target;
+      start = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) return onSwipe?.(dx < 0 ? 1 : -1);
+      if (Math.hypot(dx, dy) > 10) return;
+      const tap = target.closest?.('[data-tap]')?.dataset.tap;
+      if (tap) return onTap?.(tap);
+      if (target.closest?.('.hai-figure')) {
+        api.poke().then((ok) => ok && onTap?.('hai'));
+      }
+    },
+    { signal },
+  );
+  svg.addEventListener('pointercancel', () => (start = null), { signal });
   return api;
 }

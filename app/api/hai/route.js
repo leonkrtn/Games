@@ -4,7 +4,8 @@ import { readRequest, errorResponse } from '@/lib/http';
 import { getStore } from '@/lib/store';
 import { sendPushes } from '@/lib/push';
 
-// Der gemeinsame Hai: { t: 'get' | 'adopt' | 'essen' | 'trinken' | 'putzen' | 'reise' | 'name' | 'freilassen', ... }
+// Der gemeinsame Hai: { t: 'get' | 'adopt' | 'essen' | 'trinken' | 'putzen' | 'reise' | 'name' | 'licht' | 'kaufen'
+//   | 'anziehen' | 'tapete' | 'minispiel' | 'schatz-start' | 'schatz' | 'schatz-ende' | 'freilassen', ... } (lib/hai-server.js)
 export async function POST(request) {
   const { msg, user, error } = await readRequest(request);
   if (error) return error;

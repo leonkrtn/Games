@@ -71,7 +71,14 @@ Passend zur Plattform (siehe `CLAUDE.md`, „Gestaltung der Plattform“ und „
 - **Kein `clipPath`, `mask` oder `pattern` mit `id`**, wenn dieselbe Zeichnung mehrfach auf der Seite steht:
   Alle verweisen auf die erste Definition, und ist die versteckt (`display: none`, z.B. eine verdeckte
   Ansicht oder die Vorschau), greift sie nirgends. Schraffuren selbst auf das Rechteck zuschneiden
-  (`hatch` in `games/kunstkritik.js`).
+  (`hatch` in `games/kunstkritik.js`). Geht es nicht ohne (rundes Bullauge), jeder Kopie eine eigene id aus einem
+  Zähler geben (`windowView` in `components/hai-zimmer.js`; beim Raumwechsel stehen kurz zwei Räume nebeneinander).
+- **Ausschnitt einer anderen Zeichnung** (Fenster, durch das man eine Landschaft sieht): ein inneres `<svg x y width
+  height viewBox="…" preserveAspectRatio="xMidYMid slice" style="overflow:hidden">`. Das `style` ist nötig, denn
+  `raster.cjs` stellt alle `svg` auf `overflow: visible`, und die Landschaft ragt in der Vorschau sonst aus dem Fenster.
+- **Zeichnungen in einem `<canvas>`** (Minispiele mit vielen bewegten Dingen): das SVG als Bild laden
+  (`data:image/svg+xml`, doppelt so groß gerastert, `img.decode()` abwarten) und mit `drawImage` zeichnen
+  (`sprite` in `components/hai-spiele.js`). Gesicht oder Kleidung wechseln heißt: ein Bild pro Variante.
 - Teile, die sich bewegen sollen (Schwanz wedelt, Ohr zuckt, Deckel klappt), als eigene Gruppe mit
   `transform-box: fill-box; transform-origin: …` im Spiel-CSS. Nur `transform` und `opacity`
   animieren.

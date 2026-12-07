@@ -8,11 +8,6 @@
 
 /* ---------- Bühne ---------- */
 
-.hai-where {
-  color: var(--muted);
-  font-size: var(--t-sm);
-  margin-top: -6px;
-}
 .hai-stage-wrap {
   border: 2px solid var(--ink);
   border-radius: var(--radius-m);
@@ -25,6 +20,15 @@
   overflow: visible;
   -webkit-user-select: none;
   user-select: none;
+  touch-action: pan-y; /* waagerecht wischen wechselt den Raum, senkrecht scrollt die Seite */
+}
+.hai-stage .hai-hit,
+.hai-stage .hai-figure {
+  cursor: pointer;
+}
+.hai-stage.putzen .hai-hit,
+.hai-stage.putzen .hai-figure {
+  cursor: none;
 }
 .hai-backdrop {
   border-radius: 2px;
@@ -43,6 +47,8 @@
 .hai-stage[data-auge='froh'] .hai-eye[data-auge='froh'],
 .hai-stage[data-auge='zu'] .hai-eye[data-auge='zu'],
 .hai-stage[data-auge='muede'] .hai-eye[data-auge='muede'],
+.hai-stage[data-auge='schlaefrig'] .hai-eye[data-auge='schlaefrig'],
+.hai-stage[data-mund='gaehn'] .hai-mouth[data-mund='gaehn'],
 .hai-stage[data-mund='froh'] .hai-mouth[data-mund='froh'],
 .hai-stage[data-mund='mittel'] .hai-mouth[data-mund='mittel'],
 .hai-stage[data-mund='traurig'] .hai-mouth[data-mund='traurig'],
@@ -63,6 +69,78 @@
 }
 .hai-stage[data-nacht='1'] .hai-sun {
   opacity: 0;
+}
+
+/* Licht: nachts dunkel, beim Nickerchen (Licht aus) noch dunkler; die Nachttischlampe geht aus */
+.hai-dim {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease-out;
+}
+.hai-stage[data-nacht='1'] .hai-dim {
+  opacity: 0.3;
+}
+.hai-stage[data-licht='aus'] .hai-dim {
+  opacity: 0.48;
+}
+.hai-stage[data-licht='aus'] .hai-actor,
+.hai-stage[data-nacht='1'] .hai-actor {
+  filter: brightness(0.78);
+}
+.hai-lamp-off,
+.hai-stage[data-licht='aus'] .hai-lamp-on,
+.hai-stage[data-nacht='1'] .hai-lamp-on {
+  display: none;
+}
+.hai-stage[data-licht='aus'] .hai-lamp-off,
+.hai-stage[data-nacht='1'] .hai-lamp-off {
+  display: inline;
+}
+.hai-window-night {
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+.hai-stage[data-nacht='1'] .hai-window-night {
+  opacity: 1;
+}
+.hai-eyes {
+  transition: transform 140ms ease-out;
+}
+.hai-drop {
+  transform-box: fill-box;
+  animation: hai-drop 1.6s ease-in infinite;
+}
+.hai-drop:nth-child(odd) {
+  animation-delay: 0.7s;
+}
+.hai-duck {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hai-duck 3s ease-in-out infinite;
+}
+@keyframes hai-drop {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(54px);
+    opacity: 0;
+  }
+}
+@keyframes hai-duck {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -3deg;
+  }
+  50% {
+    translate: 0 -2px;
+    rotate: 3deg;
+  }
 }
 
 /* Leben: atmen, Schwanz und Flosse bewegen, blinzeln */
@@ -193,7 +271,7 @@
 
 .hai-meters {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 .hai-meter {
   display: grid;
@@ -322,6 +400,18 @@
   width: 40px;
   height: 40px;
 }
+.hai-tool .hai-glow {
+  animation: hai-glow 2.4s ease-in-out infinite;
+}
+@keyframes hai-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
 @keyframes hai-nudge {
   0%,
   60%,
@@ -339,6 +429,13 @@
   }
 }
 
+.hai-tools,
+.hai-clean-bar {
+  min-height: 96px; /* Putzleiste und Werkzeuge gleich hoch: darunter rückt nichts */
+}
+.hai-clean-bar {
+  align-content: start;
+}
 .hai-drawer,
 .hai-clean-bar {
   display: grid;
@@ -359,6 +456,7 @@
 }
 .hai-tile {
   appearance: none;
+  position: relative;
   display: grid;
   justify-items: center;
   align-content: start;
@@ -384,15 +482,52 @@
 .hai-tile:active {
   transform: scale(0.96);
 }
+.hai-tile.chosen {
+  border: 2px solid var(--ink);
+  background: var(--wash);
+  padding: 7.5px 3.5px;
+}
+.hai-tile-count {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 1.6em;
+  padding: 1px 4px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--t-sm);
+  line-height: 1.2;
+  text-align: center;
+}
+.hai-tile-wear svg,
+.hai-tile-paper svg {
+  width: 56px;
+  height: 56px;
+}
+.hai-tile-paper svg {
+  height: 44px;
+}
+.hai-wear-row {
+  display: grid;
+  gap: 6px;
+}
+.hai-wear-slot {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
 .hai-tile-pic svg {
   display: block;
   width: 44px;
   height: 44px;
 }
 .hai-tile-name {
+  max-width: 100%;
   font-weight: 700;
   text-align: center;
-  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto; /* „Fischstäbchen“ trennt an der Silbe statt am letzten Buchstaben */
+  overflow-wrap: break-word;
 }
 .hai-tile-tag {
   display: inline-flex;
@@ -785,6 +920,978 @@
 }
 .hai-card-bars > span.low > span {
   background: var(--p1);
+}
+
+/* ---------- Stufe und Münzen ---------- */
+
+.hai-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: -8px;
+}
+.hai-hud-level,
+.hai-hud-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.hai-hud-star,
+.hai-hud-star > span {
+  display: block;
+}
+.hai-hud-star svg,
+.hai-hud-coins .hai-coin svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+.hai-hud-num,
+.hai-hud-count {
+  font: 800 var(--t-lg) / 1 var(--font-display);
+}
+.hai-hud-count {
+  display: inline-block;
+  min-width: 2.4em;
+  text-align: right;
+}
+.hai-hud-count.up {
+  animation: hai-count 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hai-xp {
+  display: block;
+  width: 72px;
+  height: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.hai-xp > span {
+  display: block;
+  height: 100%;
+  background: #e8c547;
+  transform-origin: 0 50%;
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes hai-count {
+  40% {
+    transform: scale(1.25);
+  }
+}
+.hai-fly-coin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+.hai-fly-coin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Räume ---------- */
+
+.hai-roombar {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -8px;
+}
+.hai-room-arrow {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    transform 120ms ease-out;
+}
+.hai-room-arrow:hover {
+  background: var(--wash);
+}
+.hai-room-arrow:active {
+  transform: scale(0.94);
+}
+.hai-room-arrow svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.hai-room-title {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+.hai-room-name {
+  font: 800 var(--t-xl) / 1 var(--font-display);
+  animation: hai-room-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hai-room-dots {
+  display: flex;
+  gap: 6px;
+}
+.hai-room-dots > span {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--ink);
+  transition: background-color 200ms ease-out;
+}
+.hai-room-dots > span.on {
+  background: var(--ink);
+}
+@keyframes hai-room-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hai-notice {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.hai-notice:hover {
+  background: var(--wash);
+}
+.hai-notice-pic {
+  grid-row: span 2;
+}
+.hai-notice-pic svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.hai-notice-go {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ---------- Spielzimmer ---------- */
+
+.hai-games {
+  display: grid;
+  gap: 10px;
+}
+.hai-games-hint {
+  font-size: var(--t-sm);
+}
+.hai-game-list {
+  border-top: 2px solid var(--line);
+}
+.hai-game-list > li {
+  animation: hai-tile-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.hai-game {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    transform 120ms ease-out;
+}
+.hai-game:hover:not(:disabled) {
+  background: var(--wash);
+}
+.hai-game:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.hai-game:disabled {
+  cursor: default;
+}
+.hai-game:disabled .hai-game-pic,
+.hai-game:disabled .hai-game-go {
+  opacity: 0.4;
+}
+.hai-game-pic svg {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+.hai-game:hover:not(:disabled) .hai-game-pic {
+  animation: hai-wiggle 600ms ease-in-out;
+}
+.hai-game-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.hai-game-name {
+  font: 800 var(--t-lg) / 1.05 var(--font-display);
+}
+.hai-game-desc {
+  font-size: var(--t-sm);
+}
+.hai-game-rec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  font-size: var(--t-sm);
+}
+.hai-game-rec > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hai-game-rec .lead {
+  font-weight: 700;
+}
+.hai-game-rec .num {
+  font-size: 1.1em;
+}
+.hai-game-go svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+@keyframes hai-wiggle {
+  30% {
+    transform: rotate(-8deg) scale(1.06);
+  }
+  60% {
+    transform: rotate(6deg) scale(1.06);
+  }
+}
+
+/* Schatztauchen */
+.hai-schatz {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 2px solid var(--line);
+}
+.hai-schatz-intro {
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+.hai-schatz-pic svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+.hai-schatz-text {
+  display: grid;
+  gap: 6px;
+}
+.hai-schatz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.hai-schatz-found {
+  display: flex;
+  gap: 4px;
+}
+.hai-schatz-chest svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+.hai-schatz-chest:not(.on) {
+  opacity: 0.3;
+}
+.hai-schatz-chest.on {
+  animation: hai-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hai-schatz-status {
+  font-weight: 700;
+  min-height: 2.6em;
+  line-height: 1.3;
+}
+.hai-schatz-air {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hai-schatz-air-label {
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+.hai-schatz-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hai-schatz-bubbles > span {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  transition:
+    transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 300ms ease-out;
+  transform: scale(0.6);
+  opacity: 0.3;
+}
+.hai-schatz-bubbles > span.on {
+  background: #a9cde3;
+  transform: none;
+  opacity: 1;
+}
+.hai-schatz-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 384px);
+  padding: 6px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-m);
+  background: #7fa9c4;
+}
+.hai-sz-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-m);
+  font: 800 var(--t-lg) / 1 var(--font-display);
+}
+.hai-sz-cell.sand {
+  appearance: none;
+  padding: 0;
+  background: #ecd08f;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    transform 120ms ease-out;
+}
+.hai-sz-cell.sand:hover:not(:disabled) {
+  background: #f4e1b2;
+}
+.hai-sz-cell.sand:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.hai-sz-cell.sand:disabled {
+  cursor: default;
+}
+.hai-sz-cell.sand::after {
+  content: '';
+  width: 34%;
+  height: 12%;
+  border-radius: 50%;
+  background: #d9b86c;
+}
+.hai-sz-cell.digging {
+  animation: hai-digging 500ms ease-in-out infinite;
+}
+.hai-sz-cell.dug {
+  background: #dceef5;
+}
+.hai-sz-cell.near {
+  color: var(--p1);
+}
+.hai-sz-cell.chest {
+  background: #f6dc7a;
+}
+.hai-sz-cell.dug::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  background: var(--ink);
+}
+.hai-sz-cell.dug[data-by='me']::before {
+  background: var(--p1);
+}
+.hai-sz-cell.enter > * {
+  animation: hai-dig 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hai-sz-cell.chest.enter > * {
+  animation: hai-treasure 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hai-sz-chest svg {
+  display: block;
+  width: 86%;
+  height: auto;
+  margin: auto;
+}
+.hai-sz-chest {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+.hai-sz-cell.missed {
+  background: #ecd08f;
+}
+.hai-sz-cell.missed > * {
+  animation: hai-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(300ms + var(--d, 0ms));
+}
+.hai-schatz.won .hai-sz-cell.chest > * {
+  animation: hai-treasure 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hai-schatz-actions {
+  gap: 16px;
+}
+@keyframes hai-dig {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hai-treasure {
+  0% {
+    opacity: 0;
+    transform: translateY(40%) scale(0.4);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-14%) scale(1.25);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes hai-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hai-digging {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-4deg) scale(0.95);
+  }
+  75% {
+    transform: rotate(4deg) scale(0.95);
+  }
+}
+
+/* ---------- Minispiel im Vordergrund ---------- */
+
+.hai-play-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: var(--paper);
+  animation: hai-layer-in 260ms ease-out both;
+}
+.hai-play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* sonst macht die Kopfzeile die Spalte breiter als das Handy */
+  gap: 10px;
+  width: min(480px, 100%);
+  margin: 0 auto;
+}
+.hai-play-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.hai-play-title {
+  min-width: 0;
+  font: 800 var(--t-xl) / 1.15 var(--font-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hai-play-best {
+  grid-column: 1 / -1;
+  min-width: 0;
+  font-size: var(--t-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hai-play-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hai-play-stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.hai-play-host {
+  display: grid;
+  justify-items: center;
+}
+.hai-result {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.82);
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+.hai-result.shown {
+  opacity: 1;
+}
+.hai-result-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(320px, 100%);
+  padding: 18px 16px 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  text-align: center;
+  animation: hai-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hai-result-score {
+  display: grid;
+  justify-items: center;
+  font-weight: 700;
+}
+.hai-result-score .num {
+  font: 800 var(--t-4xl) / 1 var(--font-display);
+}
+.hai-result-record,
+.hai-result-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.hai-result-record {
+  animation: hai-pop 380ms 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hai-result-coins {
+  animation: hai-pop 380ms 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hai-result-star svg,
+.hai-result-coins .hai-coin svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+.hai-result-note {
+  font-size: var(--t-sm);
+}
+.hai-result-actions {
+  justify-content: center;
+  gap: 10px;
+}
+@keyframes hai-layer-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hai-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Die Minispiele selbst (components/hai-spiele.js) */
+.hs-canvas-wrap {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.hs-canvas {
+  display: block;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-m);
+  touch-action: none; /* der Finger steuert den Hai, die Seite scrollt hier nicht */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.hs-start {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  min-width: 120px;
+  font-size: var(--t-lg);
+}
+.hs-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-weight: 700;
+}
+.hs-bar b {
+  font: 800 var(--t-xl) / 1 var(--font-display);
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: right;
+}
+
+.hs-memory,
+.hs-koralle {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  width: min(420px, 100%);
+}
+.hs-mem-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.hs-card {
+  appearance: none;
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 500px;
+  cursor: pointer;
+  animation: hs-deal 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.hs-card-in {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-card.up .hs-card-in {
+  transform: rotateY(180deg);
+}
+.hs-card-back,
+.hs-card-front {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-m);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.hs-card-back {
+  background: #3a6b98;
+}
+.hs-card-back svg {
+  width: 100%;
+  height: 100%;
+}
+.hs-card-front {
+  background: color-mix(in srgb, var(--c) 18%, white);
+  transform: rotateY(180deg);
+}
+.hs-card-front svg {
+  width: 82%;
+  height: 82%;
+}
+.hs-card:hover:not(.up) .hs-card-in {
+  transform: translateY(-3px);
+}
+.hs-card:active:not(.up) .hs-card-in {
+  transform: scale(0.95);
+}
+.hs-card.found {
+  cursor: default;
+}
+.hs-card.found .hs-card-front {
+  animation: hs-found 520ms 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hs-card.miss {
+  animation: hs-miss 300ms ease-in-out;
+}
+.hs-memory.done .hs-card .hs-card-front {
+  animation: hs-wave 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes hs-deal {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) rotate(-8deg) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hs-found {
+  0% {
+    transform: rotateY(180deg) scale(1);
+  }
+  45% {
+    transform: rotateY(180deg) scale(1.12);
+  }
+  100% {
+    transform: rotateY(180deg) scale(1);
+  }
+}
+@keyframes hs-wave {
+  50% {
+    transform: rotateY(180deg) translateY(-10%) scale(1.06);
+  }
+}
+@keyframes hs-miss {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.hs-k-status {
+  min-width: 0;
+}
+.hs-k-pads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.hs-pad {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--c) 16%, white);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease-out,
+    transform 140ms ease-out;
+  animation: hs-deal 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.hs-pad:disabled {
+  cursor: default;
+}
+.hs-pad svg {
+  width: 58%;
+  height: 58%;
+  transition: transform 140ms ease-out;
+}
+.hs-pad:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.hs-pad.lit {
+  background: color-mix(in srgb, var(--c) 70%, white);
+  transform: scale(1.04);
+}
+.hs-pad.lit svg {
+  transform: scale(1.18) rotate(-6deg);
+}
+.hs-pad.wrong {
+  background: color-mix(in srgb, var(--p1) 35%, white);
+  animation: hs-miss 300ms ease-in-out 2;
+}
+.hs-koralle[data-phase='hoeren'] .hs-k-status {
+  color: var(--muted);
+}
+.hs-koralle.good .hs-k-pads {
+  animation: hs-good 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes hs-good {
+  40% {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- Laden ---------- */
+
+.hai-shop {
+  display: grid;
+  gap: 22px;
+}
+.hai-shop-note {
+  min-height: 2.6em;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.hai-shop-section {
+  display: grid;
+  gap: 10px;
+}
+.hai-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+.hai-shop-tile {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius-m);
+  text-align: center;
+  animation: hai-tile-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.hai-shop-tile.locked .hai-shop-pic {
+  opacity: 0.35;
+}
+.hai-shop-tile.bought .hai-shop-pic {
+  animation: hai-bought 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hai-shop-pic svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+.hai-shop-name {
+  max-width: 100%;
+  font-weight: 700;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.hai-shop-extra {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: 1.3;
+}
+.hai-shop-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  font: 800 var(--t-lg) / 1 var(--font-display);
+}
+.hai-shop-price .muted {
+  font: var(--t-sm) / 1.2 var(--font-body);
+}
+.hai-shop-price.poor {
+  color: var(--p1);
+}
+.hai-shop-price .hai-coin svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.hai-shop-btn {
+  width: 100%;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.hai-tryon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.hai-tryon-pic svg {
+  display: block;
+  width: 130px;
+  height: auto;
+}
+.hai-tryon p {
+  flex: 1 1 12em;
+  font-size: var(--t-sm);
+  min-height: 2.6em;
+}
+@keyframes hai-bought {
+  30% {
+    transform: scale(1.2) rotate(-6deg);
+  }
+  60% {
+    transform: scale(0.95) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hai-drop,
+  .hai-duck,
+  .hai-tool .hai-glow,
+  .hai-room-name,
+  .hai-game-list > li,
+  .hai-game:hover:not(:disabled) .hai-game-pic,
+  .hai-schatz-chest.on,
+  .hai-sz-cell.digging,
+  .hai-sz-cell > *,
+  .hai-schatz.won .hai-sz-cell.chest > *,
+  .hai-play-layer,
+  .hai-result-card,
+  .hai-result-record,
+  .hai-result-coins,
+  .hai-hud-count.up,
+  .hs-card,
+  .hs-card .hs-card-front,
+  .hs-pad,
+  .hs-koralle.good .hs-k-pads,
+  .hai-shop-tile,
+  .hai-shop-tile.bought .hai-shop-pic {
+    animation: none !important;
+  }
+  .hs-card-in,
+  .hai-xp > span,
+  .hai-dim,
+  .hai-window-night,
+  .hai-schatz-bubbles > span,
+  .hai-result {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
