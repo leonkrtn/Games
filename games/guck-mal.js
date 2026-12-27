@@ -13,7 +13,7 @@
 import { setNote, allNoted, notesFor, average, ratePanel, notesHtml, NT_STYLE } from '../lib/noten.js';
 import {
   zehntel, zehntelWort, shuffle, clean, ids, nameOf, isFile, standingsResult,
-  put, frame, waitText, nextHtml, next, standingsHtml, later, photos, forget, CHECK, SP_STYLE,
+  put, frame, waitText, nextHtml, next, standingsHtml, later, photos, forget, ruf, CHECK, SP_STYLE,
 } from '../lib/bausteine.js';
 import { openCamera, CAM_STYLE } from '../lib/kamera.js';
 import { EYE_CAMERA, ROSETTE, viewfinder } from '../lib/spiele-art.js';
@@ -324,7 +324,8 @@ export function present(el, s, game) {
 // ---------- Anzeige ----------
 
 const foto = (id, alt) => `<span class="sp-foto"><img data-foto="${id}" alt="${alt}"></span>`;
-const situation = (s, game) => `<p class="gm-text">${game.esc(s.text)}</p>`;
+const situation = (s, game) => ruf(s.text, game, 'gm-text');
+const schild = (s, game, cls = '') => `<div class="buehne rot gm-schild ${cls}">${situation(s, game)}</div>`;
 
 export function render(el, s, game) {
   const me = game.me;
@@ -355,13 +356,13 @@ const BUILD = {
   idee(b, s, game) {
     const mine = game.me === s.from;
     b.innerHTML = mine
-      ? `<div class="gm-idee"><form data-action="idee" autocomplete="off" class="gm-form">
+      ? `<div class="gm-idee"><form data-action="idee" autocomplete="off" class="gm-form buehne rot wisch">
           <label for="gm-in">Du denkst dir die Situation aus</label>
           <input id="gm-in" name="text" maxlength="${MAX_TEXT}" required placeholder="Dein Essen kommt nicht." enterkeyhint="send">
           <button class="btn primary">Los geht’s</button></form>
           <p class="gm-or">Oder nimm eine von diesen:</p>
           <ul class="gm-ideas">${s.ideas.map((t, i) => `<li class="sp-in" style="--d:${i}"><button type="button">${game.esc(t)}</button></li>`).join('')}</ul></div>`
-      : `<div class="gm-wait"><div class="gm-cam sp-in">${EYE_CAMERA}</div><p class="gm-text">${game.esc(game.name(s.from))} denkt sich eine Situation aus.</p></div>`;
+      : `<div class="gm-wait buehne rot wisch"><div class="gm-cam sp-in">${EYE_CAMERA}</div>${ruf(`${game.name(s.from)} denkt sich eine Situation aus.`, game, 'gm-text')}</div>`;
     for (const btn of b.querySelectorAll('.gm-ideas button')) {
       btn.addEventListener('click', () => {
         b.querySelector('#gm-in').value = btn.textContent;
@@ -374,19 +375,19 @@ const BUILD = {
     const fresh = game.first || game.prev?.phase !== 'knipsen';
     const shot = s.shots[game.me];
     if (game.tv) {
-      b.innerHTML = `<div class="gm-shoot"><div class="gm-cam sp-in">${EYE_CAMERA}</div><div class="gm-say"></div>${tiles(s, game, fresh)}<p class="sp-status"></p></div>`;
+      b.innerHTML = `<div class="gm-shoot"><div class="gm-start buehne rot wisch"><div class="gm-cam sp-in">${EYE_CAMERA}</div><div class="gm-say"></div></div>${tiles(s, game, fresh)}<p class="sp-status"></p></div>`;
       return;
     }
     if (shot.done) {
-      b.innerHTML = `<div class="gm-done">${shot.img ? `<div class="gm-mine sp-in">${foto(shot.img, 'Dein Selfie')}</div>` : ''}
-        <div class="gm-done-text">${s.text ? situation(s, game) : ''}<p class="sp-status" aria-live="polite"></p></div>${tiles(s, game, false)}</div>`;
+      b.innerHTML = `<div class="gm-done buehne rot">${shot.img ? `<div class="gm-mine sp-in">${foto(shot.img, 'Dein Selfie')}</div>` : ''}
+        <div class="gm-done-text">${s.text ? situation(s, game) : ''}</div></div><p class="sp-status" aria-live="polite"></p>${tiles(s, game, false)}`;
       return;
     }
     const time = { 0: 'Du hast so viel Zeit, wie du willst.', 30: 'Dann hast du dreißig Sekunden.', 60: 'Dann hast du eine Minute.' }[s.zeit];
-    b.innerHTML = `<div class="gm-start"><div class="gm-cam ${fresh ? 'sp-in' : ''}">${EYE_CAMERA}</div>
+    b.innerHTML = `<div class="gm-start buehne rot ${fresh ? 'wisch' : ''}"><div class="gm-cam ${fresh ? 'sp-in' : ''}">${EYE_CAMERA}</div>
       <div class="gm-start-text"><div class="gm-say"><p class="gm-rule">Tipp auf Los: Die Kamera geht an, und du siehst die Situation. Mach das Gesicht dazu. ${time}</p></div>
       <div class="row"><button type="button" class="btn primary gm-los">Los</button><button type="button" class="link gm-ohne">Diese Runde ohne Selfie</button></div>
-      <p class="sp-status" aria-live="polite"></p></div></div>${tiles(s, game, fresh)}`;
+      </div></div><p class="sp-status" aria-live="polite"></p>${tiles(s, game, fresh)}`;
     b.querySelector('.gm-los').addEventListener('click', () => startCamera(b, game));
     const skip = b.querySelector('.gm-ohne');
     skip.addEventListener('click', () => {
@@ -402,14 +403,14 @@ const BUILD = {
 
   noten(b, s, game) {
     if (game.tv) {
-      b.innerHTML = `<div class="gm-rate-tv">${situation(s, game)}${wall(s, game)}<p class="sp-status"></p></div>`;
+      b.innerHTML = `<div class="gm-rate-tv">${schild(s, game, 'wisch')}${wall(s, game)}<p class="sp-status"></p></div>`;
     } else {
-      b.innerHTML = `<div class="gm-rate">${situation(s, game)}<div class="gm-panel"></div><p class="sp-status" aria-live="polite"></p></div>`;
+      b.innerHTML = `<div class="gm-rate">${schild(s, game, 'wisch')}<div class="gm-panel"></div><p class="sp-status" aria-live="polite"></p></div>`;
     }
   },
 
   aufloesung(b, s, game) {
-    b.innerHTML = `<div class="gm-reveal" style="--wait:${game.prev?.phase === 'noten' ? s.players.length * 240 + 500 : 0}ms">${situation(s, game)}${wall(s, game, true)}
+    b.innerHTML = `<div class="gm-reveal" style="--wait:${game.prev?.phase === 'noten' ? s.players.length * 240 + 500 : 0}ms">${schild(s, game)}${wall(s, game, true)}
       ${game.tv ? '<div class="sp-next"><p class="sp-status"></p></div>' : `<div class="gm-foot">${standingsHtml(s, game, { fmt: zehntel, gains: s.sums })}${nextHtml(s.round, s.round + 1 >= s.runden)}</div>`}</div>`;
   },
 
@@ -418,8 +419,8 @@ const BUILD = {
       const top = Math.max(...Object.values(r.sums));
       const best = ids(s).filter((id) => top && r.sums[id] === top);
       return `<li><span class="gm-past-text">${game.esc(r.text)}</span><span class="gm-past-best">${best
-        .map((id) => `<span style="color:${game.color(id)}">${game.esc(game.name(id))}</span>`)
-        .join(', ') || 'niemand'} <b class="num">${zehntel(top)}</b></span></li>`;
+        .map((id) => `<span class="gm-past-who" style="--c:${game.color(id)}">${game.esc(game.name(id))}</span>`)
+        .join('') || 'niemand'} <b class="num">${zehntel(top)}</b></span></li>`;
     });
     b.innerHTML = `<div class="gm-end">${standingsHtml(s, game, { fmt: zehntel, winners: s.result.winners, title: 'Endstand' })}
       <section class="gm-past ${rows.length > 5 ? 'long' : ''}"><h3 class="sp-title">Die besten Gesichter</h3><ol>${rows.join('')}</ol><p class="muted gm-gone">Alle Selfies sind gelöscht.</p></section></div>`;
@@ -440,7 +441,7 @@ function wall(s, game, reveal = false) {
         <div class="gm-print">${img ? foto(img, `Selfie von ${game.esc(game.name(id))}`) : `<span class="sp-foto gm-empty">${viewfinder(ids(s).indexOf(id))}</span>`}
           ${reveal ? `<b class="gm-score num">${zehntel(s.sums[id])}</b>` : ''}${reveal && top && s.sums[id] === top ? `<span class="gm-best">${ROSETTE}</span>` : ''}</div>
         <p class="gm-who"><span class="marker"></span><span class="sp-name">${id === game.me ? 'Du' : game.esc(game.name(id))}</span></p>
-        ${reveal ? (img ? notesHtml(notesFor(s.votes, id), game) : '<p class="muted gm-no">Kein Selfie.</p>') : ''}</li>`;
+        ${reveal ? (img ? notesHtml(notesFor(s.votes, id), game) : '<p class="gm-no">Kein Selfie.</p>') : ''}</li>`;
     })
     .join('')}</ul>`;
 }
@@ -536,104 +537,115 @@ function refreshAt(b, s, game) {
 }
 
 export const style = `${SP_STYLE}${NT_STYLE}${CAM_STYLE}
-  .gm-cam { width: 11rem; max-width: 46vw; }
+  .gm-cam { width: 12rem; max-width: 100%; }
   .gm-cam svg { display: block; width: 100%; }
   .ka-iris { animation: gm-look 6s cubic-bezier(.6,0,.2,1) infinite; }
   .ka-lid { transform-box: fill-box; transform-origin: 50% 0; animation: gm-blink 6s ease-in-out infinite; }
-  @keyframes gm-look { 0%, 18% { transform: none; } 24%, 42% { transform: translate(-6px, 2px); } 50%, 66% { transform: translate(6px, 1px); } 74%, 100% { transform: none; } }
-  @keyframes gm-blink { 0%, 46%, 50%, 92%, 96%, 100% { transform: none; } 48%, 94% { transform: scaleY(2.6); } }
+  @keyframes gm-look { 0%, 18% { transform: none; } 24%, 42% { transform: translate(-9px, 1px); } 50%, 66% { transform: translate(9px, 1px); } 74%, 100% { transform: none; } }
+  @keyframes gm-blink { 0%, 46%, 50%, 92%, 96%, 100% { transform: none; } 48%, 94% { transform: scaleY(2.7); } }
 
-  .gm-text { font: 800 var(--t-xl) / 1.05 var(--font-display); overflow-wrap: break-word; text-wrap: balance; }
-  .gm-rule { max-width: 40ch; }
-  .gm-start, .gm-wait { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 24px; }
-  .gm-start-text { flex: 1 1 15em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .gm-say { min-height: 8.7rem; }
-  .gm-start .gm-text { font-size: var(--t-lg); }
-  .gm-start .row { display: grid; justify-items: start; }
-  .gm-los { min-width: 11em; }
-  .gm-wait .gm-text { flex: 1 1 12em; }
-  .gm-start + .gm-tiles { margin-top: 8px; }
+  /* Rote Fläche: Situation, Kamera und Los */
+  .gm-rule { max-width: 40ch; font-size: var(--t-md); line-height: 1.35; font-weight: 600; }
+  .gm-start, .gm-wait { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .gm-start-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .gm-say { min-height: 9.4rem; }
+  .gm-start .row { display: grid; justify-items: start; gap: 8px; }
+  .gm-los { min-width: 11em; min-height: 60px; font: var(--fett) var(--t-lg) / 1.2 var(--font-display); text-transform: uppercase; }
+  .gm-wait { min-height: 21rem; align-content: space-between; }
+  .gm-schild { padding-block: 16px 18px; }
+  @media (min-width: 700px) { .gm-start { grid-template-columns: 15rem minmax(0, 1fr); gap: 28px; align-items: start; } .gm-cam { width: 15rem; } }
 
-  .gm-tiles { display: grid; grid-template-columns: repeat(min(var(--n), 3), minmax(0, 6.4rem)); gap: 14px 16px; }
-  .gm-tiles li { display: grid; gap: 4px; min-width: 0; text-align: center; font-size: var(--t-sm); font-weight: 700; }
-  .gm-tile { position: relative; display: block; aspect-ratio: 4 / 5; perspective: 600px; }
-  .gm-find, .gm-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 480ms cubic-bezier(.2,.8,.2,1); }
+  /* Ein Feld pro Person: Kopf im Sucher, wer fertig ist, dreht sich auf Weiß mit Haken */
+  .gm-tiles { display: grid; grid-template-columns: repeat(min(var(--n), 3), minmax(0, 1fr)); gap: 3px; margin-inline: -16px; }
+  .gm-tiles li { min-width: 0; position: relative; }
+  .gm-tiles li > .sp-name { display: block; padding: 2px 8px; background: var(--c); color: #fff; font: var(--fett) var(--t-base) / 1.55 var(--font-display); text-transform: uppercase; }
+  .gm-tile { position: relative; display: block; aspect-ratio: 1; perspective: 700px; background: var(--c); }
+  .gm-find, .gm-back { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 480ms cubic-bezier(.2,.8,.2,1); }
+  .gm-find { background: var(--c); }
   .gm-find svg { display: block; width: 100%; height: 100%; }
-  .gm-back { display: grid; place-items: center; transform: rotateY(180deg); border: 2px solid var(--ink); border-radius: var(--radius); color: var(--c); background: color-mix(in srgb, var(--c) 12%, white); }
-  .gm-back .sp-check { width: 44%; height: 44%; }
+  .gm-back { display: grid; place-items: center; transform: rotateY(180deg); border: 6px solid var(--c); color: var(--c); background: #fff; }
+  .gm-back .sp-check { width: 58%; height: 58%; }
   .gm-tiles .done .gm-find { transform: rotateY(-180deg); }
   .gm-tiles .done .gm-back { transform: none; }
-  .gm-tiles .done .sp-check path { stroke-dashoffset: 0; transition: stroke-dashoffset 320ms cubic-bezier(.2,.8,.2,1) 320ms; }
-  .gm-tiles .deal { animation: sp-in 420ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 80ms + 160ms); }
+  .gm-tiles .done .sp-check path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 320ms cubic-bezier(.2,.8,.2,1) 320ms; }
+  .gm-tiles .deal { animation: sp-in 420ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 80ms + 260ms); }
   .su-kopf { transform-box: fill-box; transform-origin: 50% 100%; }
   .gm-tiles .busy .su-kopf { animation: gm-pose 1.5s cubic-bezier(.6,0,.2,1) infinite alternate; }
   @keyframes gm-pose { 0%, 20% { transform: rotate(-5deg); } 80%, 100% { transform: rotate(6deg); } }
+  @media (min-width: 700px) { .gm-tiles { margin-inline: 0; grid-template-columns: repeat(min(var(--n), 6), minmax(0, 11rem)); } }
 
   .gm-done { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .gm-mine { width: min(100%, 13rem); }
-  .gm-done-text { display: grid; gap: 10px; align-content: start; }
-  @media (min-width: 420px) { .gm-done:has(.gm-mine) { grid-template-columns: 11rem minmax(0, 1fr); } .gm-done .gm-tiles { grid-column: 1 / -1; } }
+  .gm-done:has(.gm-mine) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .gm-done .gm-text { font-size: clamp(1.3rem, calc(2.4rem - var(--len, 30) * .018rem), 2.1rem); }
 
-  .gm-idee, .gm-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .gm-form { max-width: 34rem; }
-  .gm-form label { margin-bottom: -6px; font-size: var(--t-base); }
+  .gm-idee, .gm-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .gm-form label { margin: 0; font: var(--fett) var(--t-xl) / 1.14 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+  .gm-form input { background: #fff; color: #0c0c0c; border-color: #0c0c0c; }
   .gm-form .btn { justify-self: start; }
-  .gm-or { margin-top: 10px; color: var(--muted); }
-  .gm-ideas li { border-top: 1px solid var(--hairline); }
-  .gm-ideas button { width: 100%; min-height: 48px; padding: 10px 0; border: 0; background: none; text-align: left; color: inherit; font: 700 var(--t-base) / 1.3 var(--font-body); cursor: pointer; }
-  .gm-ideas button:hover { background: var(--wash); }
+  .gm-or { margin-top: 4px; font-weight: 700; }
+  .gm-ideas li { border-top: 3px solid var(--ink); }
+  .gm-ideas li:last-child { border-bottom: 3px solid var(--ink); }
+  .gm-ideas button { width: 100%; min-height: 52px; padding: 11px 0; border: 0; background: none; text-align: left; color: inherit; font: 700 var(--t-base) / 1.3 var(--font-body); cursor: pointer; transition: transform 160ms ease-out; }
+  .gm-ideas button:hover { background: var(--ink); color: var(--paper); box-shadow: -12px 0 0 var(--ink), 12px 0 0 var(--ink); }
 
-  .gm-rate, .gm-rate-tv, .gm-reveal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .gm-rate, .gm-rate-tv, .gm-reveal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .gm-rate .nt-stage { width: min(100%, 21rem, 40vh); }
-  .gm-who { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-weight: 700; min-width: 0; }
-  .gm-who .marker { flex: none; color: var(--c); }
-  .gm-rate .nt-chip img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--wash); }
-  @media (min-width: 560px) { .gm-rate .nt { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 24px; } .gm-rate .nt-scale { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .gm-who { min-width: 0; padding: 1px 10px; background: var(--c); color: #fff; font: var(--fett) var(--t-md) / 1.55 var(--font-display); text-transform: uppercase; display: flex; }
+  .gm-who .marker { display: none; }
+  .gm-rate .nt-chip img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #dcdcdc; }
+  @media (min-width: 560px) { .gm-rate .nt { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 24px; } .gm-rate .nt-scale { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-inline: 0; } }
 
-  .gm-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 15rem)); gap: 18px 16px; }
-  .gm-wall li { min-width: 0; display: grid; gap: 4px; align-content: start; }
+  /* Alle Gesichter als Wand: Rahmen in der Farbe der Person, die Note als Stempel darauf */
+  .gm-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 3px; }
+  .gm-wall li { min-width: 0; display: grid; gap: 6px; align-content: start; }
   .gm-print { position: relative; }
-  .gm-print .sp-foto { border-color: var(--ink); }
-  .gm-empty svg { display: block; width: 100%; aspect-ratio: 4 / 5; opacity: .35; }
-  .gm-score { position: absolute; right: -4px; bottom: -8px; min-width: 2em; padding: .06em .22em; text-align: center; border: 3px solid var(--ink); border-radius: var(--radius-m); background: var(--paper); color: var(--c); font-size: var(--t-2xl); line-height: 1; }
-  .gm-best { position: absolute; left: -8px; top: -10px; width: 3.2rem; }
-  .gm-no { font-size: var(--t-sm); }
-  .gm-wall .gm-who { margin-top: 10px; }
+  .gm-print .sp-foto { border: 5px solid var(--c); }
+  .gm-empty svg { display: block; width: 100%; aspect-ratio: 4 / 5; opacity: .55; }
+  .gm-score { position: absolute; right: -2px; bottom: -4px; min-width: 1.9em; padding: .04em .2em; text-align: center; background: #fff; color: #0c0c0c; outline: 5px solid var(--c); font: var(--fett) var(--t-2xl) / 1.15 var(--font-display); transform: rotate(-4deg); }
+  .gm-best { position: absolute; left: -8px; top: -12px; width: 4rem; }
+  .gm-no { font-size: var(--t-sm); font-weight: 700; }
+  .gm-wall .gm-who { margin-top: -6px; }
+  .gm-wall:has(.gm-score) .gm-who { padding-right: 5.4rem; }
   .gm-wall.live .gm-score { animation: gm-flip 420ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 240ms + 350ms); }
   .gm-wall.live .nt-notes { animation: gm-fade 260ms ease-out both; animation-delay: calc(var(--k) * 240ms + 560ms); }
   .gm-wall.live .gm-best { animation: gm-stamp 380ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--m) * 240ms + 520ms); }
-  @keyframes gm-flip { from { opacity: 0; transform: perspective(300px) rotateX(-90deg) scale(1.2); } }
+  @keyframes gm-flip { from { opacity: 0; transform: rotate(-4deg) perspective(300px) rotateX(-90deg) scale(1.2); } }
   @keyframes gm-fade { from { opacity: 0; } }
   @keyframes gm-stamp { from { opacity: 0; transform: rotate(-30deg) scale(2.2); } }
   .gm-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 8px; }
 
   .gm-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .gm-past li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
-  .gm-past-text { flex: 1 1 14em; min-width: 0; }
-  .gm-past-best { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+  .gm-past ol { margin-top: 8px; }
+  .gm-past li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 10px 0; border-top: 3px solid var(--ink); }
+  .gm-past-text { flex: 1 1 14em; min-width: 0; font-weight: 700; }
+  .gm-past-best { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; font: var(--fett) var(--t-base) / 1.5 var(--font-display); text-transform: uppercase; }
+  .gm-past-who { padding: 0 .5em; background: var(--c); color: #fff; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gm-past-best b { padding-left: .3em; font-weight: var(--fett); font-size: var(--t-lg); line-height: 1.2; }
   .gm-gone { margin-top: 10px; font-size: var(--t-sm); }
 
   /* Bildschirm: alles in einer Reihe, Höhe aus dem Fenster */
-  .sp-tv .gm-text { font-size: var(--t-3xl); }
   .sp-tv .gm-rule { font-size: var(--t-lg); max-width: 44ch; }
-  .sp-tv .gm-cam { width: 13rem; }
-  .sp-tv .gm-wait { align-items: center; min-height: 60vh; justify-content: center; }
-  .sp-tv .gm-shoot { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3vh 2.5rem; align-items: center; }
-  .sp-tv .gm-say { min-height: 8rem; display: grid; align-content: center; }
-  .sp-tv .gm-shoot > .gm-tiles, .sp-tv .gm-shoot > .sp-status { grid-column: 1 / -1; }
-  .sp-tv .gm-tiles { grid-template-columns: repeat(var(--n), minmax(0, calc((100vh - 31rem) * .8))); justify-content: center; gap: 0 2rem; }
-  .sp-tv .gm-tiles li { font-size: var(--t-md); gap: 8px; }
+  .sp-tv .gm-wait { min-height: calc(100vh - 11rem); grid-template-columns: 24rem minmax(0, 1fr); gap: 3rem; align-content: center; align-items: center; }
+  .sp-tv .gm-wait .gm-cam { width: 24rem; }
+  .sp-tv .gm-shoot { display: grid; gap: 1.6vh; }
+  .sp-tv .gm-shoot > .gm-start { grid-template-columns: 12rem minmax(0, 1fr); gap: 2.5rem; align-items: center; padding-block: 1.2rem; }
+  .sp-tv .gm-shoot .gm-cam { width: 12rem; }
+  .sp-tv .gm-say { min-height: 8.6rem; display: grid; align-content: center; }
+  .sp-tv .gm-tiles { grid-template-columns: repeat(var(--n), minmax(0, calc(100vh - 32rem))); justify-content: center; margin: 0; }
+  .sp-tv .gm-tiles li > .sp-name { font-size: var(--t-md); }
   .sp-tv .gm-rate-tv, .sp-tv .gm-reveal { gap: 2.4vh; }
-  .sp-tv .gm-wall { grid-template-columns: repeat(var(--m), minmax(0, calc((100vh - 26.5rem) * .8))); justify-content: center; gap: 0 1.6rem; }
+  .sp-tv .gm-schild { padding: .8rem 1.6rem .9rem; }
+  .sp-tv .gm-schild .gm-text { font-size: clamp(1.8rem, calc(3.4rem - var(--len, 30) * .02rem), 3rem); min-height: 1.14em; }
+  .sp-tv .gm-wall { grid-template-columns: repeat(var(--m), minmax(0, calc((100vh - 26.5rem) * .8))); justify-content: center; gap: 0 1.2rem; }
   .sp-tv .gm-reveal .gm-wall { grid-template-columns: repeat(var(--m), minmax(0, calc((100vh - 28.5rem) * .8))); }
-  .sp-tv .gm-rate-tv .gm-text, .sp-tv .gm-reveal .gm-text { min-height: 2.1em; text-align: center; display: grid; align-content: center; }
-  .sp-tv .gm-who { font-size: var(--t-md); }
   .sp-tv .gm-rate-tv .sp-status, .sp-tv .gm-reveal .sp-status { text-align: center; justify-content: center; }
   .sp-tv .gm-score { font-size: var(--t-3xl); }
-  .sp-tv .gm-best { width: 4.6rem; }
-  .sp-tv .nt-notes { font-size: var(--t-md); }
-  .sp-tv .gm-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 4vw; }
-  .sp-tv .gm-past li { padding: 1vh 0; font-size: var(--t-lg); }
+  .sp-tv .gm-best { width: 5.4rem; }
+  .sp-tv .gm-wall:has(.gm-score) .gm-who { padding-right: 6.2rem; }
+  .sp-tv .nt-notes li { font-size: var(--t-md); }
+  .sp-tv .gm-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3vw; }
+  .sp-tv .gm-past li { padding: 1vh 0; font-size: var(--t-md); flex-wrap: nowrap; }
+  .sp-tv .gm-past-text { flex: 1 1 0; }
   .sp-tv .gm-past.long li { padding: .55vh 0; font-size: var(--t-base); }
   .sp-tv .gm-gone { font-size: var(--t-md); }
 `;

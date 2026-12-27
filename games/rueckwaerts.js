@@ -13,7 +13,7 @@
 
 import {
   zahl, cap, shuffle, clean, ids, nameOf, isFile, standingsResult,
-  put, frame, crewHtml, crew, waitText, nextHtml, next, standingsHtml, later, SP_STYLE,
+  put, frame, crewHtml, crew, waitText, nextHtml, next, standingsHtml, later, ruf, SP_STYLE,
 } from '../lib/bausteine.js';
 import { record, reversed, toWav, peaks, createPlayer, RATE } from '../lib/aufnahme.js';
 import { CASSETTE } from '../lib/spiele-art.js';
@@ -355,11 +355,11 @@ const BUILD = {
   sprechen(b, s, game) {
     const name = game.esc(game.name(s.by));
     if (s.by !== game.me) {
-      b.innerHTML = `<div class="rw-start"><div class="rw-tape idle sp-in">${CASSETTE}</div><div class="rw-start-text"><p class="rw-big">${name} spricht gerade rückwärts.</p>
+      b.innerHTML = `<div class="rw-start buehne rot wisch"><div class="rw-tape idle sp-in">${CASSETTE}</div><div class="rw-start-text">${ruf(`${game.name(s.by)} spricht gerade rückwärts.`, game)}
         <p class="rw-rule">Die Aufnahme wird umgedreht. ${game.tv ? 'Danach raten alle anderen den Satz.' : 'Dann hörst du sie und schreibst auf, welcher Satz es war.'}</p></div></div>`;
       return;
     }
-    b.innerHTML = `<div class="rw-speak">
+    b.innerHTML = `<div class="rw-speak buehne rot wisch">
       <div class="rw-lines"><p class="rw-label">Dein Satz</p><p class="rw-plain">${game.esc(s.satz)}.</p>
         <p class="rw-label">So liest du ihn vor</p><p class="rw-back" lang="x-klang">${mirror(s.satz)
           .split(' ')
@@ -377,12 +377,12 @@ const BUILD = {
     const mine = s.by === game.me;
     const who = guessers(s);
     const name = game.esc(game.name(s.by));
-    b.innerHTML = `<div class="rw-guess"><div class="rw-deck"><div class="rw-tape sp-in">${CASSETTE}</div>${wave}
+    b.innerHTML = `<div class="rw-guess"><div class="rw-deck buehne rot"><div class="rw-tape sp-in">${CASSETTE}</div>${wave}
         ${game.tv ? '<p class="rw-hint"></p>' : `<div class="row"><button type="button" class="btn ${mine ? '' : 'primary'} rw-play" data-w="ton" data-v="1">Abspielen</button><button type="button" class="btn rw-play" data-w="ton" data-v="0.7">Langsam</button></div><p class="rw-msg bad" role="alert"></p>`}</div>
       <div class="rw-side">${mine
         ? `<p class="rw-label">Dein Satz</p><p class="rw-plain">${game.esc(s.satz)}.</p><p class="rw-rule">So klingst du umgedreht. ${who.length === 1 ? `${game.esc(game.name(who[0]))} rät.` : 'Die anderen raten.'}</p>`
         : game.tv
-          ? `<p class="rw-big">Was wollte ${name} sagen?</p><p class="rw-rule">Vier Wörter. Schreibt sie auf euren Handys auf.</p>`
+          ? `${ruf(`Was wollte ${game.name(s.by)} sagen?`, game)}<p class="rw-rule">Vier Wörter. Schreibt sie auf euren Handys auf.</p>`
           : `<form class="rw-form" data-action="raten" autocomplete="off"><label for="rw-in">Was wollte ${name} sagen?</label>
              <input id="rw-in" name="text" maxlength="${MAX_TEXT}" required spellcheck="false" enterkeyhint="send" aria-describedby="rw-help">
              <p class="rw-help muted" id="rw-help">Der Satz hat vier Wörter, jedes richtige zählt.</p>
@@ -396,9 +396,9 @@ const BUILD = {
     const who = guessers(s);
     const name = game.esc(game.name(s.by));
     b.innerHTML = `<div class="rw-solve ${live ? 'live' : ''}" style="--wait:${live ? 1500 : 0}ms">
-      <div class="rw-truth"><p class="rw-label">${s.by === game.me ? 'Dein Satz' : `${name} wollte sagen`}</p>
+      <div class="rw-truth buehne rot"><p class="rw-label">${s.by === game.me ? 'Dein Satz' : `${name} wollte sagen`}</p>
         <p class="rw-cards">${s.satz.split(' ').map((w, i) => `<span class="rw-card" style="--k:${i}"><span class="rw-front">${game.esc(w)}</span><span class="rw-rev" aria-hidden="true">${game.esc(mirror(w))}</span></span>`).join('')}</p></div>
-      <div class="rw-deck"><div class="rw-tape">${CASSETTE}</div>${wave}
+      <div class="rw-deck buehne rot"><div class="rw-tape">${CASSETTE}</div>${wave}
         ${game.tv ? '<p class="rw-hint"></p>' : `<div class="row"><button type="button" class="btn rw-play" data-w="ton" data-v="1">Umgedreht</button><button type="button" class="btn rw-play" data-w="original" data-v="1">Wie gesprochen</button></div><p class="rw-msg bad" role="alert"></p>`}</div>
       <ul class="rw-answers n${who.length}">${who
         .map((id, i) => {
@@ -424,7 +424,7 @@ const BUILD = {
         .map((r) => {
           const all = r.full.length && r.full.length === s.players.length - 1;
           const note = r.pts === null ? 'ausgesetzt' : !r.full.length ? 'nicht ganz erkannt' : s.players.length === 2 ? 'erkannt' : all ? 'von allen erkannt' : `von ${r.full.length === 1 ? 'einer Person' : zahl(r.full.length)} erkannt`;
-          return `<li><span class="rw-past-by sp-name" style="color:${game.color(r.by)}">${game.esc(game.name(r.by))}</span><span class="rw-past-text">${game.esc(r.satz)}.</span><span class="muted">${cap(note)}.</span></li>`;
+          return `<li><span class="rw-past-by sp-name" style="--c:${game.color(r.by)}">${game.esc(game.name(r.by))}</span><span class="rw-past-text">${game.esc(r.satz)}.</span><span class="muted">${cap(note)}.</span></li>`;
         })
         .join('')}</ol></section></div>`;
   },
@@ -618,15 +618,15 @@ function player(b, s, game, { auto, twice = false, delay = 0 }) {
 }
 
 export const style = `${SP_STYLE}
-  .rw-big { font: 800 var(--t-xl) / 1.05 var(--font-display); overflow-wrap: break-word; text-wrap: balance; }
-  .rw-rule { max-width: 42ch; }
-  .rw-label { color: var(--muted); font-size: var(--t-sm); }
-  .rw-plain { font: 800 var(--t-lg) / 1.1 var(--font-display); overflow-wrap: break-word; }
-  .rw-start { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 26px; }
-  .rw-start-text { flex: 1 1 15em; display: grid; gap: 12px; }
+  .rw-rule { max-width: 42ch; font-size: var(--t-md); line-height: 1.35; font-weight: 600; }
+  .rw-label { font-size: var(--t-sm); font-weight: 700; }
+  .rw-plain { font: var(--fett) var(--t-xl) / 1.18 var(--font-display); text-transform: uppercase; overflow-wrap: break-word; }
+  .rw-start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-height: 21rem; align-content: start; }
+  .rw-start-text { display: grid; gap: 12px; align-content: start; }
+  @media (min-width: 700px) { .rw-start { grid-template-columns: 18rem minmax(0, 1fr); gap: 28px; } }
 
   /* Kassette: Beim Umgedrehten laufen die Spulen rückwärts, beim Original vorwärts */
-  .rw-tape { width: 13rem; max-width: 100%; }
+  .rw-tape { width: 15rem; max-width: 100%; }
   .rw-tape svg { display: block; width: 100%; }
   .kt-reel { transform-box: fill-box; transform-origin: center; }
   .rw-tape.run .kt-reel, .rw-tape.idle .kt-reel { animation: rw-spin 1.5s linear infinite reverse; }
@@ -634,87 +634,94 @@ export const style = `${SP_STYLE}
   .rw-tape.idle .kt-reel { animation-duration: 4s; }
   @keyframes rw-spin { to { transform: rotate(360deg); } }
 
-  .rw-wave { display: grid; grid-template-columns: repeat(${BARS}, minmax(0, 1fr)); gap: 2px; align-items: center; height: 54px; max-width: 26rem; }
-  .rw-wave i { display: block; height: 100%; background: var(--hairline); border-radius: 1px; transform: scaleY(var(--h, .05)); }
-  .rw-wave i.on, .is-rec .rw-wave i { background: var(--ink); }
+  /* Wellenform: harte Balken, gespielt weiß, davor schwarz */
+  .rw-wave { display: grid; grid-template-columns: repeat(${BARS}, minmax(0, 1fr)); gap: 2px; align-items: center; height: 64px; max-width: 26rem; }
+  .rw-wave i { display: block; height: 100%; background: #0c0c0c; transform: scaleY(var(--h, .05)); }
+  .rw-wave i.on, .is-rec .rw-wave i { background: #fff; }
 
   .rw-speak { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .rw-lines { display: grid; gap: 4px; }
+  .rw-lines { display: grid; gap: 4px; align-content: start; }
   .rw-lines .rw-label + .rw-plain { margin-bottom: 12px; }
-  .rw-back { font: 800 clamp(2rem, 10.5vw, 3.6rem) / 1.08 var(--font-display); letter-spacing: .02em; overflow-wrap: anywhere; }
+  .rw-back { color: #0c0c0c; font: var(--fett) clamp(2.2rem, 11.5vw, 4rem) / 1.2 var(--font-display); text-transform: uppercase; letter-spacing: .01em; overflow-wrap: anywhere; }
   .rw-back span { display: inline-block; }
   .rw-rec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; align-content: start; }
   .rw-rec .rw-wave, .rw-deck .rw-wave { width: 100%; }
   .rw-hint { min-height: 2.6em; line-height: 1.3; font-weight: 700; }
   .rw-msg { min-height: 1.3em; line-height: 1.3; font-weight: 700; }
+  .buehne .rw-msg { color: #fff; }
   .rw-main { min-width: 8.6em; }
   .rw-skip { font-size: var(--t-sm); text-align: left; min-height: 3.4em; }
-  @media (min-width: 620px) { .rw-speak { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 36px; } .rw-back { font-size: 3rem; } }
+  @media (min-width: 620px) { .rw-speak { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 36px; } .rw-back { font-size: 3.2rem; } }
 
   .rw-deck { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start; align-content: start; }
   .rw-guess { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .rw-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
   .rw-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .rw-form label { margin: 0; font-size: var(--t-base); overflow-wrap: anywhere; }
+  .rw-form label { margin: 0; font: var(--fett) var(--t-lg) / 1.2 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
   .rw-form input { font-size: max(16px, var(--t-base)); }
   .rw-form input:disabled { background: var(--wash); color: var(--ink); opacity: 1; border-color: var(--hairline); }
   .rw-dunno:disabled { visibility: hidden; }
   .rw-help { font-size: var(--t-sm); }
   @media (min-width: 620px) { .rw-guess { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; } }
 
-  /* Auflösung: Die Wörter drehen sich vom Umgedrehten ins Richtige */
+  /* Auflösung: Die Wörter drehen sich vom Umgedrehten (schwarz) ins Richtige (weiß) */
   .rw-solve { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .rw-truth { display: grid; gap: 8px; }
-  .rw-cards { display: flex; flex-wrap: wrap; gap: 8px; }
-  .rw-card { position: relative; display: block; perspective: 700px; font: 800 var(--t-xl) / 1.1 var(--font-display); }
-  .rw-front, .rw-rev { display: grid; place-items: center; padding: .16em .4em; border: 2px solid var(--ink); border-radius: var(--radius-m); background: var(--paper); backface-visibility: hidden; -webkit-backface-visibility: hidden; white-space: nowrap; }
-  .rw-rev { position: absolute; inset: 0; background: var(--ink); color: var(--paper); transform: rotateX(180deg); visibility: hidden; }
+  .rw-truth + .rw-deck { margin-top: -20px; padding-top: 0; }
+  .rw-cards { display: flex; flex-wrap: wrap; gap: 3px; }
+  .rw-card { position: relative; display: block; perspective: 700px; font: var(--fett) var(--t-2xl) / 1.35 var(--font-display); text-transform: uppercase; }
+  .rw-front, .rw-rev { display: grid; place-items: center; padding: .02em .3em; background: #fff; color: #0c0c0c; backface-visibility: hidden; -webkit-backface-visibility: hidden; white-space: nowrap; }
+  .rw-rev { position: absolute; inset: 0; background: #0c0c0c; color: #fff; transform: rotateX(180deg); visibility: hidden; }
   .live .rw-rev { visibility: visible; animation: rw-hide 520ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 160ms + 500ms); }
   .live .rw-front { animation: rw-show 520ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 160ms + 500ms); }
   @keyframes rw-show { from { transform: rotateX(-180deg); } to { transform: none; } }
   @keyframes rw-hide { from { transform: none; } to { transform: rotateX(180deg); } }
 
-  .rw-answers li { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--hairline); }
+  /* Antworten: Streifen mit den Punkten in der Farbe der Person, erkannte Wörter schwarz hinterlegt */
+  .rw-answers { display: grid; gap: 3px; }
+  .rw-answers li { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 3.4rem; align-items: center; gap: 0 12px; min-height: 52px; padding-left: 12px; background: var(--wash); }
   .live .rw-answers li { animation: sp-in 380ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 90ms + 1150ms); }
-  .rw-who { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; }
-  .rw-who .marker { flex: none; color: var(--c); }
-  .rw-said { overflow-wrap: anywhere; line-height: 1.35; }
-  .rw-said .hit { font-weight: 700; text-decoration: underline; text-decoration-color: var(--ok); text-decoration-thickness: 3px; text-underline-offset: 4px; }
-  .rw-said .miss { color: var(--muted); }
+  .rw-who { display: flex; min-width: 0; font: var(--fett) var(--t-base) / 1.5 var(--font-display); text-transform: uppercase; }
+  .rw-who .marker { display: none; }
+  .rw-said { overflow-wrap: anywhere; line-height: 1.6; padding: 6px 0; }
+  .rw-said .hit { font-weight: 700; padding: .1em .35em; background: #0c0c0c; color: #fff; }
+  .rw-said .miss { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
   .rw-avg { color: var(--muted); }
-  .rw-answers b { font-size: var(--t-lg); line-height: 1; color: var(--c); min-width: 1.6em; text-align: right; }
-  .rw-full { grid-column: 2 / -1; justify-self: start; padding: 0 .4em; border: 2px solid var(--ink); border-radius: var(--radius); font: 800 var(--t-sm) / 1.35 var(--font-display); text-transform: uppercase; letter-spacing: .04em; transform: rotate(-2deg); }
+  .rw-answers b { grid-column: 3; grid-row: 1 / span 2; align-self: stretch; display: grid; place-items: center; background: var(--c); color: #fff; font: var(--fett) var(--t-lg) / 1 var(--font-display); }
+  .rw-full { grid-column: 2 / 3; justify-self: start; margin-bottom: 8px; padding: 0 .45em; background: var(--p1); color: #fff; font: var(--fett) var(--t-base) / 1.45 var(--font-display); text-transform: uppercase; transform: rotate(-2deg); }
   .live .rw-full { animation: rw-stamp 340ms cubic-bezier(.2,.8,.2,1) calc(var(--k) * 90ms + 1600ms) both; }
   @keyframes rw-stamp { from { opacity: 0; transform: rotate(-2deg) scale(1.9); } }
-  @media (max-width: 519px) { .rw-answers li { grid-template-columns: minmax(0, 1fr) auto; } .rw-answers .rw-said { grid-area: 2 / 1; } .rw-answers b { grid-area: 1 / 2 / 3 / 3; } .rw-full { grid-column: 1 / -1; } }
+  @media (max-width: 519px) { .rw-answers li { grid-template-columns: minmax(0, 1fr) 3.4rem; padding-top: 4px; } .rw-answers .rw-said { grid-area: 2 / 1; padding-top: 0; } .rw-answers b { grid-area: 1 / 2 / 4 / 3; margin-top: -4px; } .rw-full { grid-column: 1; } }
   .rw-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 
   .rw-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .rw-past { margin-top: 8px; }
-  .rw-past li { display: grid; grid-template-columns: minmax(0, 6.5em) minmax(0, 1fr); gap: 0 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
-  .rw-past-by { font-weight: 700; }
-  .rw-past li > .muted { grid-column: 2; font-size: var(--t-sm); }
+  .rw-past li { display: grid; grid-template-columns: minmax(0, 6.5em) minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 8px 0; border-top: 3px solid var(--ink); font-weight: 700; }
+  .rw-past-by { padding: 0 .5em; background: var(--c); color: #fff; font: var(--fett) var(--t-base) / 1.5 var(--font-display); text-transform: uppercase; }
+  .rw-past li > .muted { grid-column: 2; font-size: var(--t-sm); font-weight: 400; }
 
-  .sp-tv .rw-tape { width: 24rem; }
-  .sp-tv .rw-big { font-size: var(--t-3xl); }
+  .sp-tv .rw-tape { width: 26rem; }
   .sp-tv .rw-rule, .sp-tv .rw-hint { font-size: var(--t-lg); }
-  .sp-tv .rw-start { min-height: 60vh; align-items: center; justify-content: center; }
-  .sp-tv .rw-start-text { flex: 0 1 26em; }
-  .sp-tv .rw-guess { grid-template-columns: 26rem minmax(0, 1fr); gap: 5vw; padding-top: 4vh; align-items: start; }
+  .sp-tv .rw-start { min-height: calc(100vh - 11rem); grid-template-columns: 26rem minmax(0, 1fr); gap: 4rem; align-content: center; align-items: center; }
+  .sp-tv .rw-guess { grid-template-columns: 29.5rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .sp-tv .rw-guess .rw-deck { min-height: calc(100vh - 11rem); }
   .sp-tv .rw-side { gap: 2.4vh; }
-  .sp-tv .rw-wave { height: 6.5rem; gap: 4px; }
-  .sp-tv .rw-solve { grid-template-columns: 20rem minmax(0, 1fr); gap: 2.4vh 4vw; align-items: start; }
-  .sp-tv .rw-truth { grid-column: 1 / -1; }
+  .sp-tv .rw-wave { height: 7.5rem; gap: 4px; }
+  .sp-tv .rw-solve { grid-template-columns: 18.5rem minmax(0, 1fr); gap: 0 2rem; align-items: start; }
+  .sp-tv .rw-truth { grid-column: 1 / -1; padding: 1rem 1.75rem 1.2rem; }
+  .sp-tv .rw-truth + .rw-deck { margin: 0; padding: 0 1.75rem 1.4rem; }
   .sp-tv .rw-label { font-size: var(--t-md); }
-  .sp-tv .rw-card { font-size: var(--t-2xl); }
+  .sp-tv .rw-card { font-size: var(--t-3xl); }
   .sp-tv .rw-solve .rw-tape { width: 15rem; }
   .sp-tv .rw-solve .rw-wave { height: 4.5rem; }
-  .sp-tv .rw-answers li { font-size: var(--t-md); padding: .55vh 0; grid-template-columns: minmax(0, 8em) minmax(0, 1fr) auto auto; gap: 0 1.2rem; }
-  .sp-tv .rw-answers .rw-full { grid-area: 1 / 3; font-size: var(--t-base); }
+  .sp-tv .rw-answers { margin-top: 3px; }
+  .sp-tv .rw-answers li { font-size: var(--t-md); min-height: 0; grid-template-columns: minmax(0, 7em) minmax(0, 1fr) auto 4.6rem; gap: 0 1.2rem; }
+  .sp-tv .rw-who { font-size: var(--t-md); }
+  .sp-tv .rw-said { padding: .5vh 0; }
+  .sp-tv .rw-answers .rw-full { grid-area: 1 / 3; margin: 0; font-size: var(--t-base); }
   .sp-tv .rw-answers b { grid-area: 1 / 4; font-size: var(--t-xl); }
-  .sp-tv .rw-solve .sp-next { grid-column: 1 / -1; }
-  .sp-tv .rw-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4vw; }
-  .sp-tv .rw-past li { grid-template-columns: minmax(0, 7em) minmax(0, 1fr) auto; padding: .7vh 0; }
+  .sp-tv .rw-solve .sp-next { grid-column: 2; margin-top: 1vh; }
+  .sp-tv .rw-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3vw; }
+  .sp-tv .rw-past li { grid-template-columns: minmax(0, 7em) minmax(0, 1fr) auto; padding: .6vh 0; font-size: var(--t-md); }
   .sp-tv .rw-past li > .muted { grid-column: auto; font-size: var(--t-base); }
-  .sp-tv .rw-past li { font-size: var(--t-md); }
 `;

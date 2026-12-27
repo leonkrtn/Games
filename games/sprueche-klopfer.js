@@ -11,7 +11,7 @@
 import { setNote, allNoted, notesFor, average, ratePanel, notesHtml, NT_STYLE } from '../lib/noten.js';
 import {
   zehntel, zehntelWort, shuffle, clean, ids, nameOf, isFile, standingsResult,
-  put, frame, crewHtml, crew, waitText, nextHtml, next, standingsHtml, photos, forget, SP_STYLE,
+  put, frame, crewHtml, crew, waitText, nextHtml, next, standingsHtml, photos, forget, ruf, SP_STYLE,
 } from '../lib/bausteine.js';
 import { openCamera, fileToCanvas, CAM_STYLE } from '../lib/kamera.js';
 import { INSTANT_CAMERA, ROSETTE } from '../lib/spiele-art.js';
@@ -192,13 +192,13 @@ const BUILD = {
   foto(b, s, game, mine) {
     const art = `<div class="kl-cam sp-in">${INSTANT_CAMERA}</div>`;
     if (!mine) {
-      b.innerHTML = `<div class="kl-start">${art}<div class="kl-start-text"><p class="kl-big">${game.esc(game.name(s.by))} macht ein Bild.</p>
+      b.innerHTML = `<div class="kl-start buehne rot wisch">${art}<div class="kl-start-text">${ruf(`${game.name(s.by)} macht ein Bild.`, game)}
         <p class="kl-rule">Danach ${game.tv ? 'schreiben alle anderen' : s.players.length > 2 ? 'schreibt ihr anderen' : 'schreibst du'} einen Spruch dazu.</p></div></div>`;
       return;
     }
     const one = s.players.length === 2;
-    b.innerHTML = `<div class="kl-start is-mine">${art}<div class="kl-preview" hidden></div><div class="kl-start-text">
-      <p class="kl-big">Du machst das Bild.</p>
+    b.innerHTML = `<div class="kl-start is-mine buehne rot wisch">${art}<div class="kl-preview" hidden></div><div class="kl-start-text">
+      ${ruf('Du machst das Bild.', game)}
       <p class="kl-rule">Irgendetwas um dich herum oder ein Fund aus deiner Galerie. ${one ? `${game.esc(game.name(writers(s)[0]))} schreibt` : 'Die anderen schreiben'} einen Spruch dazu.</p>
       <div class="row kl-pick"><button type="button" class="btn primary kl-snap">Foto machen</button><label class="btn kl-file">Aus der Galerie<input type="file" accept="image/*"></label></div>
       <div class="row kl-sure" hidden><button type="button" class="btn primary kl-send">Dieses nehmen</button><button type="button" class="btn kl-other">Anderes Bild</button></div>
@@ -209,12 +209,12 @@ const BUILD = {
   spruch(b, s, game, mine) {
     const who = writers(s);
     if (game.tv || mine) {
-      b.innerHTML = `<div class="kl-two"><div class="kl-left ${game.prev ? 'eject' : ''}">${pola(s.pic, '', altOf(s, game))}</div>
-        <div class="kl-right"><p class="kl-big">${mine ? (who.length === 1 ? `${game.esc(game.name(who[0]))} schreibt einen Spruch.` : 'Die anderen schreiben ihre Sprüche.') : 'Was passt zu diesem Bild?'}</p>
+      b.innerHTML = `<div class="kl-two"><div class="kl-left buehne rot ${game.prev ? 'eject' : ''}">${pola(s.pic, '', altOf(s, game))}</div>
+        <div class="kl-right">${ruf(mine ? (who.length === 1 ? `${game.name(who[0])} schreibt einen Spruch.` : 'Die anderen schreiben ihre Sprüche.') : 'Was passt zu diesem Bild?', game)}
         ${who.length > 1 || game.tv ? crewHtml(s, game, who) : ''}<p class="sp-status" aria-live="polite"></p></div></div>`;
       return;
     }
-    b.innerHTML = `<div class="kl-two"><div class="kl-left ${game.prev ? 'eject' : ''}">${pola(s.pic, '', altOf(s, game))}</div>
+    b.innerHTML = `<div class="kl-two"><div class="kl-left buehne rot ${game.prev ? 'eject' : ''}">${pola(s.pic, '', altOf(s, game))}</div>
       <div class="kl-right"><form class="kl-form" data-action="spruch" autocomplete="off">
         <label for="kl-in">Dein Spruch zu diesem Bild</label>
         <textarea id="kl-in" name="text" rows="2" maxlength="${MAX_TEXT}" required enterkeyhint="send"></textarea>
@@ -239,13 +239,13 @@ const BUILD = {
 
   noten(b, s, game) {
     b.innerHTML = game.tv
-      ? `<div class="kl-two"><div class="kl-left">${pola(s.pic, '', altOf(s, game))}</div><div class="kl-right">${slips(s, game)}<p class="sp-status"></p></div></div>`
+      ? `<div class="kl-two"><div class="kl-left buehne rot">${pola(s.pic, '', altOf(s, game))}</div><div class="kl-right">${slips(s, game)}<p class="sp-status"></p></div></div>`
       : `<div class="kl-rate" style="--ar:${ratio(s.pic.ar)}"></div><p class="sp-status" aria-live="polite"></p>`;
   },
 
   aufloesung(b, s, game) {
     const live = game.prev?.phase === 'noten';
-    b.innerHTML = `<div class="kl-two ${live ? 'live' : ''}" style="--m:${s.slips.length};--wait:${live ? s.slips.length * 260 + 500 : 0}ms"><div class="kl-left">${pola(s.pic, `<span class="kl-won">${game.esc(s.slips[s.sums.indexOf(Math.max(...s.sums))].text)}</span>`, altOf(s, game))}</div>
+    b.innerHTML = `<div class="kl-two ${live ? 'live' : ''}" style="--m:${s.slips.length};--wait:${live ? s.slips.length * 260 + 500 : 0}ms"><div class="kl-left buehne rot">${pola(s.pic, `<span class="kl-won">${game.esc(s.slips[s.sums.indexOf(Math.max(...s.sums))].text)}</span>`, altOf(s, game))}</div>
       <div class="kl-right">${slips(s, game, true)}${game.tv ? '<div class="sp-next"><p class="sp-status"></p></div>' : ''}</div></div>
       ${game.tv ? '' : `<div class="kl-foot">${standingsHtml(s, game, { fmt: zehntel, gains: gains(s) })}${nextHtml(s.round, s.round + 1 >= rounds(s))}</div>`}`;
   },
@@ -254,9 +254,9 @@ const BUILD = {
     // Am Fernseher passen sechs an die Wand: die besten
     const show = game.tv ? [...s.past].sort((x, y) => y.avg - x.avg).slice(0, 6) : s.past;
     b.innerHTML = `<div class="kl-end">${standingsHtml(s, game, { fmt: zehntel, winners: s.result.winners, title: 'Endstand' })}
-      <section><h3 class="sp-title">Die besten Sprüche</h3><ul class="kl-wall ${show.length > 3 ? 'two-rows' : ''}">${show
+      <section class="buehne rot kl-besten"><h3 class="sp-title">Die besten Sprüche</h3><ul class="kl-wall ${show.length > 3 ? 'two-rows' : ''}">${show
         .map((r, i) => `<li class="sp-in" style="--d:${i + 2};--r:${[-1.6, 1.2, -0.7, 1.8, -1.1, 0.8][i % 6]}deg">${pola(r.pic, game.esc(r.best[0].text), `Bild von ${game.esc(game.name(r.by))}`, 'small')}
-          <p class="kl-by"><span class="sp-name" style="color:${game.color(r.best[0].by)}">${game.esc(game.name(r.best[0].by))}</span><b class="num">${zehntel(r.avg)}</b></p></li>`)
+          <p class="kl-by" style="--c:${game.color(r.best[0].by)}"><span class="sp-name">${game.esc(game.name(r.best[0].by))}</span><b class="num">${zehntel(r.avg)}</b></p></li>`)
         .join('')}</ul></section></div>`;
   },
 };
@@ -301,7 +301,7 @@ const UPDATE = {
       const mine = s.slips.flatMap((x, i) => (x.by === game.me ? [] : [i]));
       const host = b.querySelector('.kl-rate');
       if (!mine.length) {
-        put(host, `${pola(s.pic, game.esc(s.slips[0].text), altOf(s, game))}<p class="kl-big kl-only">${game.esc(game.name(s.by))} bewertet deinen Spruch.</p>`);
+        put(host, `<div class="kl-left buehne rot">${pola(s.pic, game.esc(s.slips[0].text), altOf(s, game))}</div>${ruf(`${game.name(s.by)} bewertet deinen Spruch.`, game, 'kl-only')}`);
       } else {
         ratePanel(host, {
           game,
@@ -370,28 +370,30 @@ function pickPhoto(b, game) {
 }
 
 export const style = `${SP_STYLE}${NT_STYLE}${CAM_STYLE}
-  .kl-cam { width: 11rem; max-width: 46vw; overflow: hidden; }
+  .kl-cam { width: 11rem; max-width: 100%; overflow: hidden; }
   .kl-cam svg { display: block; width: 100%; }
   .so-foto { animation: kl-eject 5s cubic-bezier(.6,0,.2,1) infinite; }
-  @keyframes kl-eject { 0%, 8% { transform: translateY(-46px); } 38%, 88% { transform: none; } 94%, 100% { transform: translateY(60px); } }
+  @keyframes kl-eject { 0%, 8% { transform: translateY(-50px); } 38%, 88% { transform: none; } 94%, 100% { transform: translateY(60px); } }
   .so-knob { transform-box: fill-box; transform-origin: center; animation: kl-press 5s ease-out infinite; }
-  @keyframes kl-press { 0%, 2% { transform: none; } 5% { transform: scale(.78); } 9%, 100% { transform: none; } }
+  @keyframes kl-press { 0%, 2% { transform: none; } 5% { transform: scale(.7); } 9%, 100% { transform: none; } }
 
-  .kl-big { font: 800 var(--t-xl) / 1.05 var(--font-display); overflow-wrap: break-word; text-wrap: balance; }
-  .kl-rule { max-width: 42ch; }
-  .kl-start { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 26px; }
-  .kl-start-text { flex: 1 1 15em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .kl-rule { max-width: 42ch; font-size: var(--t-md); line-height: 1.35; font-weight: 600; }
+  .kl-start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-height: 21rem; align-content: start; }
+  .kl-start-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+  @media (min-width: 700px) { .kl-start { grid-template-columns: 15rem minmax(0, 1fr); gap: 28px; } .kl-cam { width: 15rem; } }
   .kl-file { margin: 0; position: relative; }
   .kl-file input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer; }
   .kl-file:focus-within { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
-  .kl-preview { flex: 0 1 20rem; width: min(100%, 20rem, calc(50vh * var(--ar, 1))); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 8px; }
+  .kl-preview { width: min(100%, 20rem, calc(50vh * var(--ar, 1))); background: #fff; padding: 10px; }
   .kl-preview canvas { display: block; width: 100%; height: auto; }
-  .kl-msg { min-height: 1.3em; line-height: 1.3; font-weight: 700; }
+  .kl-msg { min-height: 1.3em; line-height: 1.3; font-weight: 700; color: #fff; }
 
-  .kl-pola { width: min(100%, calc(var(--ph, 44vh) * var(--ar) + 22px)); margin: 0; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--paper); padding: 10px 10px 0; }
-  .kl-pola img { display: block; width: 100%; aspect-ratio: var(--ar); object-fit: contain; background: var(--wash); outline: 1px solid var(--hairline); outline-offset: -1px; opacity: 0; transition: opacity 260ms ease-out; color: var(--muted); font-size: var(--t-sm); }
+  /* Weißer Abzug auf Rot, der Spruch groß im Streifen darunter */
+  .kl-left { display: grid; justify-items: center; align-content: start; }
+  .kl-pola { width: min(100%, calc(var(--ph, 44vh) * var(--ar) + 20px)); margin: 0; background: #fff; color: #0c0c0c; padding: 10px 10px 0; }
+  .kl-pola img { display: block; width: 100%; aspect-ratio: var(--ar); object-fit: contain; background: #dcdcdc; opacity: 0; transition: opacity 260ms ease-out; color: #0c0c0c; font-size: var(--t-sm); }
   .kl-pola img[src], .kl-pola img.missing { opacity: 1; }
-  .kl-pola figcaption { display: grid; place-content: center; min-height: 4.2em; padding: .35em .2em .45em; text-align: center; font: 800 var(--t-md) / 1.12 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; }
+  .kl-pola figcaption { display: grid; place-content: center; min-height: 4.6em; padding: .4em .2em .5em; text-align: center; font: var(--fett) var(--t-md) / 1.18 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
   .eject .kl-pola { animation: kl-out 620ms cubic-bezier(.2,.8,.2,1) both; }
   @keyframes kl-out { from { opacity: 0; transform: translateY(-44px) rotate(-2deg); } }
   .kl-pola.sent figcaption { animation: kl-ink 320ms cubic-bezier(.2,.8,.2,1); }
@@ -401,32 +403,32 @@ export const style = `${SP_STYLE}${NT_STYLE}${CAM_STYLE}
   .kl-right { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
   @media (min-width: 620px) { .kl-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; } }
   .kl-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .kl-form label { margin: 0; }
+  .kl-form label { margin: 0; font: var(--fett) var(--t-lg) / 1.2 var(--font-display); text-transform: uppercase; }
   .kl-form textarea { resize: none; font-size: max(16px, var(--t-base)); line-height: 1.35; min-height: 5em; }
   .kl-form textarea:disabled { background: var(--wash); color: var(--ink); opacity: 1; border-color: var(--hairline); }
   .kl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .kl-left-n { margin-left: auto; min-width: 1.6em; text-align: right; }
 
   .kl-rate .kl-pola { --ph: 38vh; }
-  .kl-rate .nt-stage { width: fit-content; max-width: 100%; }
-  .kl-rate .nt-item, .kl-rate .nt-stage { width: 100%; }
-  .kl-rate .nt-stamp { right: auto; left: min(calc(100% - 3.4rem), calc(38vh * var(--ar) - 1.6rem)); }
-  .kl-rate + .sp-status { margin-top: 14px; }
-  .kl-no { display: grid; place-items: center; min-height: 42px; font-size: var(--t-lg); }
+  .kl-rate .nt-stage { margin-inline: -16px; padding: 18px 16px; background: var(--p1); }
+  .kl-rate .nt-item { display: grid; justify-items: center; }
+  .kl-rate .nt-stamp { right: 14px; top: 8px; background: #0c0c0c; }
+  .kl-no { display: grid; place-items: center; min-height: 44px; font: var(--fett) var(--t-lg) / 1 var(--font-display); }
   .kl-only { margin-top: 14px; }
-  @media (min-width: 620px) { .kl-rate .nt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; } .kl-rate .nt-scale { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (min-width: 620px) { .kl-rate .nt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; } .kl-rate .nt-stage { margin: 0; } .kl-rate .nt-scale { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-inline: 0; } }
 
-  .kl-slips { display: grid; }
-  .kl-slips > li { position: relative; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--hairline); }
-  .kl-slips.reveal > li { grid-template-columns: 3.9rem minmax(0, 1fr); padding-right: 2.6rem; }
-  .kl-mark { font-size: var(--t-xl); line-height: 1; color: var(--muted); }
-  .kl-score { display: block; padding: .1em 0; text-align: center; border: 3px solid var(--ink); border-radius: var(--radius-m); color: var(--c); background: var(--paper); font-size: var(--t-xl); line-height: 1; }
-  .kl-slip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .kl-text { font: 800 var(--t-md) / 1.12 var(--font-display); overflow-wrap: anywhere; }
-  .kl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: var(--t-sm); }
-  .kl-who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; font-weight: 700; }
-  .kl-who .marker { flex: none; color: var(--c); }
-  .kl-best { position: absolute; right: 0; top: 10px; width: 2.3rem; }
+  /* Sprüche als Streifen: links Nummer bzw. Note in der Farbe dessen, der ihn geschrieben hat */
+  .kl-slips { display: grid; gap: 3px; }
+  .kl-slips > li { position: relative; display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 12px; align-items: stretch; min-height: 60px; background: var(--wash); }
+  .kl-slips.reveal > li { grid-template-columns: 4.4rem minmax(0, 1fr); padding-right: 3.2rem; }
+  .kl-mark { display: grid; place-items: center; background: var(--c, #0c0c0c); color: #fff; font: var(--fett) var(--t-xl) / 1 var(--font-display); }
+  .kl-score { font-weight: var(--fett); }
+  .kl-slip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: center; padding: 9px 0; }
+  .kl-text { font: var(--fett) var(--t-md) / 1.18 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+  .kl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--t-sm); }
+  .kl-who { display: inline-flex; min-width: 0; max-width: 100%; font-weight: 700; }
+  .kl-who .marker { display: none; }
+  .kl-best { position: absolute; right: 4px; top: 6px; width: 2.8rem; }
   .live .kl-score { animation: kl-flip 420ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 260ms + 300ms); }
   .live .kl-meta { animation: kl-fade 260ms ease-out both; animation-delay: calc(var(--k) * 260ms + 520ms); }
   .live .kl-best { animation: kl-stamp 380ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--m) * 260ms + 480ms); }
@@ -434,35 +436,37 @@ export const style = `${SP_STYLE}${NT_STYLE}${CAM_STYLE}
   @keyframes kl-fade { from { opacity: 0; } }
   @keyframes kl-stamp { from { opacity: 0; transform: rotate(-30deg) scale(2.2); } }
   .live .kl-won { animation: kl-ink 420ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--m) * 260ms + 620ms); }
-  .kl-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 24px; }
+  .kl-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 8px; }
 
   .kl-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .kl-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 22px 18px; margin-top: 14px; align-items: end; }
-  .kl-wall li { min-width: 0; }
+  .kl-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.4rem), 1fr)); gap: 22px 16px; margin-top: 14px; align-items: end; }
+  .kl-wall li { min-width: 0; justify-self: center; }
   .kl-wall .kl-pola { transform: rotate(var(--r)); --ph: 15rem; }
   .kl-pola.small { padding: 7px 7px 0; }
   .kl-pola.small figcaption { font-size: var(--t-base); min-height: 3.6em; }
-  .kl-by { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-weight: 700; }
+  .kl-by { position: relative; display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; padding: 0 10px; background: var(--c); color: #fff; outline: 3px solid #fff; font: var(--fett) var(--t-base) / 1.7 var(--font-display); text-transform: uppercase; }
+  .kl-by b { font-weight: var(--fett); }
 
-  .sp-tv .kl-cam { width: 17rem; }
-  .sp-tv .kl-big { font-size: var(--t-3xl); }
+  .sp-tv .kl-cam { width: 24rem; }
   .sp-tv .kl-rule { font-size: var(--t-lg); }
-  .sp-tv .kl-start { min-height: 60vh; align-items: center; justify-content: center; }
-  .sp-tv .kl-start-text { flex: 0 1 26em; }
-  .sp-tv .kl-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3vw; }
-  .sp-tv .kl-left { display: grid; justify-items: center; }
-  .sp-tv .kl-pola { --ph: calc(100vh - 17rem); padding: .8rem .8rem 0; }
-  .sp-tv .kl-two .kl-pola figcaption { min-height: 3.2rem; padding: 0; }
+  .sp-tv .kl-start { min-height: calc(100vh - 11rem); grid-template-columns: 24rem minmax(0, 1fr); gap: 4rem; align-content: center; align-items: center; }
+  .sp-tv .kl-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+  .sp-tv .kl-left { padding: 1.4rem; align-content: center; }
+  .sp-tv .kl-pola { --ph: calc(100vh - 18.5rem); padding: .8rem .8rem 0; }
+  .sp-tv .kl-two .kl-pola figcaption { min-height: 3.4rem; padding: 0; }
+  .sp-tv .kl-slips > li { min-height: 0; }
+  .sp-tv .kl-slip { padding: .8vh 0; }
   .sp-tv .kl-text { font-size: var(--t-lg); }
   .sp-tv :is(.n1, .n2) .kl-text { font-size: var(--t-xl); }
   .sp-tv .reveal:is(.n4, .n5) .kl-text { font-size: var(--t-md); }
-  .sp-tv .kl-slips > li { padding: 1.3vh 0; }
   .sp-tv .kl-meta { font-size: var(--t-base); }
-  .sp-tv .kl-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 3.5vw; }
-  .sp-tv .kl-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.8vh 1.6rem; margin-top: 1vh; }
+  .sp-tv .kl-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 2rem; }
+  .sp-tv .kl-besten { padding: 1rem 1.6rem 1.4rem; }
+  .sp-tv .kl-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6vh 1.6rem; margin-top: 1vh; }
+  .sp-tv .kl-wall li { width: 100%; }
   /* An der Wand sind alle Abzüge gleich groß, das Foto passt sich ein */
   .sp-tv .kl-wall .kl-pola { width: 100%; }
-  .sp-tv .kl-wall .kl-pola img { aspect-ratio: auto; height: calc(100vh - 26rem); }
-  .sp-tv .kl-wall.two-rows .kl-pola img { height: calc((100vh - 30.5rem) / 2); }
-  .sp-tv .kl-pola.small figcaption { font-size: var(--t-base); min-height: 2.5em; padding: .2em; }
+  .sp-tv .kl-wall .kl-pola img { aspect-ratio: auto; height: calc(100vh - 28.5rem); }
+  .sp-tv .kl-wall.two-rows .kl-pola img { height: calc((100vh - 33.5rem) / 2); }
+  .sp-tv .kl-pola.small figcaption { font-size: var(--t-base); min-height: 2.6em; padding: .2em; }
 `;
