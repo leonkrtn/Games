@@ -1,4 +1,4 @@
-// Bilder für Spiele hochladen (game.upload). Nur im Browser.
+// Bilder und Aufnahmen für Spiele hochladen (game.upload). Nur im Browser.
 // Jedes Bild wird vorher verkleinert und als JPEG verschickt: schnell hochgeladen, klein in der Datenbank.
 
 import { post } from './api';
@@ -8,9 +8,13 @@ const MAX_BYTES = 1.4 * 1024 * 1024; // Server nimmt bis 1,5 MB
 
 /**
  * source: Datei/Blob (z.B. aus <input type="file">) oder ein <canvas> (z.B. nach dem Zuschneiden).
- * Rückgabe: { id, width, height }
+ * oder eine Aufnahme als WAV (Blob mit Typ audio/wav, siehe lib/aufnahme.js).
+ * Rückgabe: { id, width, height }, bei Aufnahmen nur { id }
  */
 export async function uploadImage(room, source) {
+  if (source instanceof Blob && source.type === 'audio/wav') {
+    return post('/api/image', { room, type: source.type, data: await base64(source) });
+  }
   const canvas = fitCanvas(source instanceof HTMLCanvasElement ? source : await decode(source));
   let blob;
   for (const quality of [0.85, 0.72, 0.6, 0.45]) {

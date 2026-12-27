@@ -37,11 +37,15 @@ async function api(page, url, body) {
 const NAMES = ['Anna', 'Ben', 'Cem', 'Dora', 'Emil', 'Fiona'];
 
 // screen: zusätzlich ein Konto „Fernseher“ in der Gruppe, das als Bildschirm gewählt ist (Seite `tv`, quer, ohne Touch).
-async function start({ game, options = [], players = 2, base = 'http://localhost:3100', width = 360, height = 780, scale = 2, reduced = false, screen = false, tvWidth = 1280, tvHeight = 720 } = {}) {
+async function start({ game, options = [], players = 2, base = 'http://localhost:3100', width = 360, height = 780, scale = 2, reduced = false, screen = false, tvWidth = 1280, tvHeight = 720, denied = false, sound = false } = {}) {
   const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
+  // Kamera (grünes Testbild mit laufender Uhr) und Mikrofon (Piepton) vorgetäuscht, ohne Nachfrage erlaubt;
+  // denied: true lehnt beides ab (Ersatzweg über die Dateiauswahl)
+  const browser = await chromium.launch({
+    args: denied ? [] : ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', ...(sound ? ['--autoplay-policy=no-user-gesture-required'] : [])],
+  });
   const errors = [];
-  const suffix = Date.now() % 100000;
+  const suffix = 100000 + Math.floor(Math.random() * 900000); // zufällig, damit mehrere Tests gleichzeitig laufen können
   const player = async (name, tv = false) => {
     const ctx = await browser.newContext({
       viewport: tv ? { width: tvWidth, height: tvHeight } : { width, height },

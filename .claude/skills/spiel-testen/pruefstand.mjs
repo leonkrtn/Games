@@ -73,6 +73,7 @@ const api = (prev, result) => ({
   me: st.me, players: st.players, screen: st.screen ?? null, name: (id) => st.players.find((p) => p.id === id)?.name ?? '?',
   color, send: (type, data) => { window.sent.push([type, data]); return Promise.resolve(); }, esc, result,
   upload: async () => ({}), imageUrl: () => ${JSON.stringify(PLACEHOLDER)},
+  fileUrl: () => '/ton.wav',
   now: () => Date.now(), refresh: () => {}, live: { send() {}, on() { return () => {}; } },
   prev, first: prev === null, signal: ctrl.signal, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
 });
@@ -104,6 +105,20 @@ let port;
 let current = null;
 let browser;
 
+// Aufnahme für Spiele mit Ton (game.fileUrl): vier Silben, 16 kHz, zwei Sekunden, Format wie lib/aufnahme.js
+function testTone() {
+  const n = 32000;
+  const b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0);
+  b.writeUInt32LE(36 + n * 2, 4);
+  b.write('WAVEfmt ', 8);
+  [[16, 16, 4], [20, 1, 2], [22, 1, 2], [24, 16000, 4], [28, 32000, 4], [32, 2, 2], [34, 16, 2]].forEach(([at, v, size]) => b.writeUIntLE(v, at, size));
+  b.write('data', 36);
+  b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 9) * 12000 * Math.abs(Math.sin((i / n) * Math.PI * 4)) * (0.4 + (0.6 * i) / n)), 44 + i * 2);
+  return b;
+}
+
 function serve(res, file) {
   if (!fs.existsSync(file)) {
     res.writeHead(404);
@@ -120,6 +135,10 @@ async function start() {
     if (url.pathname === '/state.json') {
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify(current));
+    }
+    if (url.pathname === '/ton.wav') {
+      res.writeHead(200, { 'content-type': 'audio/wav' });
+      return res.end(testTone());
     }
     if (url.pathname.startsWith('/games/')) return serve(res, path.join(ROOT, url.pathname));
     // Spiele dürfen reine Module aus lib/ importieren (Malspiele: lib/malen.js, lib/malbrett.js)

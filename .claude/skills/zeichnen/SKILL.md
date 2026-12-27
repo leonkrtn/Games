@@ -121,7 +121,7 @@ Read-Werkzeug ansehen. Für eine HTML-Datei: jedes `<svg>` darin wird einzeln ge
 Varianten oder alle Figuren eines Spiels vergleichen.
 
 **Viele Zeichnungen auf einmal** (zwanzig Speisen, vierzehn Bühnenbilder): `raster.cjs` legt alle `<svg>` einer
-HTML-Datei als Raster auf ein Blatt, jedes groß, klein und in Graustufen, beschriftet mit `data-name`:
+HTML-Datei (direkt im `body`, ohne `div` darum, sonst bleibt das Blatt leer) als Raster auf ein Blatt, jedes groß, klein und in Graustufen, beschriftet mit `data-name`:
 
 ```bash
 node .claude/skills/zeichnen/raster.cjs <datei.html> <ausgabe.png> 80 28 7     # groß, klein, Spalten

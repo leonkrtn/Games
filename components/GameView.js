@@ -70,9 +70,11 @@ export default function GameView({ game, players, me, room, now, onAction, onRef
       esc,
       result: game.result,
       screen: screen ? { id: screen.id, name: screen.name } : null, // Bildschirm des Raums (spielt nicht mit)
-      // Bilder: hochladen (Datei, Blob oder Canvas) → { id, width, height }; anzeigen über imageUrl(id)
+      // Bilder: hochladen (Datei, Blob oder Canvas) → { id, width, height }; anzeigen über imageUrl(id).
+      // Aufnahmen (Blob audio/wav) genauso, abgeholt über fileUrl(id).
       upload: (source) => uploadImage(room, source),
       imageUrl: (id) => `/api/image?id=${encodeURIComponent(id)}`,
+      fileUrl: (id) => `/api/image?id=${encodeURIComponent(id)}`,
       // Zeit: Serverzeit in ms (für Countdowns), refresh() fragt neu nach (z.B. wenn eine Frist abläuft)
       now,
       refresh: onRefresh,
