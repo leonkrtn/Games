@@ -1840,12 +1840,12 @@ export const style = `
   .kd-tv .kd-person { gap: 4px; padding: .2rem .4rem; }
   .kd-tv .kd-person-pawn { width: 1.7rem; height: 2.4rem; }
   .kd-tv .kd-at { gap: 3px; font-size: var(--t-base); }
-  .kd-tv .kd-pen-cell i { font-size: calc(100cqw / var(--n) / 3.4); }
+  .kd-tv .kd-pen-cell i { font-size: calc(100cqw / var(--n) / 3.1); }
   .kd-tv .kd-case { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 2rem; padding: .3rem 1.2rem; }
-  .kd-tv .kd-clues { padding: 1rem 1.2rem; }
-  .kd-tv .kd-clue { padding: .35rem 0; }
+  .kd-tv .kd-clues { padding: .7rem 1.2rem; }
+  .kd-tv .kd-clue { padding: .2rem 0; }
   .kd-tv .kd-clue-list { margin-bottom: 0; }
-  .kd-tv .kd-board { max-width: none; width: min(100%, 54vh); grid-template-columns: 1.2rem minmax(0, 1fr); grid-template-rows: 1.3rem auto; } /* mit Titel und Legende unter 100vh */
+  .kd-tv .kd-board { max-width: none; width: min(100%, 52vh); grid-template-columns: 1.2rem minmax(0, 1fr); grid-template-rows: 1.3rem auto; } /* mit Titel und Legende unter 100vh */
   .kd-tv .kd-cols span, .kd-tv .kd-rows span { font-size: var(--t-sm); }
   .kd-tv .kd-legend { max-width: 54vh; font-size: var(--t-sm); }
   .kd-tv .kd-legend-icon { width: 1.6rem; height: 1.6rem; }
@@ -1946,6 +1946,8 @@ export const style = `
     background: var(--pc); color: #fff; font: var(--fett) 13px/1.6 var(--font-display); text-transform: uppercase;
     white-space: nowrap; animation: kd-fade 200ms ease-out; }
   .kd-ping span { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+  .kd-tv .kd-ping span { font-size: var(--t-base); }
+  .kd-sheet.is-solved .kd-ping span { display: none; }
   .kd-ping.left span { left: 0; transform: translateY(-100%); }
   .kd-ping.right span { left: auto; right: 0; transform: translateY(-100%); }
 
@@ -1985,6 +1987,7 @@ export const style = `
   .kd-person.held .kd-role { display: none; }
   .kd-person.held .kd-held { display: inline; animation: kd-fade 200ms ease-out; }
   .kd-at { display: inline-flex; align-items: center; gap: 4px; flex: none; font: var(--fett) var(--t-lg)/1.4 var(--font-display); }
+  @media (max-width: 359px) { .kd-person { gap: 4px; padding-inline: 3px 5px; } .kd-person-pawn { width: 30px; height: 40px; } .kd-person-text b { font-size: var(--t-base); line-height: 1.7; } .kd-at { font-size: var(--t-base); } }
   .kd-at .marker, .kd-held .marker { width: 9px; height: 9px; outline: 2px solid #fff; }
 
   .kd-tools { display: flex; justify-content: flex-end; }

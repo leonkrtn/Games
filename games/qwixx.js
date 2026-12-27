@@ -1232,6 +1232,7 @@ export const style = `
   .qx-final.many tbody th { font-size: var(--t-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .qx-final.many td { font-size: var(--t-md); }
   .qx-final.many td.qx-sum { position: relative; font-size: var(--t-xl); }
+  @media (max-width: 359px) { .qx-final.many td { font-size: var(--t-base); } .qx-final.many td.qx-sum { font-size: var(--t-lg); } .qx-final.many thead th:last-child { font-size: .7rem; } }
   .qx-final.many tr.lose { opacity: .5; }
   .qx-mini-fail { position: relative; display: inline-block; width: 16px; height: 16px; background: var(--p1); vertical-align: middle; }
   .qx-mini-fail .qx-x { left: 0; top: 0; width: 100%; height: 100%; }
@@ -1274,6 +1275,7 @@ export const style = `
   .qx-tv .qx-colors .qx-die { --s: 3.1rem; }
   #game .qx-tv .qx-status { font-size: var(--t-xl); }
   .qx-tv .qx-round { gap: .1rem; font-size: var(--t-base); }
+  .qx-tv .qx-round.short :is(.qx-round-who, .qx-round-what) { margin-block: 0; line-height: 1.75; }
   .qx-tv .qx-timer-num { font-size: var(--t-2xl); }
   .qx-tvinfo { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; align-content: start; }
   .qx-tvsheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem .8rem; }

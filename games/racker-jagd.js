@@ -1157,12 +1157,13 @@ export const style = `
   .rj-tv .rj-rules { font-size: var(--t-md); max-width: 60ch; }
   .rj-tv .rj-clock { max-width: none; }
   .rj-tv .rj-clock-num { font-size: 6.4rem; }
+  .rj-tv .rj-main[data-phase="suchen"] .rj-clock-num { font-size: 5rem; }
   .rj-tv .rj-main[data-phase="suchen"] { gap: 2vh; }
   .rj-tv .rj-tvnote { max-width: none; margin: 0; min-height: 1.3em; }
   .rj-tv .rj-clock-label, .rj-tv .rj-tvnote { font-size: var(--t-lg); }
   .rj-tv .rj-others.many { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 2.4vh 2vw; }
-  .rj-tv .rj-others.many .rj-who { font-size: var(--t-xl); }
-  .rj-tv .rj-others.many .rj-back { width: 4.4rem; }
+  .rj-tv .rj-others.many .rj-who { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--t-xl); }
+  .rj-tv .rj-others.many .rj-back { width: 3.8rem; }
   .rj-tv .rj-others.many .rj-backs { gap: 1rem; }
   .rj-tv .rj-big { width: calc((100svh - 17rem) * var(--ar, 4 / 5) + 10px); }
   .rj-tv .rj-big figcaption { display: none; }

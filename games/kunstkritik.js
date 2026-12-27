@@ -24,7 +24,7 @@
 // Bild für Bild, die alle Spieler mit Zurück und Weiter auf ihren Handys steuern (epilogue(), state.show).
 //
 // Motion: Vor dem Malen zählt die Malfläche drei, zwei, eins herunter, das Wort fällt Buchstabe für
-// Buchstabe ein. Ein fertiges Bild schrumpft in seinen Goldrahmen. Beim Bewerten gleitet Bild für Bild
+// Buchstabe ein. Ein fertiges Bild schrumpft in seinen Rahmen. Beim Bewerten gleitet Bild für Bild
 // herein, die Kritiker heben verdeckte Wertungstafeln, bei der Auflösung drehen sich die Tafeln
 // nacheinander um, das Namensschild klappt auf und die Summe zählt hoch, die Punkte oben ziehen nach.
 // Zwischen den Runden hängt die Rückschau als kleine Galerie an der Wand, am Ende kommen die Plätze von
@@ -2110,13 +2110,16 @@ export const style = `
   .kk-small.on-tv .kk-frame { outline: 5px solid var(--c); outline-offset: 3px; }
 
   /* Bildschirm (present): groß, am Fernseher quer */
-  .kk-tv { gap: 2.5vh; }
+  .kk-tv { gap: 1.8vh; }
   .kk-tv[data-phase="malen"] .kk-pts { display: grid; }
   .kk-tv .kk-rounds li { width: 2.2rem; height: 1.1rem; }
   .kk-tv .kk-pts.many { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .kk-tv .kk-easel { width: 15rem; }
-  .kk-tv .kk-chips { font-size: var(--t-base); gap: 3px; }
-  .kk-tv .kk-chip-name { max-width: 14em; }
+  .kk-tv .kk-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 14rem); font-size: var(--t-base); gap: 3px; }
+  .kk-tv .kk-chips:empty { display: none; }
+  .kk-tv .kk-chip { padding-block: 1px; line-height: 1.3; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; align-content: center; }
+  .kk-tv .kk-chip small { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-sm); }
+  .kk-tv .kk-chip-name { max-width: none; }
   .kk-tv .kk-check { width: 1.1em; height: 1.1em; }
   .kk-tv .kk-wall { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1.2rem 1.6rem; margin-top: 1vh; }
   .kk-tv .kk-rules { font-size: var(--t-md); max-width: 90ch; }
@@ -2125,10 +2128,10 @@ export const style = `
   .kk-tv .kk-track-cap { font-size: var(--t-md); }
   .kk-tv .kk-big { font-size: var(--t-3xl); }
   .kk-tv .kk-intro { padding: 5vh 3rem; gap: 3rem; min-height: 50vh; }
-  .kk-tv .kk-wait { padding: 2vh 2rem; gap: 2rem; }
+  .kk-tv .kk-wait { padding: 1vh 2rem; gap: 2rem; }
   .kk-tv .kk-wait .kk-easel { width: 7.5rem; }
   .kk-tv .kk-wait .kk-big { font-size: var(--t-2xl); }
-  .kk-tv .kk-word-phase { gap: 2vh; }
+  .kk-tv .kk-word-phase { gap: 1.4vh; }
   .kk-tv .kk-pts-name { font-size: var(--t-md); }
   .kk-tv .kk-word { font-size: min(6rem, calc(100cqw / (var(--n) * .56 + .2))); }
   .kk-tv .kk-rate:not(.is-shown):not(.is-mine) .kk-judges { display: flex; }
@@ -2166,7 +2169,7 @@ export const style = `
   }
 
   /* Vorstellung auf dem Bildschirm: eine Tafel nach der anderen */
-  .kk-show { display: grid; gap: 2.5vh; min-width: 0; }
+  .kk-show { display: grid; gap: 2vh; min-width: 0; }
   .kk-show-top { display: flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 1.5em; font-size: var(--t-md); font-weight: 700; }
   .kk-show-top .kk-dots { flex-wrap: wrap; justify-content: flex-end; }
   .kk-show-stage { display: grid; align-items: start; min-width: 0; }
@@ -2192,7 +2195,7 @@ export const style = `
   .kk-slide .kk-judge-name { transition-delay: calc(var(--flip-start, 0ms) + ${FLIP_AT + FLIP_TIME}ms + var(--i) * ${FLIP_STEP}ms); }
   .kk-slide-stand .kk-final { max-width: 40em; }
   .kk-show-hint { margin-top: 1.4vh; font-size: var(--t-md); }
-  .kk-slide-wall .kk-h { margin-bottom: 2vh; }
+  .kk-slide-wall .kk-h { margin-bottom: 1vh; }
   /* Alle Bilder auf einen Blick: Runden nebeneinander, kleinere Rahmen */
   .kk-walls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 3vh 4vw; }
   .kk-walls .kk-round-wall + .kk-round-wall { margin-top: 0; }

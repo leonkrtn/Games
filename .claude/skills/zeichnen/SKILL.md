@@ -13,15 +13,19 @@ Zeichnung, die beim ersten Versuch eingebaut wird, ist nicht fertig.
 
 Passend zur Plattform (siehe `CLAUDE.md`, „Gestaltung der Plattform“ und „Motion und Optik“):
 
-- **Gedrucktes Brettspiel:** Tuschekontur `#141414`, flache Druckfarben, Papierweiß. Keine Verläufe,
-  kein Leuchten, keine Schlagschatten, keine Violett- oder Indigotöne, keine Emojis, keine Clipart.
-- **Farben gedämpft**, wie auf Karton gedruckt (z.B. Rost `#c0622b`, Haselnuss `#b07436`,
-  Waldgrün `#2e7d4f`, Stahlblau `#3a6b98`, Ocker `#9a7b3c`). Pro Spiel eine kleine Palette als
-  Konstanten oben im Anzeige-Teil, nicht verstreute Hex-Werte.
+- **In Spielen flach wie auf einem Plakat:** Schwarz `#0c0c0c`, Rot `#dc1f0f`, Weiß, volle Flächen ohne Kontur, ohne
+  Licht und Schatten. Innere Formen sind Aussparungen in Weiß (oder in der Farbe des Grunds), keine Linien. Eine
+  Figur steht auf wechselndem Grund: ein Rand in Weiß (dieselbe Form noch einmal darunter mit `stroke`) stellt sie
+  frei (`pawn` in `games/krimidoku.js`). Erwachsen: keine Kulleraugen, keine Maskottchen.
+- **Beim Hai und beim Tagesbild gedruckt:** Tuschekontur `#141414`, gedämpfte Druckfarben (Rost `#c0622b`, Waldgrün
+  `#2e7d4f`, Stahlblau `#3a6b98`, Ocker `#9a7b3c`), Papierweiß. Alles unten über Kontur, Strichstärke und
+  Schattierung gilt nur dort.
+- **Überall:** keine Verläufe, kein Leuchten, keine Schlagschatten, keine Violett- oder Indigotöne, keine Emojis, keine
+  Clipart. Pro Spiel eine kleine Palette als Konstanten oben im Anzeige-Teil, nicht verstreute Hex-Werte.
 - **Charakter statt Symbol:** eine erkennbare Haltung (sitzend, geduckt, schräg), ein Blick (Augenlicht),
   eine Eigenheit (Fleck über einem Auge, gesträubte Schwanzspitze, abgeschabte Kartenecke). Lieber eine
   Figur mit Persönlichkeit als drei generische.
-- **Strich einheitlich:** Hauptkontur 1,6 bis 1,8 in einer 40er-viewBox (entsprechend skalieren),
+- **Strich einheitlich** (Hai, Tagesbild): Hauptkontur 1,6 bis 1,8 in einer 40er-viewBox (entsprechend skalieren),
   Innenlinien dünner (0,8 bis 1,3), `stroke-linejoin="round"`, Enden `round` oder bewusst `square`.
 - **Spielerfarben** (`game.color(id)`) nur für das, was einem Spieler gehört. Die Zeichnung selbst
   bleibt in der Spielpalette.
@@ -67,11 +71,11 @@ Passend zur Plattform (siehe `CLAUDE.md`, „Gestaltung der Plattform“ und „
 - Konturen, die sich einzeichnen sollen, mit `pathLength="1"` (siehe `games/tic-tac-toe.js`). Nicht mit
   `vector-effect="non-scaling-stroke"` mischen: Dann stimmen die Strichlängen nicht und die Linie
   zeichnet sich stückweise an falschen Stellen ein. `non-scaling-stroke` ist gut für Rahmen, die in
-  vielen Größen gleich dicke Konturen haben sollen (Goldrahmen in `games/kunstkritik.js`).
+  vielen Größen gleich dicke Konturen haben sollen.
 - **Kein `clipPath`, `mask` oder `pattern` mit `id`**, wenn dieselbe Zeichnung mehrfach auf der Seite steht:
   Alle verweisen auf die erste Definition, und ist die versteckt (`display: none`, z.B. eine verdeckte
   Ansicht oder die Vorschau), greift sie nirgends. Schraffuren selbst auf das Rechteck zuschneiden
-  (`hatch` in `games/kunstkritik.js`). Geht es nicht ohne (rundes Bullauge), jeder Kopie eine eigene id aus einem
+  (`Array.from` über parallele Linien). Geht es nicht ohne (rundes Bullauge), jeder Kopie eine eigene id aus einem
   Zähler geben (`windowView` in `components/hai-zimmer.js`; beim Raumwechsel stehen kurz zwei Räume nebeneinander).
 - **Ausschnitt einer anderen Zeichnung** (Fenster, durch das man eine Landschaft sieht): ein inneres `<svg x y width
   height viewBox="…" preserveAspectRatio="xMidYMid slice" style="overflow:hidden">`. Das `style` ist nötig, denn
@@ -135,8 +139,8 @@ gleich hineinsetzen: Erst dann sieht man, ob sie das Wahrzeichen verdeckt.
 ## Prüfliste vor dem Einbauen
 
 - [ ] Mit 24 px erkennbar, Silhouette eindeutig.
-- [ ] In Graustufen lesbar (Kontur und Helligkeitsunterschiede tragen).
-- [ ] Stil wie oben: Tusche, flache Druckfarben, keine Verläufe, Schatten oder Emojis.
+- [ ] In Graustufen lesbar (Form und Helligkeitsunterschiede tragen).
+- [ ] Stil wie oben: in Spielen flach in Rot, Schwarz, Weiß, bei Hai und Tagesbild gedruckt; keine Verläufe, Schatten oder Emojis.
 - [ ] Strichstärken einheitlich, alle Formen geschlossen, nichts ragt ungewollt aus der viewBox.
 - [ ] Mindestens zwei Überarbeitungsrunden mit Vorschau gemacht.
 - [ ] Bewegliche Teile als eigene Gruppen, wenn das Spiel sie animiert.

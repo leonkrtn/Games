@@ -989,6 +989,7 @@ export const style = `
   .adn-score { flex: none; min-width: 1.1em; text-align: right; font: var(--fett) var(--t-2xl) / 1.3 var(--font-display); }
   .adn-track { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 5px; overflow: hidden; background: rgba(255, 255, 255, .28); }
   .adn-track i { position: absolute; inset: 0; background: #fff; transform-origin: left; }
+  @media (max-width: 400px) { .adn-row { padding-inline: 8px; } .adn-name { font-size: var(--t-base); line-height: 2; } }
   .adn-rows.many .adn-row { padding-inline: 7px; }
   .adn-rows.many .adn-name { font-size: var(--t-base); line-height: 1.8; }
   .adn-rows.many .adn-score { font-size: var(--t-xl); }
@@ -1072,6 +1073,7 @@ export const style = `
   /* Hunde: der Würfel steht in jeder Bahn an derselben Stelle, egal wie lang der Hinweis ist */
   .adn-lane-dog { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr); }
   .adn-lane-who { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  @media (max-width: 400px) { .adn-lane-who { font-size: var(--t-base); line-height: 1.8; } }
   .adn-lane-who .marker { display: none; }
   .adn-sp-dice { display: flex; gap: 3px; }
   .adn-fdie { display: grid; place-items: center; width: 30px; height: 30px; background: #fff; }
@@ -1137,7 +1139,7 @@ export const style = `
   .adn-tv .adn-potbox b { font-size: 10rem; }
   .adn-tv .adn-potbox > span { grid-column: 1 / -1; font-size: var(--t-xl); max-width: none; }
   .adn-tv .adn-sp-title { font-size: var(--t-4xl); }
-  .adn-tv .adn-lane { min-height: 4.6rem; padding: .3rem 1rem; }
+  .adn-tv .adn-lane { min-height: 4.2rem; padding: .15rem 1rem; }
   .adn-tv .adn-lane-who { font-size: var(--t-xl); }
   .adn-tv .adn-fdie { width: 3rem; height: 3rem; }
   .adn-tv .adn-dogdie { width: 3.8rem; height: 3.8rem; }
@@ -1153,11 +1155,12 @@ export const style = `
     .adn-tv .adn-last { grid-area: last; }
     /* Wettlauf: Würfeltisch und Topf ruhen (sonst passt es nicht), die Hunde laufen zu zweit nebeneinander */
     .adn-tv .adn-feld:has(.adn-sp) > :is(.adn-tray, .adn-pot, .adn-last) { display: none; }
-    .adn-tv .adn-feld:has(.adn-sp) { grid-template-rows: auto; align-items: start; padding-block: 1.1rem; min-height: calc(100vh - 22rem); }
+    .adn-tv .adn-feld:has(.adn-sp) { grid-template-rows: auto; align-items: start; padding-block: .7rem; min-height: calc(100vh - 24.4rem); }
     .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) .adn-sp-title { font-size: var(--t-3xl); }
-    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) .adn-lane { min-height: 4rem; }
+    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) .adn-lane { min-height: 3.3rem; }
+    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) .adn-dogdie { width: 3.4rem; height: 3.4rem; }
     .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) .adn-dognote { font-size: var(--t-base); }
     .adn-tv .adn-sp > :not(.adn-lane-dog) { grid-column: 1 / -1; }
   }

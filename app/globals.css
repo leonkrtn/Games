@@ -1083,6 +1083,10 @@ textarea:focus {
     padding: 28px;
   }
 }
+/* Am Bildschirm wächst der Rand mit der Schrift, sonst nimmt er auf kleinen zu viel Höhe */
+:where(html.tv-mode) .buehne {
+  padding: 1.5rem;
+}
 
 /* Wer dran ist: ein Balken in der Farbe dieser Person (die .marker füllt ihn). Ohne Marke große Schrift auf Weiß.
    Immer zwei Zeilen hoch, damit darunter nichts rückt. */
@@ -1100,6 +1104,11 @@ textarea:focus {
   margin-inline: -16px;
   padding: 10px 16px;
   color: #ffffff;
+}
+:where(html.tv-mode) #game .status:has(> .marker) {
+  min-height: calc(2.3em + 1.2rem);
+  margin-inline: 0;
+  padding: 0.6rem 1.1rem;
 }
 #game .status > .marker {
   position: absolute;
@@ -1472,12 +1481,12 @@ html.tv-mode {
 }
 html.tv-mode .shell {
   max-width: none;
-  padding: max(2.5vh, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right)) max(3vh, env(safe-area-inset-bottom))
+  padding: max(1.1rem, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right)) max(1.3rem, env(safe-area-inset-bottom))
     max(4vw, env(safe-area-inset-left));
 }
 .tv {
   display: grid;
-  gap: 3.5vh;
+  gap: 1.5rem;
   align-content: start;
   min-width: 0;
 }

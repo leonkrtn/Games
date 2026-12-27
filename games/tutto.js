@@ -1362,6 +1362,7 @@ export const style = `
   .tt-name-text { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .tt-total { flex: none; min-width: 1em; font: var(--fett) var(--t-2xl) / 1.3 var(--font-display); text-align: right; }
   .tt.many .tt-row { padding-inline: 7px; gap: 4px; }
+  @media (max-width: 400px) { .tt-name { font-size: var(--t-base); line-height: 2; } }
   .tt.many .tt-name { font-size: var(--t-base); line-height: 1.8; }
   .tt.many .tt-total { font-size: var(--t-lg); }
   .tt-track { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 5px; overflow: hidden; background: rgba(255, 255, 255, .22); }
@@ -1506,11 +1507,12 @@ export const style = `
   .tt-tv .tt-count { font-size: var(--t-sm); }
   .tt-tv .tt-count b { font-size: var(--t-base); }
   .tt-tv .tt-turn-label, .tt-tv .tt-turn-sub { font-size: var(--t-md); }
+  .tt-tv .tt-turn { min-width: 9rem; }
   .tt-tv .tt-turn-pts { font-size: 6rem; line-height: 1.15; }
   .tt-tv .tt-cards { gap: 1.4rem; }
   .tt-tv .tt-timer-num { font-size: var(--t-xl); }
   @media (min-width: 880px) and (orientation: landscape) {
-    .tt-tv .tt-feld { padding: 1.6rem 1.8rem; gap: 1rem; min-height: calc(100vh - 21rem); align-content: space-between; }
+    .tt-tv .tt-feld { padding: 1rem 1.8rem; gap: .5rem; min-height: calc(100vh - 22.8rem); align-content: space-between; }
     .tt-tv .tt-table { grid-template-columns: 31rem minmax(0, 1fr); grid-template-areas: "cards felt" "rule felt"; gap: 1rem 2.4rem; align-items: start; }
     .tt-tv .tt-cards { grid-area: cards; }
     .tt-tv .tt-rule { grid-area: rule; }

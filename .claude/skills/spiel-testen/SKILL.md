@@ -293,6 +293,24 @@ Uhr), dafür die Regeln in Node mit festen Zeitpunkten simulieren (`advance(h, t
 zwei Konten: adoptieren (`/api/hai` mit `t: 'adopt'`), Meilen über zwei Partien Tic-Tac-Toe per API sammeln, dann
 reisen. Beim Schrubben mit `touchPath` über den Hai prüfen, dass `scrollY` gleich bleibt.
 
+## Alle Spiele auf einmal (nach Änderungen an gemeinsamen Dingen)
+
+`alle-spiele.mjs` spielt jedes Spiel in Node mit Zufallszügen durch, nimmt aus jeder Phase einen Stand und zeichnet
+ihn im Prüfstand, als Handy, PC und Fernseher, zu zweit und zu sechst, mit Befunden und Übersichtsblättern. Ohne
+Server und Konten. Ein neues Spiel dort in `PLAY` mit seinen Zufallszügen eintragen.
+
+```bash
+S=.claude/skills/spiel-testen/alle-spiele.mjs
+GROESSEN=390x844,1280x720 node $S <scratchpad>/neu cabo          # schnell: ein Handy, ein Fernseher
+NAMEN=lang node $S <scratchpad>/neu cabo                         # alle Größen mit langen Namen
+FOLGE=12 GROESSEN=390x844,1280x720 node $S <scratchpad>/neu cabo # aufeinanderfolgende Züge: findet Verschiebungen
+ls games | grep -v ^_ | sed 's/.js$//' | xargs -P 4 -I{} node $S <scratchpad>/neu {}   # alle, vier gleichzeitig
+```
+
+Weitere Umgebungsvariablen (`SPIELER`, `ANSICHT`, `ICH`, `WARTEN`, `BEWEGT`, `SAMEN`) stehen oben in der Datei. Beim
+Umgestalten erst mit zwei Größen arbeiten und die Blätter ansehen, die volle Prüfung am Ende. `FOLGE` meldet auch
+gewollte Phasenwechsel als Verschiebung: nur ansehen, was innerhalb einer Phase rückt.
+
 ## Plattform: Startseite, Plakatwand, Bildschirm (alle Größen)
 
 `plattform.cjs` legt sechs Konten (eins mit sehr langem Namen), eine Gruppe mit Fernseher, Punkte, Verlauf und

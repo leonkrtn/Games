@@ -572,10 +572,10 @@ export const style = `
   .gk-tv { gap: 2.4vh; }
   .gk-tv .gk-head { font-size: var(--t-md); }
   .gk-tv .gk-slots { grid-template-columns: repeat(2, minmax(0, 24rem)); justify-content: start; gap: 2vh 3px; }
-  .gk-tv.many .gk-slots { grid-template-columns: repeat(3, minmax(0, calc((100vh - 25rem) * .6))); gap: .8vh 3px; }
+  .gk-tv.many .gk-slots { grid-template-columns: repeat(3, minmax(0, calc((100vh - 26.4rem) * .6))); gap: .8vh 3px; }
   .gk-tv.many .gk-prompt { min-height: 1.3em; }
   .gk-tv.many .gk-state { font-size: var(--t-sm); }
-  .gk-tv.n4 .gk-slots { grid-template-columns: repeat(2, minmax(0, calc((100vh - 25rem) * .6))); }
+  .gk-tv.n4 .gk-slots { grid-template-columns: repeat(2, minmax(0, calc((100vh - 26.4rem) * .6))); }
   .gk-tv .gk-name { font-size: var(--t-md); }
   .gk-tv .gk-state { font-size: var(--t-base); }
   .gk-tv .gk-word { font-size: min(5rem, max(1rem, calc(178cqw / var(--len)))); }

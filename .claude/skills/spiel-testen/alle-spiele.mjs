@@ -217,10 +217,12 @@ for (const game of games) {
     for (const kind of (env.ANSICHT ?? 'handy,tv').split(',')) {
       const present = kind === 'tv';
       if (present && !G.present) continue;
+      const sizes = own?.filter(([w]) => (kind === 'handy' ? w < 600 : w >= 600)) ?? SIZES[kind];
+      if (!sizes.length) continue; // unter GROESSEN ist keine für diese Ansicht
       const dir = path.join(out, `${game}-${n}-${kind}`);
       fs.mkdirSync(dir, { recursive: true });
       const r = await series(game, G, steps, {
-        present, sizes: own?.filter(([w]) => (kind === 'handy' ? w < 600 : w >= 600)) ?? SIZES[kind], out: dir, me: env.ICH ?? 'p0',
+        present, sizes, out: dir, me: env.ICH ?? 'p0',
         before: game === 'racker-jagd' ? (page) => routeInstagram(page, 'S') : undefined, // nie das echte Instagram laden
         reduced: !env.BEWEGT, wait: Number(env.WARTEN ?? (env.BEWEGT ? 1800 : 380)),
       });

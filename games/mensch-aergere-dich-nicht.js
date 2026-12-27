@@ -1354,12 +1354,12 @@ export const style = `
   .mae-tv .mae-log { font-size: var(--t-base); }
   #game .mae-tv .mae-tray .mae-text .mae-status { font-size: var(--t-xl); min-height: 3.45em; }
   .mae-tv .mae-seats, .mae-tv .mae-seats.many { grid-template-columns: minmax(0, 1fr); }
-  .mae-tv .mae-seats li { padding: .1rem 1rem; }
+  .mae-tv .mae-seats li { padding: 0 1rem; }
   .mae-tv .mae-name { font-size: var(--t-xl); }
   .mae-tv .mae-seats:has(> :nth-child(5)) .mae-name { font-size: var(--t-lg); }
   .mae-tv .mae-home { gap: .4rem; }
   .mae-tv .mae-home i { width: 1.3rem; height: 1.8rem; }
-  .mae-tv .mae-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem; margin-top: .5rem; }
+  .mae-tv .mae-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; margin-top: .3rem; }
   .mae-tv .mae-legend li { align-items: center; }
   .mae-tv .mae-legend p { line-height: 1.2; }
   .mae-tv .mae-legend strong { display: block; line-height: 1.2; }

@@ -882,6 +882,7 @@ export const style = `
   .f7-total { flex: none; min-width: 1.6em; text-align: right; color: inherit; font: var(--fett) var(--t-2xl) / 1.3 var(--font-display); }
   .viele .f7-row { padding-inline: 7px; }
   .viele .f7-track { left: 7px; right: 7px; }
+  @media (max-width: 400px) { .f7-name { font-size: var(--t-base); line-height: 2; } }
   .viele .f7-name { font-size: var(--t-base); line-height: 1.8; }
   .viele .f7-total { font-size: var(--t-xl); }
   .f7-track { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 5px; overflow: hidden; background: rgba(255, 255, 255, .28); }

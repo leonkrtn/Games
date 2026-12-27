@@ -1532,6 +1532,7 @@ export const style = `
   .cb-rows.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cb-row { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 2px 10px 12px; background: var(--pc); color: #fff; transition: opacity 300ms; }
   .cb-row-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  .cb-row-name .cb-name { display: block; }
   .cb-gain:empty { display: none; }
   .cb-gain { flex: none; text-align: right; font: var(--fett) var(--t-base) / 1 var(--font-display); opacity: .8; }
   .cb-total { flex: none; min-width: 1em; text-align: right; font: var(--fett) var(--t-2xl) / 1.3 var(--font-display); }
@@ -1539,6 +1540,7 @@ export const style = `
   .cb-track i { position: absolute; inset: 0; background: #fff; transform-origin: left; }
   .cb-row.lose { opacity: .4; }
   .cb-goal { font-size: var(--t-sm); font-weight: 700; }
+  @media (max-width: 400px) { .cb-row-name { font-size: var(--t-base); line-height: 2; } }
   .cb-rows.many .cb-row { padding-inline: 7px; gap: 4px; }
   .cb-rows.many .cb-row-name { font-size: var(--t-base); line-height: 1.8; }
   .cb-rows.many .cb-gain { font-size: var(--t-sm); }
@@ -1699,7 +1701,7 @@ export const style = `
   .cb-tv .cb-count { font-size: var(--t-base); }
   .cb-tv .cb-log { font-size: var(--t-md); }
   .cb-tv .cb-others, .cb-tv .cb-others.two, .cb-tv .cb-others.many { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.1rem; }
-  .cb-tv .cb-them, .cb-tv .cb-others.two .cb-them, .cb-tv .cb-others.many .cb-them { --w: 7.3rem; --gap: .4rem; gap: .7rem; }
+  .cb-tv .cb-them, .cb-tv .cb-others.two .cb-them, .cb-tv .cb-others.many .cb-them { --w: 6.8rem; --gap: .4rem; gap: .7rem; }
   .cb-tv .cb-others.many .cb-seat-head, .cb-tv .cb-seat-head { height: 2.6rem; padding: 0 .7rem; }
   .cb-tv .cb-others.many .cb-who { font-size: var(--t-lg); }
   .cb-tv .cb-who { font-size: var(--t-xl); }
@@ -1711,7 +1713,7 @@ export const style = `
   .cb-tv .cb-them .cb-big { display: none; }
   .cb-tv .cb-shout { font-size: 9rem; }
   @media (min-width: 880px) and (orientation: landscape) {
-    .cb-tv .cb-feld { grid-template-columns: 17rem minmax(0, 1fr); grid-template-areas: "table others"; gap: 2rem; padding: 1.8rem; min-height: calc(100vh - 17rem); }
+    .cb-tv .cb-feld { grid-template-columns: 17rem minmax(0, 1fr); grid-template-areas: "table others"; gap: 2rem; padding: 1.8rem; min-height: calc(100vh - 21rem); }
     .cb-tv .cb-table { grid-area: table; align-self: start; }
     .cb-tv .cb-others { grid-area: others; }
     /* Ab vier Spielern: Stapel oben in einer Zeile, darunter alle Plätze über die ganze Breite */
@@ -1719,7 +1721,7 @@ export const style = `
     .cb-tv .many + .cb-table { grid-template-columns: repeat(3, 6.4rem) minmax(0, 1fr); justify-items: start; }
     .cb-tv .many + .cb-table .cb-stack { --w: 3.7rem; }
     .cb-tv .many + .cb-table .cb-log { grid-column: auto; align-self: center; justify-self: stretch; text-align: left; font: var(--fett) var(--t-xl) / 1.3 var(--font-display); text-transform: uppercase; }
-    .cb-tv .cb-others.many .cb-them { --w: min(7.3rem, (100vh - 33.8rem) / 2.88); }
+    .cb-tv .cb-others.many .cb-them { --w: min(6.8rem, (100vh - 37rem) / 2.88); }
   }
 
   @media (prefers-reduced-motion: reduce) {

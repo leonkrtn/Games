@@ -244,6 +244,7 @@ export const style = `
   .ssp-pick { min-width: 0; padding: 8px 12px 10px; background: var(--c); color: #fff; }
   .ssp-who { display: block; font-size: var(--t-sm); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ssp-sign { display: block; font: var(--fett) var(--t-3xl) / 1.05 var(--font-display); text-transform: uppercase; }
+  @media (max-width: 359px) { .ssp-sign { font-size: var(--t-2xl); } }
   .ssp-picks.many .ssp-sign { font-size: var(--t-xl); }
   .ssp-pick.lost { background: var(--wash); color: var(--c); }
   .ssp-verdict { font-weight: 700; }

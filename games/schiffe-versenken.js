@@ -1121,6 +1121,7 @@ export const style = `
   .sv-hint { min-height: 2.8em; line-height: 1.4; font-size: var(--t-sm); }
   .sv-dock-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 3px; }
   .sv-dock-row .btn { min-height: 56px; font: var(--fett) var(--t-xl) / 1.15 var(--font-display); text-transform: uppercase; }
+  @media (max-width: 359px) { .sv-dock-row .btn { padding-inline: 8px; font-size: var(--t-lg); } }
   .sv-dock-row .muted { grid-column: 1 / -1; font-size: var(--t-sm); }
   .sv-dock-row .link { grid-column: 1 / -1; justify-self: start; color: #fff; }
 
@@ -1155,9 +1156,9 @@ export const style = `
   /* ---------- Bildschirm: zwei Meere gleich groß; das beschossene steht in voller Farbe, umrandet ---------- */
   .sv-tv { max-width: none; gap: 1.4vh; }
   .sv-tv .sv-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .sv-tv .sv-board, .sv-tv .sv-board.big { --cell: min(5vh, calc((50cqw - 5rem) / 11)); order: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1vh; padding: 1.4vh 1.6rem 2vh; box-shadow: inset 0 0 0 0 #fff; transition: box-shadow 300ms ease-out; }
+  .sv-tv .sv-board, .sv-tv .sv-board.big { --cell: min(4.9vh, calc((50cqw - 5rem) / 11)); order: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1vh; padding: 1.4vh 1.6rem 2vh; box-shadow: inset 0 0 0 0 #fff; transition: box-shadow 300ms ease-out; }
   .sv-tv .sv-board .sv-head { order: 0; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
-  .sv-tv .sv-board .sv-title { font-size: var(--t-xl); line-height: 1.6; white-space: nowrap; }
+  .sv-tv .sv-board .sv-title { flex: 1 1 0; min-width: 0; font-size: var(--t-lg); line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sv-tv .sv-fleet { flex: none; flex-wrap: nowrap; }
   .sv-tv .sv-mini { width: calc(var(--n) * .8rem); height: 1rem; }
   .sv-tv .sv-board.target { box-shadow: inset 0 0 0 6px var(--oc), inset 0 0 0 11px #fff; }

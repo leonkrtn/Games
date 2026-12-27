@@ -137,7 +137,7 @@ hier die ganze Fläche und dort nicht: Die Bilder laufen auseinander. Deshalb ei
 Dieselben Befehle und dasselbe Raster wie oben, als eigenes Modul (Server und Browser, keine Imports), dazu:
 
 - **Vierundzwanzig Farben** (`PALETTE`, Index 0 = Papier, nur hinten ergänzen), drei Reihen hell, mittel, dunkel wie
-  Näpfchen in einem Malkasten; **fünf Dicken** (`PEN`, `RUBBER`).
+  Farbblock, Feld an Feld ohne Abstand; **fünf Dicken** (`PEN`, `RUBBER`).
 - **Formen** als Befehl `{ t: 'l', c, w, p }`: gerade Stücke von Punkt zu Punkt, ohne Glätten (Ecken bleiben Ecken).
   Die Punkte rechnet der Browser (`shapePoints`: Linie, Rechteck, Ellipse im aufgezogenen Rechteck, für die Ellipse
   mit Winkelfunktionen) und speichert sie gerundet: Gemalt wird aus den gespeicherten Punkten, also überall gleich.
