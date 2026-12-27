@@ -6,6 +6,8 @@
 // Bildschirm (present): die Frage groß, wer schon geraten hat, danach Antwort und Vermutungen mit den
 // Urteilen. Antwort und Vermutungen erscheinen dort erst, wenn alle geraten haben.
 
+import { wordH } from '../lib/anton.js';
+
 export const meta = {
   name: 'Wie gut kennst du mich?',
   description: 'Reihum schreibt ihr eine Frage über euch selbst, die anderen raten.',
@@ -281,6 +283,9 @@ export function present(el, s, game) {
   render(el, s, { ...game, tv: true });
 }
 
+// Das Fragezeichen vom Plakat, groß hinter der Frage
+const MARKE = `<svg class="kdm-marke" viewBox="0 0 100 180" aria-hidden="true"><path d="${wordH('?', 0, 0, 180).d}"/></svg>`;
+
 export function render(el, s, game) {
   const e = game.esc;
   const me = game.me;
@@ -289,19 +294,18 @@ export function render(el, s, game) {
   const guessers = guessersOf(s);
   const subjectName = e(game.name(s.subject));
   const nm = (id) => (id === me ? 'Du' : e(game.name(id)));
-  const who = (id) => `<span class="marker" style="color:${game.color(id)}"></span> ${nm(id)}`;
   const names = (list_) => list(list_.map((id) => e(game.name(id))));
   const fresh = (phase) => game.prev && game.prev.phase !== phase && s.phase === phase; // gerade umgeschaltet
 
   const header = `
     <div class="kdm-head ${game.first ? 'intro' : ''}">
-      <span class="muted">Runde <span class="num">${Math.min(s.round, s.rounds)}</span> von <span class="num">${s.rounds}</span></span>
-      <span class="kdm-points">${(tv ? ids(s) : [me, ...ids(s).filter((id) => id !== me)])
-        .map((id, k) => `<span class="kdm-team" style="--k:${k}">${who(id)} <b class="num kdm-num" style="color:${game.color(id)}">${s.score[id]}</b></span>`)
-        .join('')}</span>
+      <p class="muted">Runde <span class="num">${Math.min(s.round, s.rounds)}</span> von <span class="num">${s.rounds}</span></p>
+      <ul class="tafel ${s.players.length > 4 || s.players.length === 3 ? 'drei' : ''}">${(tv ? ids(s) : [me, ...ids(s).filter((id) => id !== me)])
+        .map((id, k) => `<li style="--c:${game.color(id)};--k:${k}"><span class="name">${nm(id)}</span><b class="num">${s.score[id]}</b></li>`)
+        .join('')}</ul>
     </div>`;
   const question = s.question
-    ? `<div class="kdm-q ${fresh('raten') ? 'enter' : ''}"><p class="muted kdm-asker">${isSubject ? 'Deine Frage' : `Frage von ${subjectName}`}</p><p class="kdm-question">${e(s.question)}</p></div>`
+    ? `<div class="buehne rot kdm-q ${fresh('raten') ? 'enter' : ''}">${MARKE}<p class="kdm-asker">${isSubject ? 'Deine Frage' : `Frage von ${subjectName}`}</p><p class="kdm-question" style="--len:${s.question.length}">${e(s.question)}</p></div>`
     : '';
   const others = guessers.length === 1 ? e(game.name(guessers[0])) : 'Die anderen';
 
@@ -325,7 +329,7 @@ export function render(el, s, game) {
              </div>
              <div><button class="btn primary">Frage stellen</button></div>
            </form>`
-        : `<p class="status">${subjectName} schreibt gerade eine Frage.</p>`;
+        : `<div class="buehne rot kdm-q kdm-warten">${MARKE}<p class="kdm-question" style="--len:40">${subjectName} schreibt gerade eine Frage.</p></div>`;
       break;
     case 'raten': {
       const open = guessers.filter((id) => !s.guessed.includes(id));
@@ -336,7 +340,7 @@ export function render(el, s, game) {
         body = `${question}<ul class="kdm-tvguessers">${guessers
           .map((id, k) => {
             const done = s.guessed.includes(id);
-            return `<li class="${done ? 'done' : ''} ${done && !was.includes(id) ? 'enter' : ''}" style="--k:${k}">${who(id)}<span class="kdm-tvstate">${done ? 'hat geraten' : 'überlegt'}</span></li>`;
+            return `<li class="${done ? 'done' : ''} ${done && !was.includes(id) ? 'enter' : ''}" style="--k:${k};--c:${game.color(id)}"><b>${nm(id)}</b><span class="kdm-tvstate">${done ? 'hat geraten' : 'überlegt'}</span></li>`;
           })
           .join('')}</ul>`;
       } else if (isSubject) body = `${question}<p class="status">${names(open)} ${open.length === 1 ? 'rät' : 'raten'} gerade.</p>`;
@@ -373,8 +377,8 @@ export function render(el, s, game) {
               <button class="btn" data-action="pruefen" data-value='${e(JSON.stringify({ id, ok: false }))}'>Daneben</button>
             </span>`;
           }
-          return `<li class="kdm-guess ${fresh('pruefen') ? 'enter' : ''}" style="--k:${k}">
-            <span class="kdm-guess-who">${who(id)}</span>
+          return `<li class="kdm-guess ${checked ? (ok ? 'ok' : 'miss') : ''} ${fresh('pruefen') ? 'enter' : ''}" style="--k:${k};--c:${game.color(id)}">
+            <span class="kdm-guess-who">${nm(id)}</span>
             <span class="kdm-guess-text">${e(s.guesses[id])}</span>
             ${tail}
           </li>`;
@@ -387,15 +391,15 @@ export function render(el, s, game) {
       else if (right.length === 1) status = `Ein Punkt für ${right[0] === me ? 'dich' : e(game.name(right[0]))}.`;
       else status = `Je ein Punkt für ${list(right.map((id) => (id === me ? 'dich' : e(game.name(id)))))}.`;
       body = `${question}
-        <div class="kdm-answer ${fresh('pruefen') ? 'enter' : ''}"><p class="muted kdm-asker">${isSubject ? 'Deine Antwort' : `Antwort von ${subjectName}`}</p><p class="kdm-answer-text">${e(s.answer)}</p></div>
+        <div class="buehne kdm-answer ${fresh('pruefen') ? 'enter' : ''}"><p class="kdm-asker">${isSubject ? 'Deine Antwort' : `Antwort von ${subjectName}`}</p><p class="kdm-answer-text" style="--len:${s.answer.length}">${e(s.answer)}</p></div>
         <ul class="kdm-guesses">${rows}</ul>
-        <p class="${done ? 'big' : 'status'} ${done && right.length ? 'ok' : ''}">${status}</p>
+        <p class="status kdm-fazit">${status}</p>
         ${done && !game.result && !tv ? '<div><button class="btn primary" data-action="weiter">Nächste Runde</button></div>' : ''}`;
       break;
     }
   }
 
-  el.innerHTML = `<div class="kdm ${tv ? 'kdm-tv' : ''}">${header}${body}</div>`;
+  el.innerHTML = `<div class="kdm ${tv ? 'kdm-tv' : ''}" style="--n:${s.players.length}">${header}${body}</div>`;
 
   // Kleiner Helfer, der nur im eigenen Browser passiert (kein Spielzug).
   el.querySelector('#kdm-idea')?.addEventListener('click', () => {
@@ -406,76 +410,80 @@ export function render(el, s, game) {
 }
 
 export const style = `
-  .kdm-head {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
-    border-bottom: 1px solid var(--hairline); padding-bottom: 10px;
+  .kdm { display: flex; flex-direction: column; gap: 20px; min-width: 0; } /* wie #game, damit am Handy alles bleibt */
+  .kdm-head { display: grid; gap: 6px; }
+
+  /* Die Frage füllt eine rote Fläche, dahinter das große Fragezeichen des Plakats; die Antwort Schwarz darunter */
+  .kdm-q { position: relative; isolation: isolate; overflow: clip; padding-block: 18px 26px; min-height: 190px; display: grid; align-content: space-between; gap: 18px; }
+  .kdm-marke {
+    position: absolute; right: 0; top: -6%; z-index: -1; height: 112%; width: auto; fill: #b81407; pointer-events: none;
   }
-  .kdm-points { display: inline-flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
-  .kdm-team { white-space: nowrap; }
-  .kdm-num { font-size: var(--t-md); }
-  .kdm-asker { font-size: var(--t-sm); }
-  .kdm-question { font-size: var(--t-lg); font-weight: 700; line-height: 1.25; max-width: 30ch; }
-  .kdm-form { display: grid; gap: 18px; max-width: 480px; }
+  .kdm-asker { font-weight: 700; }
+  .kdm-question, .kdm-answer-text { font: var(--fett) clamp(1.5rem, calc(3.7rem - var(--len) * .032rem), 2.9rem) / 1.12 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; hyphens: auto; }
+  .kdm-answer { margin-top: -20px; display: grid; gap: 12px; }
+  .kdm-form { display: grid; gap: 18px; max-width: 560px; }
   .kdm-label-row { display: flex; justify-content: space-between; align-items: baseline; }
   .kdm-idea { font-size: var(--t-sm); }
   .kdm-hint { font-size: var(--t-sm); margin-top: 6px; }
-  .kdm-compare { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; border-top: 2px solid var(--ink); padding-top: 12px; }
-  .kdm-compare dt { color: var(--muted); }
-  .kdm-compare dd { font-weight: 700; }
-  .kdm-answer { border-top: 2px solid var(--ink); padding-top: 12px; }
-  .kdm-answer-text { font: 800 var(--t-xl) / 1.1 var(--font-display); }
-  .kdm-guesses { border-top: 1px solid var(--hairline); }
+  .kdm-compare { display: grid; gap: 4px; }
+  .kdm-compare dt { font-weight: 700; font-size: var(--t-sm); }
+  .kdm-compare dd { font: var(--fett) var(--t-xl) / 1.15 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+
+  .kdm-guesses { display: grid; gap: 3px; }
   .kdm-guess {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px;
-    padding: 10px 0; border-bottom: 1px solid var(--hairline);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px;
+    padding: 10px 12px 12px; border-left: 14px solid var(--c); background: var(--wash);
   }
-  .kdm-guess-who { grid-column: 1 / -1; font-size: var(--t-sm); color: var(--muted); }
-  .kdm-guess-text { font-weight: 700; overflow-wrap: anywhere; }
-  .kdm-judge { flex-wrap: nowrap; gap: 8px; justify-self: start; }
-  .kdm-judge .btn { min-height: 40px; padding: 6px 12px; }
+  .kdm-guess.miss .kdm-guess-text { text-decoration: line-through; text-decoration-thickness: 3px; opacity: .55; }
+  .kdm-guess.ok { background: var(--c); color: #fff; }
+  .kdm-guess-who { grid-column: 1 / -1; font-size: var(--t-sm); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kdm-guess-text { font-weight: 700; font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .kdm-judge { flex-wrap: nowrap; gap: 3px; justify-self: start; }
+  .kdm-judge .btn { min-height: 44px; padding: 6px 14px; }
   .kdm-judge .btn:active { transform: scale(.96); }
-  .kdm-verdict {
-    padding: 2px 8px; border: 2px solid currentColor; border-radius: var(--radius);
-    font: 800 var(--t-md) / 1.1 var(--font-display); transform: rotate(-4deg); justify-self: start;
-  }
-  .kdm-verdict.ok { color: var(--ok); }
-  .kdm-verdict.miss { color: var(--muted); }
-  @media (max-width: 420px) {
-    .kdm-compare { grid-template-columns: 1fr; gap: 2px; } .kdm-compare dd { margin-bottom: 8px; }
-    .kdm-guess { grid-template-columns: 1fr; }
-  }
+  .kdm-verdict { padding: 3px 10px; background: var(--ink); color: #fff; font: var(--fett) var(--t-md) / 1.2 var(--font-display); text-transform: uppercase; transform: rotate(-4deg); justify-self: start; }
+  .kdm-verdict.miss { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+  .kdm-verdict.ok { background: #fff; color: var(--ink); }
+  @media (max-width: 420px) { .kdm-guess { grid-template-columns: 1fr; } }
 
   /* Auftakt, neue Frage, aufgedeckte Vermutungen nacheinander, Urteil als Stempel */
-  .kdm-head.intro .kdm-team { animation: kdm-rise 360ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 80ms); }
-  .kdm-q.enter, .kdm-answer.enter { animation: kdm-rise 320ms cubic-bezier(.2,.8,.2,1) both; }
-  .kdm-guess.enter { animation: kdm-rise 320ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(200ms + var(--k) * 100ms); }
+  .kdm-head.intro .tafel > li { animation: kdm-rise 360ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 60ms); }
+  .kdm-q.enter, .kdm-answer.enter, .kdm-head.intro ~ .kdm-q { animation: kdm-wipe 480ms cubic-bezier(.6,0,.2,1) both; }
+  .kdm-q.enter .kdm-marke, .kdm-head.intro ~ .kdm-q .kdm-marke { animation: kdm-marke 700ms cubic-bezier(.2,.8,.2,1) 160ms backwards; }
+  .kdm-guess.enter { animation: kdm-rise 320ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(260ms + var(--k) * 100ms); }
   .kdm-verdict.enter { animation: kdm-stamp 300ms cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes kdm-rise { from { opacity: 0; transform: translateY(6px); } }
-  @keyframes kdm-stamp { from { opacity: 0; transform: rotate(-4deg) scale(1.6); } }
-  .kdm { display: flex; flex-direction: column; gap: 20px; min-width: 0; } /* wie #game, damit am Handy alles bleibt */
+  @keyframes kdm-rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes kdm-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes kdm-marke { from { transform: translateY(-30%) rotate(14deg); opacity: 0; } }
+  @keyframes kdm-stamp { from { opacity: 0; transform: rotate(-4deg) scale(1.8); } }
 
-  /* Bildschirm: Frage und Antwort groß, Vermutungen in Spalten, wer geraten hat mit Haken */
-  .kdm-tv { gap: 2.5vh; }
-  .kdm-tv .kdm-head { font-size: var(--t-md); }
-  .kdm-tv .kdm-num { font-size: var(--t-xl); }
+  /* Bildschirm: Frage und Antwort groß, Vermutungen in Spalten, wer geraten hat als volle Fläche */
+  .kdm-tv { gap: 2.2vh; }
+  .kdm-tv .kdm-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2vw; font-size: var(--t-md); }
+  .kdm-tv .kdm-head .tafel { --spalten: var(--n); }
+  .kdm-tv .kdm-head .tafel > li { font-size: var(--t-md); min-height: 2.8rem; }
+  .kdm-tv .kdm-q { padding: 2.4vh 2vw 3vh; min-height: 22vh; }
+  .kdm-tv .kdm-warten { min-height: 60vh; align-content: end; }
+  .kdm-tv .kdm-warten .kdm-question { font-size: 5rem; max-width: 12em; }
+  .kdm-tv .kdm-marke { right: 3vw; }
   .kdm-tv .kdm-asker { font-size: var(--t-md); }
-  .kdm-tv .kdm-question { font: 800 3.2rem / 1.05 var(--font-display); max-width: 26ch; } /* rem statt vw: wächst sonst auf Breitbild über den Rand */
-  .kdm-tv .status { font-size: var(--t-lg); }
-  .kdm-tv .big { font-size: var(--t-xl); }
-  .kdm-tv .kdm-answer-text { font-size: var(--t-3xl); }
-  .kdm-tv .kdm-guesses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); column-gap: 3vw; }
-  .kdm-tv .kdm-guess { align-items: start; align-content: start; }
+  .kdm-tv .kdm-question { font-size: clamp(2.2rem, calc(4.6rem - var(--len) * .03rem), 3.8rem); max-width: 24em; }
+  .kdm-tv .kdm-answer { margin-top: -2.2vh; padding: 1.6vh 2vw 2vh; gap: .4vh; }
+  .kdm-tv .kdm-answer-text { font-size: clamp(1.8rem, calc(3.6rem - var(--len) * .03rem), 3rem); }
+  .kdm-tv .kdm-guesses { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+  .kdm-tv .kdm-guess { align-content: start; padding-block: 1vh; }
   .kdm-tv .kdm-guess-who { font-size: var(--t-base); }
   /* höchstens zwei Zeilen: zu sechst passen sonst nicht alle Antworten auf den Bildschirm */
-  .kdm-tv .kdm-guess-text { font-size: var(--t-lg); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .kdm-tv .kdm-verdict { font-size: var(--t-lg); }
-  .kdm-tvguessers { display: flex; flex-wrap: wrap; gap: 1.5vh 3vw; font-size: var(--t-lg); }
-  .kdm-tvguessers li { display: grid; gap: 2px; padding-left: .2em; }
-  .kdm-tvstate { font-size: var(--t-base); color: var(--muted); }
-  .kdm-tvguessers li.done .kdm-tvstate { color: var(--ok); font-weight: 700; }
-  .kdm-tvguessers li.enter .kdm-tvstate { animation: kdm-stamp 300ms cubic-bezier(.2,.8,.2,1) both; }
+  .kdm-tv .kdm-guess-text { font-size: var(--t-md); line-height: 1.2; min-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .kdm-tv .kdm-fazit { min-height: 1.15em; font-size: var(--t-xl); }
+  .kdm-tvguessers { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 3px; }
+  .kdm-tvguessers li { display: grid; align-content: end; min-width: 0; min-height: 20vh; padding: .7rem 1rem; background: var(--wash); color: var(--c); }
+  .kdm-tvguessers li.done { background: var(--c); color: #fff; }
+  .kdm-tvguessers li.enter { animation: kdm-rise 320ms cubic-bezier(.2,.8,.2,1) both; }
+  .kdm-tvguessers b { font: var(--fett) var(--t-xl) / 1.5 var(--font-display); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kdm-tvstate { font-weight: 700; }
 
   @media (prefers-reduced-motion: reduce) {
-    .kdm-head *, .kdm-q, .kdm-answer, .kdm-guess, .kdm-verdict, .kdm-tvguessers * { animation: none !important; }
+    .kdm * { animation: none !important; }
   }
 `;

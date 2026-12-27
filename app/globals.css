@@ -1,42 +1,39 @@
 /*
   Spielzimmer: Gestaltung
 
-  Zwei Welten, getrennt über die CSS-Variablen:
-  - Die Plattform (.shell und .offen: Startseite, Spielzimmer, Unterseiten) ist eine Plakatwand. Rot, Schwarz, Weiß,
-    riesige Wörter in Anton, Text in Archivo, keine runden Ecken. Die Plakate selbst: components/plakate.js,
-    Wand, geöffnetes Plakat und Kacheln: components/plakat.css.
-  - Die Spiele (#game), der Hai und das Tagesbild behalten ihren gedruckten Spielblock: Big Shoulders für Namen und
-    Zahlen, Atkinson Hyperlegible Next für Text, feine Linien, kleine Ecken. Diese Werte gelten auch für alles, was
-    ein Spiel an den body hängt (:root).
+  Alles ist eine Plakatwand: Rot, Schwarz, Weiß, riesige Wörter in Anton, Text in Archivo, volle Flächen, keine
+  runden Ecken. Das gilt für die Plattform (Startseite, Spielzimmer, Unterseiten; Plakate: components/plakate.js,
+  components/plakat.css) und für die Spiele (#game). Gemeinsame Teile der Spiele weiter unten: „Im Spiel“
+  (.buehne, .blatt, .tafel, .status).
+  Nur der Hai und das Tagesbild behalten ihren gedruckten Spielblock mit eigenen Werten: Big Shoulders für Namen
+  und Zahlen, Atkinson Hyperlegible Next für Text, feine Linien, kleine Ecken.
 */
 
-:root,
-#game,
-.hai-page > :not(header),
-.tb-page > :not(header) {
+:root {
+  color-scheme: light;
   --paper: #ffffff;
-  --ink: #141414;
-  --muted: #5c5c5c; /* 6,6:1 auf Weiß */
-  --line: #141414;
+  --ink: #0c0c0c;
+  --muted: #595959; /* 7:1 auf Weiß */
+  --line: #0c0c0c;
   --hairline: #d6d6d6;
-  --wash: #f3f3f3;
+  --wash: #f0f0f0;
 
-  --p1: #d7301f; /* Rot, 4,9:1 auf Weiß */
-  --p2: #141414; /* Schwarz */
+  --p1: #dc1f0f; /* Plakatrot, 4,9:1 auf Weiß */
+  --p2: #0c0c0c; /* Schwarz */
   /* Weitere Spieler in Gruppen (alle mindestens 4,5:1 auf Weiß) */
-  --p3: #2d5f8b; /* Blau */
-  --p4: #7a6400; /* Ocker */
-  --p5: #2f7d32; /* Grün */
+  --p3: #1f5c99; /* Blau */
+  --p4: #8a6400; /* Ocker */
+  --p5: #1d7a37; /* Grün */
   --p6: #9a4a14; /* Rostbraun */
 
   --ok: #1f7a4a;
   --bad: #b3261e;
 
-  --radius: 2px;
-  --radius-m: 4px;
+  --radius: 0px;
+  --radius-m: 0px;
 
-  --font-display: 'Big Shoulders Variable', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
-  --font-body: 'Atkinson Hyperlegible Next Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --font-body: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
 
   /* Schriftgrößen, Verhältnis 1,25 */
   --t-sm: 0.875rem;
@@ -48,38 +45,32 @@
   --t-3xl: 3.1875rem;
   --t-4xl: 4rem;
 
-  --rand: 2px; /* Stärke der Rahmen um Knöpfe und Felder */
-  --fett: 800; /* Schnitt der Anzeigeschrift */
+  --rand: 3px; /* Stärke der Rahmen um Knöpfe und Felder */
+  --fett: 400; /* Anton gibt es nur in einem Schnitt: nicht künstlich fetter machen */
+  font-synthesis: none;
 }
-:root {
-  color-scheme: light;
-}
-#game,
+
 .hai-page > :not(header),
+.hai-play-layer,
 .tb-page > :not(header) {
+  --ink: #141414;
+  --muted: #5c5c5c;
+  --line: #141414;
+  --wash: #f3f3f3;
+  --p1: #d7301f;
+  --p2: #141414;
+  --p3: #2d5f8b;
+  --p4: #7a6400;
+  --p5: #2f7d32;
+  --radius: 2px;
+  --radius-m: 4px;
+  --font-display: 'Big Shoulders Variable', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next Variable', 'Helvetica Neue', Arial, sans-serif;
+  --rand: 2px;
+  --fett: 800;
   color: var(--ink);
   font-family: var(--font-body);
   font-synthesis: weight style small-caps;
-}
-
-/* Die Plattform. Anton gibt es nur in einem Schnitt: nicht künstlich fetter machen. */
-.shell,
-.offen,
-.toast {
-  --ink: #0c0c0c;
-  --line: #0c0c0c;
-  --muted: #595959;
-  --p1: #dc1f0f; /* Plakatrot, 4,9:1 auf Weiß */
-  --p2: #0c0c0c;
-  --radius: 0px;
-  --radius-m: 0px;
-  --rand: 3px;
-  --fett: 400;
-  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
-  --font-body: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-synthesis: none;
 }
 
 *,
@@ -245,7 +236,7 @@ code {
   color: var(--paper);
 }
 .btn.primary:hover:not(:disabled) {
-  background: #3a3a3a;
+  background: color-mix(in srgb, var(--ink) 80%, var(--paper));
 }
 .btn:disabled {
   cursor: default;
@@ -1040,6 +1031,135 @@ textarea:focus {
   gap: 20px;
   /* eigene Stapelebene: z-index im Spiel reicht nicht über Ergebnisleiste und Reaktionsknopf */
   isolation: isolate;
+}
+
+/* ---------- Im Spiel ---------- */
+
+/* Tisch, Brett oder Spielfeld als volle Fläche: Schwarz, mit .rot in Rot. Auf dem Handy bis an den Rand.
+   Die Farben kehren sich darin um, Knöpfe, Linien und Texte passen sich also von selbst an.
+   .blatt: weißes Papier darauf (Karte, Zettel), dort gelten wieder die normalen Farben. */
+.buehne {
+  --paper: #0c0c0c;
+  --ink: #ffffff;
+  --line: #ffffff;
+  --muted: #c4c4c4;
+  --hairline: #4a4a4a;
+  --wash: #2a2a2a;
+  margin-inline: -16px;
+  padding: 20px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  min-width: 0;
+}
+.buehne.rot {
+  --paper: #dc1f0f;
+  --muted: #ffffff;
+  --hairline: #f08c82;
+  --wash: #b81407;
+}
+.buehne.weiss,
+.blatt {
+  --paper: #ffffff;
+  --ink: #0c0c0c;
+  --line: #0c0c0c;
+  --muted: #595959;
+  --hairline: #d6d6d6;
+  --wash: #f0f0f0;
+}
+.blatt {
+  background: var(--paper);
+  color: var(--ink);
+}
+.buehne .marker {
+  outline: 2px solid #ffffff;
+}
+.buehne .blatt .marker,
+.buehne.weiss .marker {
+  outline: 0;
+}
+@media (min-width: 700px) {
+  .buehne {
+    margin-inline: 0;
+    padding: 28px;
+  }
+}
+
+/* Wer dran ist: ein Balken in der Farbe dieser Person (die .marker füllt ihn). Ohne Marke große Schrift auf Weiß.
+   Immer zwei Zeilen hoch, damit darunter nichts rückt. */
+#game .status {
+  min-height: 2.3em;
+  align-content: center;
+  font: var(--fett) 1.4rem / 1.15 var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+#game .status:has(> .marker) {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(2.3em + 20px);
+  margin-inline: -16px;
+  padding: 10px 16px;
+  color: #ffffff;
+}
+#game .status > .marker {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  outline: 0;
+}
+#game .buehne .status:has(> .marker) {
+  outline: 3px solid #ffffff;
+}
+@media (min-width: 700px) {
+  #game .status:has(> .marker) {
+    margin-inline: 0;
+    padding-inline: 20px;
+  }
+}
+
+/* Punktetafel: Farbflächen Kante an Kante, Name und Zahl weiß auf der Farbe der Person (--c) */
+.tafel {
+  display: grid;
+  grid-template-columns: repeat(var(--spalten, 2), minmax(0, 1fr));
+  gap: 3px;
+  min-width: 0;
+}
+.tafel > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 12px;
+  background: var(--c);
+  color: #ffffff;
+  font: var(--fett) var(--t-md) / 1.5 var(--font-display);
+}
+.tafel .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.tafel .num {
+  flex: none;
+  font-size: var(--t-xl);
+  line-height: 1;
+  color: #ffffff;
+}
+.tafel.drei {
+  --spalten: 3;
+}
+.tafel.drei > * {
+  padding: 4px 8px;
+  font-size: var(--t-base);
+}
+.tafel.drei .num {
+  font-size: var(--t-lg);
 }
 
 .game-error {
