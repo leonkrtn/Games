@@ -419,7 +419,7 @@ export function render(el, s, game) {
 
   let root = el.querySelector(':scope > .qx');
   if (!root) {
-    el.innerHTML = `<div class="qx ${game.tv ? 'qx-tv' : ''}"><div class="qx-tray"></div><div class="qx-main"></div>${game.tv ? '' : rulesHTML(s)}</div>`;
+    el.innerHTML = `<div class="qx ${game.tv ? 'qx-tv' : ''}"><div class="qx-tray buehne"></div><div class="qx-main"></div>${game.tv ? '' : rulesHTML(s)}</div>`;
     root = el.firstElementChild;
   }
   const tray = root.querySelector('.qx-tray');
@@ -629,7 +629,7 @@ function paintMain(main, s, game, u, fx) {
     ${s.round && !s.result ? roundHTML(s, game, u) : ''}
     ${s.result ? finalHTML(s, game, fx) : ''}
     ${tabsHTML(s, game, u, fx)}
-    <div class="qx-sheet-wrap">${sheetHTML(s, game, u, shown, fx, freshOpts)}</div>
+    <div class="qx-sheet-wrap" style="--pc:${game.color(shown)}">${sheetHTML(s, game, u, shown, fx, freshOpts)}</div>
     ${barHTML(s, game, u, decision)}`;
 
   if (fx.tabFrom && !game.reducedMotion) {
@@ -672,7 +672,7 @@ function paintScreen(main, s, game, u, fx) {
     .map((id, k) => {
       const turn = !s.result && s.active === id;
       return `<section class="qx-tvsheet ${turn ? 'is-turn' : ''}" data-sheet="${id}" style="--pc:${game.color(id)};--k:${k}">
-        <header class="qx-tvhead">${marker(game, id)}<span class="qx-tvname">${game.esc(game.name(id))}</span>
+        <header class="qx-tvhead"><span class="qx-tvname">${game.esc(game.name(id))}</span>
           ${turn ? '<span class="qx-tvturn">würfelt</span>' : ''}<b class="qx-tvpts num">${minus(scoreOf(s, id).total)}</b></header>
         ${sheetHTML(s, game, u, id, fx, false)}
       </section>`;
@@ -846,7 +846,7 @@ function tabsHTML(s, game, u, fx) {
     const total = scoreOf(s, id).total;
     const label = id === game.me ? 'Du' : e(game.name(id));
     return `<button type="button" role="tab" class="qx-tab" data-tab="${id}" aria-selected="${shown === id}" style="--pc:${game.color(id)}">
-      ${marker(game, id)}<span class="qx-tab-name">${label}</span>
+      <span class="qx-tab-name">${label}</span>
       ${unseen ? '<span class="qx-news" aria-label="neu"></span>' : ''}
       ${s.result ? '' : `<span class="qx-tab-pts" aria-label="${word(total)} Punkte">${minus(total)}</span>`}
     </button>`;
@@ -908,14 +908,14 @@ function sheetHTML(s, game, u, who, fx, freshOpts) {
           if (wouldLose && fx.pick) cls.push('losing');
           const state = x ? ', angekreuzt' : lost ? ', nicht mehr möglich' : '';
           return `<button type="button" class="${cls.join(' ')}" data-cell="${r}:${i}" ${opt ? '' : 'disabled'}
-            style="--c:var(--qx-${c});--ci:var(--qx-${c}-ink);--i:${i}" ${isPick ? 'aria-pressed="true"' : ''}
+            style="--c:var(--qx-${c});--ci:var(--qx-${c}-ink);--ct:var(--qx-${c}-on);--i:${i}" ${isPick ? 'aria-pressed="true"' : ''}
             aria-label="${COLOR_NAME[c]} ${n}${state}"><span class="qx-n">${n}</span>${inner}</button>`;
         })
         .join('');
       const owned = sheet.locks[r];
       const lockFresh = owned && seen(`${who}:${r}:L`);
       const lock = `<span class="qx-lock ${closed ? 'is-closed' : ''} ${closing ? 'closing' : ''} ${owned ? 'is-x' : ''}"
-          style="--c:var(--qx-${row.lock});--ci:var(--qx-${row.lock}-ink);--i:11"
+          style="--c:var(--qx-${row.lock});--ci:var(--qx-${row.lock}-ink);--ct:var(--qx-${row.lock}-on);--i:11"
           role="img" aria-label="Schloss ${COLOR_NAME[row.lock]}${closed ? ', geschlossen' : ''}${owned ? ', zählt als Kreuz' : ''}">
           ${PAD}${owned ? CROSS(lockFresh ? 'enter' : '') : ''}</span>`;
       return `<div class="qx-row ${closed ? 'is-closed' : ''} ${closing ? 'closing' : ''} ${fx.first ? 'intro' : ''}" style="--r:${r}">${cells}${lock}</div>`;
@@ -929,7 +929,7 @@ function sheetHTML(s, game, u, who, fx, freshOpts) {
     return `<span class="qx-fail ${x ? 'is-x' : ''} ${fresh ? 'enter' : ''}">${x ? CROSS(fresh ? 'enter' : '') : ''}${fresh ? '<b class="qx-minus num">−5</b>' : ''}</span>`;
   }).join('');
   const pts = COLORS.map(
-    (c, r) => `<span class="qx-pt" data-row="${r}" style="--c:var(--qx-${c});--ci:var(--qx-${c}-ink)" aria-label="${COLOR_NAME[c]}: ${word(score.rows[r])} Punkte">${score.rows[r]}</span>`,
+    (c, r) => `<span class="qx-pt" data-row="${r}" style="--c:var(--qx-${c});--ci:var(--qx-${c}-ink);--ct:var(--qx-${c}-on)" aria-label="${COLOR_NAME[c]}: ${word(score.rows[r])} Punkte">${score.rows[r]}</span>`,
   ).join('');
 
   return `<div class="qx-sheet ${decision ? 'deciding' : ''} ${fx.rolled ? 'after-roll' : ''}" style="--pc:${game.color(who)}" role="tabpanel">
@@ -1026,105 +1026,56 @@ function rulesHTML(s) {
 
 export const style = `
   .qx {
-    /* Gedämpfte Druckfarben der Reihen; -ink ist die dunklere Variante für Zahlen (lesbar auf Weiß) */
-    --qx-r: #c4452f; --qx-r-ink: #a3341f;
-    --qx-y: #e3b23c; --qx-y-ink: #765800;
-    --qx-g: #4a8a56; --qx-g-ink: #2b6637;
-    --qx-b: #3c6c9c; --qx-b-ink: #2a547f;
-    display: grid;
-    gap: 16px;
-    width: 100%;
-    max-width: 560px;
+    /* Satte Reihenfarben; -ink für Zahlen auf Weiß, -on für Zahlen auf der vollen Farbe */
+    --qx-r: #dc1f0f; --qx-r-ink: #b81406; --qx-r-on: #fff;
+    --qx-y: #f4b800; --qx-y-ink: #765800; --qx-y-on: #0c0c0c;
+    --qx-g: #1f8a3d; --qx-g-ink: #17692e; --qx-g-on: #fff;
+    --qx-b: #2467b8; --qx-b-ink: #1a4f90; --qx-b-on: #fff;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+    width: 100%; max-width: 560px;
   }
-  .qx-main { display: grid; gap: 14px; }
+  .qx-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
-  /* ---------- Bildschirm: Würfel links groß, alle Zettel rechts ---------- */
-  .qx-tv { max-width: none; gap: 3vh 4vw; }
-  .qx-tv .qx-die { --s: 3.6rem; }
-  .qx-tv .qx-dice { gap: 1.6rem; flex-wrap: wrap; }
-  .qx-tv .qx-colors { gap: .8rem; flex-wrap: wrap; justify-content: center; }
-  .qx-tv .qx-sum { font-size: var(--t-2xl); }
-  .qx-tv .qx-status { font-size: var(--t-lg); }
-  .qx-tv .qx-round { font-size: var(--t-base); }
-  .qx-tv .qx-status { min-height: 2.6em; line-height: 1.3; }
-  .qx-tvpts { min-width: 1.6em; text-align: right; }
-  .qx-tv .qx-timer-num { font-size: var(--t-xl); }
-  .qx-tvinfo { display: grid; gap: 1.5vh; align-content: start; }
-  .qx-tvsheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 2.5vh 2vw; }
-  .qx-tv .qx-cell { height: 4.4vh; font-size: min(var(--t-md), 1.55vw); }
-  .qx-tv .qx-lock { height: 4.4vh; }
-  .qx-tv .qx-lock svg { max-height: 3.4vh; }
-  .qx-tv .qx-sheet { gap: 3px; }
-  .qx-tv .qx-tvhead { min-height: 0; }
-  .qx-tvsheet { display: grid; gap: 6px; min-width: 0; padding-top: 6px; border-top: 3px solid var(--hairline); transition: border-color 300ms ease-out; }
-  .qx-tvsheet.is-turn { border-top-color: var(--pc); }
-  .qx-tvhead { display: flex; align-items: center; gap: .5em; min-width: 0; }
-  .qx-tvname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 var(--t-lg) / 1.1 var(--font-display); }
-  .qx-tvturn { flex: none; padding: 0 .4em; border: 2px solid var(--pc); border-radius: var(--radius); color: var(--pc); font-size: var(--t-sm); font-weight: 700; }
-  .qx-tvpts { margin-left: auto; color: var(--pc); font-size: var(--t-2xl); line-height: 1; }
-  .qx-tv .qx-final { font-size: var(--t-md); }
-  .qx-tv .qx-foot { gap: .8vh 1rem; margin-top: .4vh; padding-top: .8vh; }
-  .qx-tv .qx-fail { width: 3.6vh; height: 3.6vh; }
-  @media (min-width: 880px) and (orientation: landscape) {
-    .qx-tv { grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); grid-template-areas: "tray sheets" "info sheets"; grid-template-rows: auto 1fr; align-items: start; }
-    .qx-tv .qx-main { display: contents; }
-    .qx-tv .qx-tray { grid-area: tray; }
-    .qx-tv .qx-tvinfo { grid-area: info; }
-    .qx-tv .qx-tvsheets, .qx-tv .qx-final { grid-area: sheets; }
-  }
-
-  /* ---------- Würfeltisch ---------- */
-  .qx-tray { padding: 16px 0 6px; border-top: 2px solid var(--line); border-bottom: 1px solid var(--hairline); }
-  .qx-tray.ended { border-top: 0; padding-top: 0; }
-  .qx-dice { display: flex; justify-content: center; align-items: flex-start; gap: 18px; }
+  /* ---------- Würfeltisch: Schwarz, darauf die Würfel ---------- */
+  .qx-dice { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .qx-pair { display: grid; grid-template-columns: auto auto; column-gap: 8px; justify-items: center; }
   .qx-colors { display: flex; gap: 8px; }
-  .qx-brace {
-    grid-column: 1 / -1; justify-self: stretch;
-    height: 7px; margin: 9px 8px 0;
-    border: 2px solid var(--ink); border-top: 0;
-    transform-origin: center top;
-  }
-  .qx-sum { grid-column: 1 / -1; min-height: 1.1em; margin-top: 2px; font: 800 var(--t-lg) / 1 var(--font-display); }
+  .qx-brace { grid-column: 1 / -1; justify-self: stretch; height: 7px; margin: 10px 6px 0; border: 3px solid #fff; border-top: 0; transform-origin: center top; }
+  .qx-sum { grid-column: 1 / -1; min-height: 1.3em; font: var(--fett) var(--t-2xl) / 1.3 var(--font-display); }
   .qx-brace.off, .qx-sum.off { visibility: hidden; }
   .qx-brace.rolled { animation: qx-brace 300ms cubic-bezier(.2,.8,.2,1) 760ms both; }
   .qx-sum.rolled { animation: qx-rise 300ms cubic-bezier(.2,.8,.2,1) 860ms both; }
   @keyframes qx-brace { from { transform: scaleX(0); } }
 
   .qx-die {
-    --s: 40px; --h: calc(var(--s) / 2);
+    --s: 44px; --h: calc(var(--s) / 2);
     position: relative; width: var(--s); height: var(--s);
     perspective: 320px;
     transform: rotate(var(--rz));
     transition: opacity 220ms ease-out;
   }
   .qx-lift { width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
-  .qx-die.used .qx-lift { transform: translateY(-7px); }
+  .qx-die.used .qx-lift { transform: translateY(-9px); }
   .qx-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
-  .qx-face {
-    position: absolute; inset: 0; display: block;
-    border: 1.5px solid var(--de); border-radius: 22%;
-    background: var(--df);
-    backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  }
+  .qx-face { position: absolute; inset: 0; display: block; background: var(--df); box-shadow: inset 0 0 0 1px var(--de); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .qx-face svg { display: block; width: 100%; height: 100%; fill: var(--dp); }
-  /* Innere Flächen füllen die runden Ecken, solange der Würfel sich dreht (liegend stören sie nur) */
-  .qx-core { position: absolute; inset: 2px; border-radius: 22%; background: var(--de); visibility: hidden; }
+  /* Innere Flächen schließen die Kanten, solange der Würfel sich dreht (liegend stören sie nur) */
+  .qx-core { position: absolute; inset: 1px; background: var(--de); visibility: hidden; }
   .qx-die.rolling .qx-core { visibility: visible; }
   .qx-core-x { transform: rotateX(90deg); }
   .qx-core-y { transform: rotateY(90deg); }
-  .qx-die--w { --df: var(--paper); --de: var(--ink); --dp: var(--ink); }
+  .qx-die--w { --df: #fff; --de: #d8d8d8; --dp: #0c0c0c; }
   .qx-die--r { --df: var(--qx-r); --de: var(--qx-r-ink); --dp: #fff; }
-  .qx-die--y { --df: var(--qx-y); --de: var(--qx-y-ink); --dp: var(--ink); }
+  .qx-die--y { --df: var(--qx-y); --de: #c99700; --dp: #0c0c0c; }
   .qx-die--g { --df: var(--qx-g); --de: var(--qx-g-ink); --dp: #fff; }
   .qx-die--b { --df: var(--qx-b); --de: var(--qx-b-ink); --dp: #fff; }
 
   /* Nicht gebrauchte Würfel treten zurück: alter Wurf, oder Farbwürfel, die man gerade nicht benutzen darf */
   .qx-tray.stale .qx-die { opacity: .55; }
-  .qx-tray.white-only .qx-colors .qx-die { opacity: .38; }
-  .qx-tray .qx-die.idle { opacity: .28; }
+  .qx-tray.white-only .qx-colors .qx-die { opacity: .42; }
+  .qx-tray .qx-die.idle { opacity: .35; }
   .qx-die.gone { transform: none; }
-  .qx-slot { position: absolute; inset: 0; border: 1.5px dashed var(--hairline); border-radius: 22%; }
+  .qx-slot { position: absolute; inset: 0; border: 2px solid #4a4a4a; }
   .qx-die.leaving .qx-lift { animation: qx-leave 460ms cubic-bezier(.6,0,.2,1) 380ms forwards; }
   @keyframes qx-leave { to { opacity: 0; transform: translateY(14px) rotate(40deg) scale(.55); } }
 
@@ -1139,79 +1090,70 @@ export const style = `
 
   /* ---------- Zeit, Status, letzter Wurf ---------- */
   .qx-timer { display: flex; align-items: center; gap: 12px; }
-  .qx-timer-num { min-width: 3ch; font-size: var(--t-md); line-height: 1; }
-  .qx-timer-bar { flex: 1; height: 3px; overflow: hidden; background: var(--hairline); }
+  .qx-timer-num { min-width: 2.4em; font: var(--fett) var(--t-xl) / 1.2 var(--font-display); }
+  .qx-timer-bar { flex: 1; height: 10px; overflow: hidden; background: #e2e2e2; }
   .qx-timer-bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 250ms linear; }
-  .qx-timer.late .qx-timer-num { color: var(--bad); }
-  .qx-timer.late .qx-timer-bar i { background: var(--bad); }
+  .qx-timer.late .qx-timer-num { color: var(--p1); }
+  .qx-timer.late .qx-timer-bar i { background: var(--p1); }
+  #game .qx-status { min-height: calc(2.3em + 20px); padding-block: 10px; }
 
   .qx-round { display: grid; gap: 2px; font-size: var(--t-sm); }
   .qx-round li { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-  .qx-round .num { font-size: 1.2em; line-height: 1; }
-  .qx-round-cap { color: var(--muted); }
+  .qx-round .num { font-size: 1.1em; line-height: 1; }
+  .qx-round-cap { font-weight: 700; }
   .qx-round.short li { display: grid; grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr); align-items: baseline; gap: .4em; }
-  .qx-round-who, .qx-round-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .qx-round-what { color: var(--muted); }
+  .qx-round-who, .qx-round-what { min-width: 0; line-height: 1.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qx-round.short :is(.qx-round-who, .qx-round-what) { line-height: 1.9; margin-block: -.2em; }
+  .qx-round.short .num { font-size: 1em; }
   .qx-round li.enter { animation: qx-rise 260ms cubic-bezier(.2,.8,.2,1); }
   @keyframes qx-rise { from { opacity: 0; transform: translateY(6px); } }
 
-  /* ---------- Reiter: eigener Zettel und die der anderen, mit Punkten ---------- */
-  .qx-tabs { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); border-bottom: 1px solid var(--hairline); }
+  /* ---------- Reiter: der gewählte in voller Farbe, daran hängt der Zettel ---------- */
+  .qx-tabs { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 3px; margin-bottom: -14px; }
   .qx-tab {
-    appearance: none; -webkit-appearance: none;
-    display: flex; align-items: center; gap: 8px;
-    min-width: 0; min-height: 48px; margin: 0; padding: 4px 12px 6px 0;
-    border: 0; border-radius: 0; background: none;
-    color: var(--muted); font: 700 var(--t-base) / 1.2 var(--font-body); text-align: left;
+    appearance: none; -webkit-appearance: none; position: relative;
+    display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 50px; margin: 0; padding: 2px 10px;
+    border: 0; border-radius: 0; background: #ececec; color: var(--pc);
+    font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; text-align: left;
     cursor: pointer; transition: background-color 120ms ease-out;
   }
-  .qx-tab + .qx-tab { padding-left: 12px; border-left: 1px solid var(--hairline); }
-  .qx-tab:hover { background: var(--wash); }
-  .qx-tab[aria-selected="true"] { color: var(--ink); }
+  .qx-tab:hover { background: #dedede; }
+  .qx-tab[aria-selected="true"] { background: var(--pc); color: #fff; }
   .qx-tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .qx-tab-pts { margin-left: auto; color: var(--pc); font: 800 var(--t-xl) / 1 var(--font-display); }
-  .qx-news { flex: none; width: 7px; height: 7px; background: var(--pc); animation: qx-news 900ms ease-in-out 3 alternate; }
+  .qx-tab-pts { margin-left: auto; font: var(--fett) var(--t-xl) / 1.3 var(--font-display); }
+  .qx-news { position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: var(--pc); animation: qx-news 900ms ease-in-out 3 alternate; }
   @keyframes qx-news { from { opacity: .25; transform: scale(.6); } }
-  .qx-ind { position: absolute; left: 0; bottom: -1px; width: calc(100% / var(--n, 2)); height: 3px; background: var(--ink); }
-  /* Ab drei Spielern: Name klein oben, Punkte darunter */
-  .qx-tabs.many .qx-tab { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 5px; padding: 4px 4px 6px 0; font-size: var(--t-sm); }
-  .qx-tabs.many .qx-tab + .qx-tab { padding-left: 6px; }
-  .qx-tabs.many .qx-tab-pts { grid-column: 1 / -1; margin-left: 0; font-size: var(--t-lg); }
-  .qx-tabs.many .qx-news { position: absolute; margin: 4px 0 0 0; right: 4px; }
-  .qx-tabs.many .qx-tab { position: relative; }
-  /* Zwei Zeilen: Trennlinien pro Zeile, der gewählte Reiter unterstrichen statt des wandernden Balkens */
-  .qx-tabs.rows .qx-tab:nth-child(3n+1) { padding-left: 0; border-left: 0; }
-  .qx-tabs.rows .qx-tab:nth-child(n+4) { border-top: 1px solid var(--hairline); }
-  .qx-tabs.rows .qx-ind { display: none; }
-  .qx-tabs.rows .qx-tab[aria-selected="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--ink); }
+  .qx-ind { display: none; }
+  .qx-tabs.many .qx-tab { min-height: 42px; padding: 0 7px; font-size: var(--t-base); line-height: 1.8; }
+  .qx-tabs.many .qx-tab-pts { font-size: var(--t-lg); }
 
-  /* ---------- Zettel ---------- */
-  .qx-sheet { display: grid; gap: 4px; }
+  /* ---------- Zettel: volle Farbflächen auf Schwarz ---------- */
+  .qx-sheet-wrap, .qx-tvsheet .qx-sheet { padding: 8px; border-top: 8px solid var(--pc); background: #0c0c0c; color: #fff; }
+  .qx-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .qx-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; }
   .qx-cell {
     appearance: none; -webkit-appearance: none;
     position: relative; display: grid; place-items: center;
-    min-width: 0; height: 44px; margin: 0; padding: 0;
-    border: 0; border-radius: var(--radius);
-    background: color-mix(in srgb, var(--c) 17%, white);
-    color: var(--ci); -webkit-text-fill-color: currentColor; opacity: 1;
-    font: 800 var(--t-md) / 1 var(--font-display); font-variant-numeric: tabular-nums;
-    cursor: default;
-    transition: opacity 160ms ease-out;
+    min-width: 0; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 0;
+    background: var(--c); color: var(--ct); -webkit-text-fill-color: currentColor; opacity: 1;
+    font: var(--fett) var(--t-lg) / 1 var(--font-display);
+    cursor: default; transition: opacity 160ms ease-out;
   }
   .qx-n { transition: opacity 160ms ease-out; }
-  .qx-x { position: absolute; left: 3px; top: 3px; width: calc(100% - 6px); height: calc(100% - 6px); overflow: visible; }
-  .qx-x path { fill: none; stroke: var(--pc); stroke-width: 6; stroke-linecap: square; }
-  .qx-cell.is-x .qx-n, .qx-cell.is-pick .qx-n { opacity: .28; }
-  .qx-cell.is-lost { background: color-mix(in srgb, var(--c) 7%, white); }
-  .qx-cell.is-lost .qx-n { opacity: .3; }
+  .qx-x { position: absolute; left: 1px; top: 1px; width: calc(100% - 2px); height: calc(100% - 2px); overflow: visible; }
+  .qx-x path { fill: none; stroke: #fff; stroke-width: 7; }
+  /* Angekreuzt: weißes Kreuz auf Schwarz, der Rahmen behält die Farbe der Reihe */
+  .qx-cell.is-x { background: #0c0c0c; box-shadow: inset 0 0 0 2px var(--c); }
+  .qx-cell.is-x .qx-n { opacity: 0; }
+  .qx-cell.is-lost { background: color-mix(in srgb, var(--c) 32%, #0c0c0c); color: #fff; }
+  .qx-cell.is-lost .qx-n { opacity: .35; }
 
-  /* Entscheiden: mögliche Felder stehen, der Rest tritt zurück */
-  .qx-cell.dim { opacity: .42; }
-  .qx-cell.is-opt { cursor: pointer; outline: 2px solid var(--ink); outline-offset: -2px; }
-  .qx-cell.is-opt:active { transform: scale(.96); }
-  .qx-cell.is-pick { outline: 3px solid var(--pc); outline-offset: -3px; }
-  .qx-cell.would-lose { outline: none; }
+  /* Entscheiden: mögliche Felder werden weiß, der Rest tritt zurück */
+  .qx-cell.dim { opacity: .5; }
+  .qx-cell.is-opt, .qx-cell.is-pick { background: #fff; color: var(--ci); cursor: pointer; }
+  .qx-cell.is-opt:active { transform: scale(.94); }
+  .qx-cell.is-pick .qx-n { opacity: .22; }
+  .qx-cell.is-pick .qx-x path, .qx-ghost .qx-x path { stroke: #0c0c0c; }
   .qx-cell.would-lose .qx-n { opacity: .22; }
   .qx-ghost { position: absolute; inset: 0; opacity: 0; transition: opacity 140ms ease-out; }
   @media (hover: hover) { .qx-cell.is-opt:hover .qx-ghost { opacity: .25; } }
@@ -1231,68 +1173,56 @@ export const style = `
   @keyframes qx-fade { from { opacity: 1; } }
 
   /* Schloss: offen, schnappt beim Schließen zu */
-  .qx-lock { position: relative; display: grid; place-items: center; height: 44px; }
-  .qx-pad { width: 100%; max-width: 30px; height: 30px; overflow: visible; }
-  .qx-shackle { fill: none; stroke: var(--ci); stroke-width: 2.2; transform: translateY(-2.6px); }
+  .qx-lock { position: relative; display: grid; place-items: center; height: 48px; }
+  .qx-pad { width: 100%; max-width: 32px; height: 32px; overflow: visible; }
+  .qx-shackle { fill: none; stroke: var(--c); stroke-width: 2.8; transform: translateY(-2.6px); }
   .qx-body { fill: var(--c); }
-  .qx-hole { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+  .qx-hole { fill: none; stroke: var(--ct); stroke-width: 2; }
   .qx-lock.is-closed .qx-shackle { transform: none; }
   .qx-lock.closing .qx-shackle { animation: qx-shackle 260ms cubic-bezier(.6,0,.2,1) 120ms both; }
   .qx-lock.closing .qx-pad { animation: qx-snap 280ms cubic-bezier(.2,.8,.2,1) 360ms both; }
   @keyframes qx-shackle { from { transform: translateY(-2.6px); } }
   @keyframes qx-snap { from { transform: scale(.8); } }
-  .qx-lock .qx-x { left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+  .qx-lock .qx-x { left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; }
   .qx-lock .qx-x.enter path { animation-delay: 520ms; }
   .qx-lock .qx-x.enter path:nth-child(2) { animation-delay: 660ms; }
 
   /* Fehlwürfe und Punkte pro Reihe */
-  .qx-foot {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
-    margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--hairline);
-  }
-  .qx-fails { display: flex; align-items: center; gap: 6px; }
-  .qx-foot-label { margin-right: 2px; color: var(--muted); font-size: var(--t-sm); }
-  .qx-fail { position: relative; width: 26px; height: 26px; border: 1.5px solid var(--ink); border-radius: var(--radius); --pc: var(--bad); }
+  .qx-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin-top: 6px; }
+  .qx-fails { display: flex; align-items: center; gap: 4px; }
+  .qx-foot-label { margin-right: 4px; font-size: var(--t-sm); font-weight: 700; }
+  .qx-fail { position: relative; width: 26px; height: 26px; border: 2px solid #fff; }
+  .qx-fail.is-x { border-color: var(--p1); background: var(--p1); }
   .qx-fail .qx-x { left: 0; top: 0; width: 100%; height: 100%; }
-  .qx-minus {
-    position: absolute; left: 50%; top: 0;
-    color: var(--bad); font-size: var(--t-sm);
-    opacity: 0; pointer-events: none;
-    animation: qx-minus 900ms cubic-bezier(.2,.8,.2,1) 200ms both;
-  }
+  .qx-minus { position: absolute; left: 50%; top: 0; font-size: var(--t-lg); opacity: 0; pointer-events: none; animation: qx-minus 900ms cubic-bezier(.2,.8,.2,1) 200ms both; }
   @keyframes qx-minus {
     0% { opacity: 0; transform: translate(-50%, -40%); }
     30% { opacity: 1; }
     100% { opacity: 0; transform: translate(-50%, -150%); }
   }
-  .qx-pts { display: flex; gap: 4px; }
-  .qx-pt {
-    min-width: 32px; padding: 3px 6px 2px; border-radius: var(--radius);
-    background: color-mix(in srgb, var(--c) 17%, white); color: var(--ci);
-    font: 800 var(--t-md) / 1 var(--font-display); font-variant-numeric: tabular-nums; text-align: center;
-  }
-  .qx-pt-fail { background: var(--wash); color: var(--bad); }
+  .qx-pts { display: flex; gap: 2px; }
+  .qx-pt { min-width: 32px; padding: 0 5px; background: var(--c); color: var(--ct); font: var(--fett) var(--t-md) / 1.5 var(--font-display); text-align: center; }
+  .qx-pt-fail { background: #fff; color: #0c0c0c; }
 
   /* Auftakt: Zettel baut sich Reihe für Reihe auf */
   .qx-row.intro { animation: qx-row-in 420ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(140ms + var(--r) * 90ms); }
-  .qx-row.intro .qx-cell, .qx-row.intro .qx-lock {
-    animation: qx-cell-in 320ms cubic-bezier(.2,.8,.2,1) both;
-    animation-delay: calc(180ms + var(--r) * 90ms + var(--i) * 22ms);
-  }
+  .qx-row.intro .qx-cell, .qx-row.intro .qx-lock { animation: qx-cell-in 320ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(180ms + var(--r) * 90ms + var(--i) * 22ms); }
   .qx-foot.intro, .qx-tabs.intro { animation: qx-rise 360ms cubic-bezier(.2,.8,.2,1) 560ms both; }
   @keyframes qx-row-in { from { opacity: 0; transform: translateX(-14px); } }
   @keyframes qx-cell-in { from { opacity: 0; transform: scale(.8); } }
 
   /* ---------- Knopfleiste ---------- */
-  .qx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-  .qx-note { flex: 1 1 160px; color: var(--muted); font-size: var(--t-sm); }
+  .qx-bar { display: grid; gap: 6px; }
+  .qx-bar .btn { min-height: 60px; font: var(--fett) var(--t-2xl) / 1.1 var(--font-display); text-transform: uppercase; }
+  .qx-note { font-size: var(--t-sm); }
 
   /* ---------- Wertung am Ende ---------- */
+  .qx-final { padding: 12px; background: #0c0c0c; color: #fff; }
   .qx-final table { width: 100%; border-collapse: collapse; }
-  .qx-final th, .qx-final td { padding: 6px 0 6px 12px; border-bottom: 1px solid var(--hairline); text-align: right; }
+  .qx-final th, .qx-final td { padding: 4px 0 4px 12px; border-bottom: 1px solid #4a4a4a; text-align: right; }
   .qx-final th:first-child { padding-left: 0; text-align: left; }
-  .qx-final thead th { border-bottom: 2px solid var(--line); font-size: var(--t-sm); white-space: nowrap; }
-  .qx-final td { font: 800 var(--t-lg) / 1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .qx-final thead th { border-bottom: 3px solid #fff; font-size: var(--t-sm); white-space: nowrap; }
+  .qx-final td { font: var(--fett) var(--t-lg) / 1.4 var(--font-display); }
   /* Ab drei Spielern: Zeilen pro Spieler */
   .qx-final.many table { table-layout: fixed; }
   .qx-final.many th, .qx-final.many td { padding-left: 4px; }
@@ -1302,17 +1232,15 @@ export const style = `
   .qx-final.many tbody th { font-size: var(--t-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .qx-final.many td { font-size: var(--t-md); }
   .qx-final.many td.qx-sum { position: relative; font-size: var(--t-xl); }
-  .qx-final.many tr.win td.qx-sum { color: var(--wc); }
-  .qx-final.many td.qx-sum.win::after { content: ''; position: absolute; left: 25%; right: 0; bottom: 2px; height: 4px; background: var(--wc); transform-origin: right; }
-  .qx-final.many tr.lose { opacity: .45; }
-  .qx-mini-fail { --pc: var(--bad); position: relative; display: inline-block; width: 16px; height: 16px; border: 1.5px solid var(--ink); border-radius: 2px; vertical-align: middle; }
+  @media (max-width: 359px) { .qx-final.many td { font-size: var(--t-base); } .qx-final.many td.qx-sum { font-size: var(--t-lg); } .qx-final.many thead th:last-child { font-size: .7rem; } }
+  .qx-final.many tr.lose { opacity: .5; }
+  .qx-mini-fail { position: relative; display: inline-block; width: 16px; height: 16px; background: var(--p1); vertical-align: middle; }
   .qx-mini-fail .qx-x { left: 0; top: 0; width: 100%; height: 100%; }
-  .qx-swatch { display: inline-block; width: .7em; height: .7em; margin-right: 8px; background: var(--c); }
-  .qx-total th, .qx-total td { padding-top: 10px; border-bottom: 0; border-top: 2px solid var(--line); }
-  .qx-total td { position: relative; font-size: var(--t-2xl); }
-  .qx-total td.win { color: var(--wc); }
-  .qx-total td.win::after { content: ''; position: absolute; left: 12px; right: 0; bottom: 0; height: 4px; background: var(--wc); transform-origin: right; }
-  .qx-total td.lose { opacity: .45; }
+  .qx-swatch { display: inline-block; width: .9em; height: .9em; margin-right: 8px; background: var(--c); vertical-align: -.1em; }
+  .qx-total th, .qx-total td { padding-top: 8px; border-bottom: 0; border-top: 3px solid #fff; }
+  .qx-total td { position: relative; font-size: var(--t-3xl); }
+  .qx-total td.win::after, .qx-final.many td.qx-sum.win::after { content: ''; position: absolute; left: 25%; right: 0; bottom: 0; height: 5px; background: #fff; transform-origin: right; }
+  .qx-total td.lose { opacity: .5; }
   .qx-final.play tbody tr { animation: qx-rise 320ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 110ms); }
   .qx-final.play .win::after { animation: qx-under 420ms cubic-bezier(.6,0,.2,1) 1000ms both; }
   .qx-final.play .lose { animation: qx-recede 400ms ease-out 1000ms both; }
@@ -1320,17 +1248,66 @@ export const style = `
   @keyframes qx-recede { from { opacity: 1; } }
 
   /* ---------- Regeln zum Aufklappen ---------- */
-  .qx-rules { padding-top: 10px; border-top: 1px solid var(--hairline); font-size: var(--t-sm); }
-  .qx-rules summary {
-    width: max-content; cursor: pointer; font-weight: 700;
-    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
-  }
+  .qx-rules { font-size: var(--t-sm); }
+  .qx-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .qx-rules ol { display: grid; gap: 4px; max-width: 60ch; margin-top: 8px; padding-left: 1.4em; list-style: decimal; }
 
+  @media (max-width: 599px) { .qx-sheet-wrap { margin-inline: -8px; } }
+  @media (max-width: 379px) {
+    .qx-die { --s: 36px; }
+    .qx-colors { gap: 6px; }
+  }
   @media (min-width: 600px) {
-    .qx-die { --s: 48px; }
-    .qx-cell, .qx-lock { height: 50px; }
-    .qx-cell { font-size: var(--t-lg); }
+    .qx-die { --s: 56px; }
+    .qx-cell, .qx-lock { height: 54px; }
+    .qx-cell { font-size: var(--t-xl); }
+  }
+
+  /* ---------- Bildschirm: Würfel links groß, alle Zettel rechts ---------- */
+  .qx-tv { max-width: none; gap: 1.4rem 1.6rem; }
+  .qx-tv .qx-tray { padding: 1.2rem; }
+  .qx-tv .qx-die { --s: 3.7rem; }
+  .qx-tv .qx-dice { display: grid; justify-content: center; justify-items: center; gap: .6rem; }
+  .qx-tv .qx-pair { grid-template-columns: auto auto auto; column-gap: .8rem; align-items: center; }
+  .qx-tv .qx-brace { display: none; }
+  .qx-tv .qx-sum { grid-column: auto; min-width: 1.2em; font-size: var(--t-4xl); line-height: 1.2; text-align: right; }
+  .qx-tv .qx-colors { gap: .5rem; }
+  .qx-tv .qx-colors .qx-die { --s: 3.1rem; }
+  #game .qx-tv .qx-status { font-size: var(--t-xl); }
+  .qx-tv .qx-round { gap: .1rem; font-size: var(--t-base); }
+  .qx-tv .qx-round.short :is(.qx-round-who, .qx-round-what) { margin-block: 0; line-height: 1.75; }
+  .qx-tv .qx-timer-num { font-size: var(--t-2xl); }
+  .qx-tvinfo { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; align-content: start; }
+  .qx-tvsheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem .8rem; }
+  .qx-tvsheet { min-width: 0; }
+  .qx-tvsheet .qx-sheet { padding: .4rem; border-top: 0; gap: 3px; }
+  .qx-tvhead { display: flex; align-items: center; gap: .5em; min-width: 0; padding: 0 .6rem; background: var(--pc); color: #fff; }
+  .qx-tvsheet:not(.is-turn) .qx-tvhead { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pc) 72%, white); }
+  .qx-tvsheet.is-turn .qx-tvhead { background: #fff; color: var(--pc); box-shadow: inset 0 0 0 3px var(--pc); }
+  .qx-tvname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  .qx-tvturn { flex: none; font-size: var(--t-sm); font-weight: 700; }
+  .qx-tvpts { margin-left: auto; min-width: 1.6em; text-align: right; font: var(--fett) var(--t-xl) / 1.3 var(--font-display); }
+  .qx-tv .qx-cell, .qx-tv .qx-lock { height: 5vh; }
+  .qx-tv .qx-cell { font-size: min(var(--t-md), 1.55vw); }
+  .qx-tv .qx-lock svg { max-height: 3.6vh; }
+  .qx-tv .qx-foot { gap: .3rem .6rem; margin-top: .3rem; }
+  .qx-tv .qx-fail { width: 1.5rem; height: 1.5rem; }
+  .qx-tv .qx-pt { font-size: var(--t-base); }
+  /* Zu zweit und zu dritt: weniger Zettel, dafür größere Felder */
+  .qx-tv .qx-tvsheets:not(:has(> :nth-child(4))) :is(.qx-cell, .qx-lock) { height: 11vh; }
+  .qx-tv .qx-tvsheets:not(:has(> :nth-child(3))) .qx-cell { font-size: var(--t-xl); }
+  .qx-tv .qx-tvsheets:not(:has(> :nth-child(4))) .qx-pt { font-size: var(--t-lg); }
+  .qx-tv .qx-final { padding: 1.4rem; font-size: var(--t-lg); }
+  .qx-tv .qx-final thead th, .qx-tv .qx-final.many th { font-size: var(--t-lg); }
+  .qx-tv .qx-final.many td { font-size: var(--t-xl); }
+  .qx-tv .qx-final.many td.qx-sum { font-size: var(--t-2xl); }
+  .qx-tv .qx-mini-fail { width: 1em; height: 1em; }
+  @media (min-width: 880px) and (orientation: landscape) {
+    .qx-tv { grid-template-columns: 19rem minmax(0, 1fr); grid-template-areas: "tray sheets" "info sheets"; grid-template-rows: auto 1fr; align-items: start; }
+    .qx-tv .qx-main { display: contents; }
+    .qx-tv .qx-tray { grid-area: tray; }
+    .qx-tv .qx-tvinfo { grid-area: info; }
+    .qx-tv .qx-tvsheets, .qx-tv .qx-final { grid-area: sheets; }
   }
 
   @media (prefers-reduced-motion: reduce) {

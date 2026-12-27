@@ -274,15 +274,17 @@ const nutsText = (n) => (n === 0 ? 'keine Nüsse' : n === 1 ? 'eine Nuss' : `${w
 
 // ---------- Anzeige (nur im Browser) ----------
 
-// Eigene Illustrationen (Skill „zeichnen“): Tuschekontur, gedämpfte Druckfarben, viewBox 100 × 100.
+// Eigene Illustrationen (Skill „zeichnen“): flach in Schwarz, Rot und Weiß, viewBox 100 × 100.
 // Teile, die sich bewegen könnten (Schwanz, Ohren, Kopf), sind eigene Gruppen.
-const INK = '#141414';
+const INK = '#0c0c0c';
+const RED = '#dc1f0f';
+const PAPER = '#fff';
 const C = {
-  nut: '#b07436', nutDark: '#8a5626', nutBase: '#e6c48f', nutDot: '#b8915a', leaf: '#6f8a2c',
-  fur: '#c0622b', furDark: '#9c4a1f', furLight: '#d98a4f', cream: '#f2dcc0',
-  jay: '#5b4434', jayDark: '#2f241c', fir: '#2e5e3a', branch: '#6b4a31',
-  dog: '#d9b88a', dogDark: '#6b4a31', dogLight: '#f3e3c8', tongue: '#d77a7a', collar: '#2e7d4f', tag: '#c48a1e',
-  wood: '#b77a4c', woodDark: '#7a4a2c', woodLight: '#d49a62', roof: '#6e4128', grass: '#4f7a2c',
+  nut: RED, nutDark: PAPER, nutBase: PAPER, nutDot: INK, leaf: INK,
+  fur: RED, furDark: INK, furLight: PAPER, cream: PAPER,
+  jay: INK, jayDark: INK, fir: RED, branch: RED,
+  dog: PAPER, dogDark: INK, dogLight: PAPER, tongue: RED, collar: RED, tag: PAPER,
+  wood: RED, woodDark: INK, woodLight: PAPER, roof: INK, grass: INK,
 };
 const pic = (inner) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
 // Tannennadeln am Zweig des Tannenhähers
@@ -374,8 +376,8 @@ const ICON = {
     <circle cx="30" cy="35" r="13" fill="${C.jay}" stroke="${INK}" stroke-width="4"/>
     <path d="M19 31.5 C20.5 23.5 28 20 35 21.5 C40 22.5 43 27.5 43 33 C35 29 26.5 28.5 19 31.5 Z" fill="${C.jayDark}"/>
     <path d="M19 31 C13 32 7 34 2 37 C8 38.5 13 39.5 19 40 Z" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="26" cy="33.5" r="3.2" fill="${INK}"/>
-    <circle cx="25" cy="32.3" r="1.2" fill="#fff"/>
+    <circle cx="26" cy="33.5" r="3.8" fill="#fff"/>
+    <circle cx="25.2" cy="33.5" r="1.8" fill="${INK}"/>
     <path d="M23 38.5 C26 40 30 39.5 32.5 37.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
   </g>
   <g class="tupfen" fill="#fff">${[[34, 41, 1.3], [38.5, 44.5, 1.5], [30.5, 45.5, 1.3], [36, 50.5, 1.8], [29.5, 55, 1.6], [40, 58, 1.8], [34, 63, 1.7], [43.5, 66.5, 1.6], [51.5, 69, 1.4], [28, 50, 1.2], [36.5, 34, 1], [40, 38, 1.1], [57, 67, 1.2], [61, 51, 1], [67, 55, 1]]
@@ -482,11 +484,13 @@ export function render(el, s, game) {
     el.innerHTML = `<div class="adn ${game.tv ? 'adn-tv' : ''}">
       <div class="adn-board"></div>
       <p class="status adn-status"></p>
-      <div class="adn-race"></div>
-      <div class="adn-pot"></div>
-      <div class="adn-tray"></div>
-      <div class="adn-bar"></div>
-      <p class="adn-last"></p>
+      <div class="adn-feld buehne">
+        <div class="adn-race"></div>
+        <div class="adn-pot"></div>
+        <div class="adn-tray"></div>
+        <p class="adn-last"></p>
+        <div class="adn-bar"></div>
+      </div>
       ${game.tv ? '' : rulesHTML(s)}
     </div>`;
     root = el.firstElementChild;
@@ -549,13 +553,13 @@ function boardHTML(s, game, fx) {
       if (fx.ended) cls.push('just-ended');
       if (fx.first) cls.push('intro');
       return `<div class="${cls.join(' ')}" data-id="${p.id}" style="--pc:${game.color(p.id)};--k:${k}">
-        <span class="adn-name">${marker(game, p.id)} ${p.id === game.me ? 'Du' : game.esc(p.name)}</span>
+        <span class="adn-name">${p.id === game.me ? 'Du' : game.esc(p.name)}</span>
         <span class="adn-score num" data-score aria-label="${nutsText(score)}">${score}</span>
         <span class="adn-track" aria-hidden="true"><i style="transform:scaleX(${Math.min(1, score / s.target)})"></i></span>
       </div>`;
     })
     .join('');
-  return `${rows}<p class="adn-goal ${fx.first ? 'intro' : ''}">Ziel: ${word(s.target)} Nüsse.</p>`;
+  return `<div class="adn-rows ${s.players.length > 3 ? 'many' : ''}" style="--n:${s.players.length}">${rows}</div><p class="adn-goal ${fx.first ? 'intro' : ''}">Ziel: ${word(s.target)} Nüsse.</p>`;
 }
 
 function statusHTML(s, game) {
@@ -974,100 +978,53 @@ function rulesHTML(s) {
 }
 
 export const style = `
-  .adn { position: relative; display: grid; gap: 16px; width: 100%; max-width: 560px; }
+  .adn { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; max-width: 560px; }
+  .adn-feld { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
-  /* Bildschirm: links der Stand, rechts Würfel, Topf und Wettlauf */
-  .adn-tv { max-width: none; gap: 3vh 4vw; }
-  .adn-tv .adn-die { --s: 5.6rem; }
-  .adn-tv .adn-tray { gap: 1.2rem; }
-  .adn-tv .adn-status { font-size: var(--t-lg); }
-  .adn-tv .adn-last { font-size: var(--t-md); }
-  .adn-tv .adn-name { font-size: var(--t-md); }
-  .adn-tv .adn-score { font-size: var(--t-3xl); }
-  .adn-tv .adn-goal { font-size: var(--t-base); }
-  .adn-tv .adn-potbox { font-size: var(--t-md); }
-  .adn-tv .adn-potbox b { font-size: var(--t-3xl); }
-  .adn-tv .adn-fdie { width: 3rem; height: 3rem; }
-  .adn-tv .adn-dogdie { width: 3.6rem; height: 3.6rem; }
-  .adn-tv .adn-sp-dice { gap: .5rem; }
-  .adn-tv .adn-sp { gap: 1.5vh; padding: 1.5vh 0; }
-  .adn-tv .adn-lane { min-height: 4.2rem; }
-  .adn-tv .adn-lane + .adn-lane { padding-top: 1.2vh; }
-  .adn-tv .adn-wuff { font-size: var(--t-xl); }
-  .adn-tv .adn-sp-title { font-size: var(--t-2xl); }
-  .adn-tv .adn-lane-who, .adn-tv .adn-dognote { font-size: var(--t-md); }
-  .adn-tv .adn-sp-num { font-size: var(--t-3xl); }
-  .adn-tv .adn-sp-result { font-size: var(--t-lg); }
-  .adn-tv .adn-count { font-size: 10rem; }
-  @media (min-width: 880px) and (orientation: landscape) {
-    /* letzte Zeile 1fr: Der hohe Stand links schiebt seine Höhe dorthin statt auf die Zeilen daneben
-       (sonst rücken Topf und Würfel, sobald unten eine Zeile dazukommt oder wegfällt) */
-    .adn-tv { grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; grid-template-areas: "board status" "board race" "board pot" "board tray" "board last" "board ."; align-content: start; }
-    /* Abstände als Rand statt row-gap: Leere Zeilen (kein Wettlauf, Topf und Tisch beim Wettlauf weg) kosten so keinen Platz */
-    .adn-tv { row-gap: 0; }
-    .adn-tv .adn-status, .adn-tv .adn-race:not(:empty), .adn-tv .adn-pot, .adn-tv .adn-tray { margin-bottom: 3vh; }
-    .adn-tv .adn-board { grid-area: board; align-self: start; }
-    .adn-tv .adn-status { grid-area: status; }
-    .adn-tv .adn-race { grid-area: race; }
-    .adn-tv .adn-pot { grid-area: pot; }
-    .adn-tv .adn-tray { grid-area: tray; }
-    .adn-tv .adn-last { grid-area: last; }
-    .adn-tv .adn-bar { display: none; }
-    /* Wettlauf: Würfeltisch und Topf ruhen (sonst passt es nicht), die Hunde laufen zu zweit nebeneinander */
-    .adn-tv:has(.adn-sp) .adn-tray, .adn-tv:has(.adn-sp) .adn-pot { display: none; }
-    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3vw; }
-    .adn-tv .adn-sp > :not(.adn-lane-dog) { grid-column: 1 / -1; }
-    /* Würfel links, Name und Hinweis untereinander: Zwei Zeilen Hinweis passen in die feste Höhe, nichts wächst */
-    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog) .adn-lane-dog { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 2.5rem; grid-template-areas: "die who" "die note"; align-content: center; row-gap: .2rem; }
-    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog) .adn-dogdie { grid-area: die; }
-    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog) .adn-lane-dog .adn-lane-who { grid-area: who; line-height: 1.25; }
-    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog) .adn-dognote { grid-area: note; align-self: stretch; min-height: 0; font-size: var(--t-base); line-height: 1.25; }
-    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog) .adn-wuff { font-size: var(--t-lg); padding: .1rem .5rem; }
-  }
-
-  /* ---------- Anzeige: Nüsse auf dem Weg zum Ziel ---------- */
-  .adn-board { display: grid; gap: 12px; padding-top: 12px; border-top: 2px solid var(--line); }
-  .adn-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 12px; }
-  .adn-name {
-    display: flex; align-items: baseline; gap: 8px; min-width: 0;
-    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-    color: var(--muted); font-weight: 700;
-  }
-  .adn-row.is-turn .adn-name { color: var(--ink); }
-  .adn-score { min-width: 1.5em; text-align: right; color: var(--pc); font: 800 var(--t-2xl) / .9 var(--font-display); }
-  .adn-track { grid-column: 1 / -1; position: relative; height: 6px; overflow: hidden; border-radius: var(--radius); background: var(--hairline); }
-  .adn-track i { position: absolute; inset: 0; background: var(--pc); transform-origin: left; }
-  .adn-goal { color: var(--muted); font-size: var(--t-sm); }
+  /* ---------- Anzeige: ein Feld pro Person, der weiße Streifen läuft zum Ziel ---------- */
+  .adn-board { display: grid; gap: 7px; }
+  .adn-rows { display: grid; grid-template-columns: repeat(min(var(--n), 3), minmax(0, 1fr)); gap: 3px; }
+  .adn-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; padding: 2px 10px 12px; background: var(--pc); color: #fff; }
+  .adn-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  .adn-score { flex: none; min-width: 1.1em; text-align: right; font: var(--fett) var(--t-2xl) / 1.3 var(--font-display); }
+  .adn-track { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 5px; overflow: hidden; background: rgba(255, 255, 255, .28); }
+  .adn-track i { position: absolute; inset: 0; background: #fff; transform-origin: left; }
+  @media (max-width: 400px) { .adn-row { padding-inline: 8px; } .adn-name { font-size: var(--t-base); line-height: 2; } }
+  .adn-rows.many .adn-row { padding-inline: 7px; }
+  .adn-rows.many .adn-name { font-size: var(--t-base); line-height: 1.8; }
+  .adn-rows.many .adn-score { font-size: var(--t-xl); }
+  .adn-rows.many .adn-track { left: 7px; right: 7px; }
+  .adn-goal { font-size: var(--t-sm); font-weight: 700; }
   .adn-row.intro { animation: adn-rise 420ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 90ms); }
   .adn-goal.intro { animation: adn-rise 420ms cubic-bezier(.2,.8,.2,1) 180ms both; }
   @keyframes adn-rise { from { opacity: 0; transform: translateY(8px); } }
 
   /* Spielende: der Sieger tritt hervor, der Rest zurück */
-  .adn-row.lose { opacity: .45; }
+  .adn-row.lose { opacity: .4; }
   .adn-row.just-ended.lose { animation: adn-recede 420ms ease-out 1100ms both; }
   .adn-row.just-ended.win .adn-score { animation: adn-win 520ms cubic-bezier(.2,.8,.2,1) 1000ms both; }
   @keyframes adn-recede { from { opacity: 1; } }
   @keyframes adn-win { 40% { transform: scale(1.22); } }
 
-  /* ---------- Topf ---------- */
-  .adn-bar:empty, .adn-last:empty, .adn-race:empty { display: none; }
+  #game .adn .adn-status { min-height: calc(3.45em + 20px); padding-block: 10px; }
+
+  /* ---------- Topf: riesige Zahl auf Schwarz ---------- */
+  .adn-race:empty { display: none; }
   .adn-potbox-empty { visibility: hidden; }
-  .adn-potbox b[data-pot], .adn-potbox > b { display: inline-block; min-width: 1.1em; text-align: center; }
-  .adn-status { line-height: 1.3; min-height: 2.6em; }
-  .adn-potbox { display: flex; align-items: center; gap: 10px; }
-  .adn-potbox > svg { flex: none; width: 34px; height: 34px; }
-  .adn-potbox b { position: relative; font: 800 var(--t-3xl) / 1 var(--font-display); font-variant-numeric: tabular-nums; }
-  .adn-potbox > span { color: var(--muted); }
-  .adn-potbox.lost b { color: var(--muted); }
+  .adn-potbox { display: flex; align-items: center; gap: 12px; }
+  .adn-potbox > svg { flex: none; width: 56px; height: 56px; }
+  .adn-potbox b { position: relative; display: inline-block; min-width: 1.1em; text-align: center; font: var(--fett) 5rem / 1.15 var(--font-display); }
+  .adn-potbox > span { font: var(--fett) var(--t-lg) / 1.2 var(--font-display); text-transform: uppercase; max-width: 8em; }
+  .adn-potbox.lost b { color: #8a8a8a; }
   .adn-strike { position: absolute; left: -12%; top: 30%; width: 124%; height: 40%; overflow: visible; }
-  .adn-strike path { fill: none; stroke: var(--bad); stroke-width: 5; stroke-linecap: square; }
+  .adn-strike path { fill: none; stroke: var(--p1); stroke-width: 9; }
   .adn-potbox.striking .adn-strike path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: adn-draw 300ms cubic-bezier(.6,0,.2,1) 950ms forwards; }
   @keyframes adn-draw { to { stroke-dashoffset: 0; } }
 
   /* ---------- Würfeltisch ---------- */
-  .adn-tray { display: flex; justify-content: center; gap: 10px; padding: 16px 0 20px; border-bottom: 1px solid var(--hairline); }
+  .adn-tray { display: flex; justify-content: center; gap: 10px; padding: 14px 0 22px; border-block: 3px solid #fff; }
   .adn-die {
-    --s: 52px; --h: calc(var(--s) / 2);
+    --s: 56px; --h: calc(var(--s) / 2);
     position: relative; width: var(--s); height: var(--s);
     perspective: 340px;
     transform: rotate(var(--rz));
@@ -1075,79 +1032,73 @@ export const style = `
   }
   .adn-lift { width: 100%; height: 100%; transform-style: preserve-3d; }
   .adn-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
-  .adn-face {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    border: 1.6px solid var(--ink); border-radius: 18%; background: var(--paper);
-    backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  }
-  .adn-face svg { width: 84%; height: 84%; }
-  /* Innere Flächen füllen die runden Ecken, solange sich der Würfel dreht */
-  .adn-core { position: absolute; inset: 2px; border-radius: 18%; background: var(--ink); visibility: hidden; }
+  .adn-face { position: absolute; inset: 0; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px #d8d8d8, 0 0 0 2px #0c0c0c; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .adn-face svg { width: 86%; height: 86%; }
+  /* Innere Flächen schließen die Kanten, solange sich der Würfel dreht */
+  .adn-core { position: absolute; inset: 1px; background: #d8d8d8; visibility: hidden; }
   .adn-core-x { transform: rotateX(90deg); }
   .adn-core-y { transform: rotateY(90deg); }
   .adn-die.rolling .adn-core { visibility: visible; }
 
   /* Tannenhäher treten zur Seite und bleiben liegen */
-  .adn-die.out { opacity: .38; transform: translateY(10px) rotate(var(--rz)) scale(.8); }
+  .adn-die.out { opacity: .4; transform: translateY(10px) rotate(var(--rz)) scale(.8); }
   .adn-die.going { animation: adn-out 420ms cubic-bezier(.6,0,.2,1) both; animation-delay: calc(980ms + var(--k) * 60ms); }
   @keyframes adn-out { from { opacity: 1; transform: rotate(var(--rz)); } }
   .adn-tray.stale .adn-die { opacity: .5; }
   .adn-tray.stale .adn-die.out { opacity: .25; }
-  .adn-tray .adn-die.idle { opacity: .3; }
+  .adn-tray .adn-die.idle { opacity: .35; }
   .adn-die.intro { animation: adn-drop 520ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(120ms + var(--k) * 70ms); }
   @keyframes adn-drop { from { opacity: 0; transform: translateY(-22px) rotate(calc(var(--rz) - 30deg)) scale(1.12); } }
   .adn-tray.shaking .adn-die:not(.out) .adn-lift { animation: adn-shake 130ms ease-in-out infinite alternate; }
   .adn-tray.shaking .adn-die:nth-child(2n) .adn-lift { animation-delay: -65ms; }
   @keyframes adn-shake { from { transform: translateY(-2px) rotate(-7deg); } to { transform: translateY(1px) rotate(7deg); } }
 
-  /* ---------- Knöpfe und letzte Runde ---------- */
-  .adn-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-  .adn-note { flex: 1 1 100%; color: var(--muted); font-size: var(--t-sm); }
-  .adn-last { font-size: var(--t-sm); }
+  /* ---------- Knöpfe und letzte Runde: der Platz bleibt, auch wenn andere dran sind ---------- */
+  .adn-last { min-height: 1.5em; font-weight: 700; font-size: var(--t-sm); }
+  .adn-last .marker { margin-right: 8px; }
   .adn-last.enter { animation: adn-rise 260ms cubic-bezier(.2,.8,.2,1); }
+  .adn-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px 3px; min-height: 86px; align-content: start; }
+  @media (max-width: 400px) { .adn .adn-bar .btn { padding-inline: 2px; font-size: var(--t-md); } }
+  .adn-bar .btn { min-width: 0; min-height: 56px; padding: 4px 6px; font: var(--fett) var(--t-lg) / 1.15 var(--font-display); text-transform: uppercase; }
+  .adn-note { grid-row: 2; grid-column: 1 / -1; font-size: var(--t-sm); }
 
-  /* ---------- Sonderrunde ---------- */
-  .adn-sp { position: relative; display: grid; gap: 12px; padding: 14px 0 16px; border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
+  /* ---------- Sonderrunde: jede Bahn in der Farbe ihrer Person ---------- */
+  .adn-sp { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .adn-sp.arrive { animation: adn-sp-in 420ms cubic-bezier(.2,.8,.2,1) 900ms both; }
   .adn-sp.arrive .adn-sp-title { animation: adn-slam 380ms cubic-bezier(.2,.8,.2,1) 1000ms both; }
   @keyframes adn-sp-in { from { opacity: 0; transform: scale(.94); } }
   @keyframes adn-slam { from { opacity: 0; transform: scale(1.5); } }
-  .adn-sp-title { font: 800 var(--t-3xl) / 1 var(--font-display); text-align: center; }
-  .adn-lane { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 52px; }
-  .adn-lane + .adn-lane { padding-top: 10px; border-top: 1px solid var(--hairline); }
+  .adn-sp-title { font: var(--fett) 3.6rem / 1.3 var(--font-display); text-transform: uppercase; }
+  .adn-lane { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 64px; padding: 4px 10px; background: var(--b, var(--a)); color: #fff; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--b, var(--a)) 72%, white); }
+  .adn-lane-nuts { background: var(--a); }
   /* Hunde: der Würfel steht in jeder Bahn an derselben Stelle, egal wie lang der Hinweis ist */
   .adn-lane-dog { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr); }
-  .adn-lane-who { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; }
-  .adn-sp-dice { display: flex; gap: 4px; }
-  .adn-fdie { display: grid; place-items: center; width: 30px; height: 30px; border: 1.5px solid var(--ink); border-radius: 18%; background: var(--paper); }
-  .adn-fdie svg { width: 86%; height: 86%; }
-  .adn-sp-dice .adn-fdie:not(.nut) { opacity: .55; }
-  .adn-sp-num { min-width: 2.2ch; color: var(--a); font: 800 var(--t-2xl) / 1 var(--font-display); font-variant-numeric: tabular-nums; text-align: right; }
-  .adn-dogdie { width: 48px; height: 48px; }
-  .adn-dogdie.is-dog { border: 3px solid var(--b); }
+  .adn-lane-who { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  @media (max-width: 400px) { .adn-lane-who { font-size: var(--t-base); line-height: 1.8; } }
+  .adn-lane-who .marker { display: none; }
+  .adn-sp-dice { display: flex; gap: 3px; }
+  .adn-fdie { display: grid; place-items: center; width: 30px; height: 30px; background: #fff; }
+  .adn-fdie svg { width: 88%; height: 88%; }
+  .adn-sp-dice .adn-fdie:not(.nut) { opacity: .5; }
+  .adn-sp-num { min-width: 2ch; font: var(--fett) var(--t-3xl) / 1.2 var(--font-display); text-align: right; }
+  .adn-dogdie { width: 50px; height: 50px; }
+  .adn-dogdie.is-dog { outline: 4px solid #0c0c0c; }
   /* fester Kasten, Inhalt mittig: Wechselt der Hinweis zwischen ein und zwei Zeilen oder zum Stempel, rückt nichts */
-  .adn-dognote { display: flex; align-items: center; min-height: 2.6em; line-height: 1.3; color: var(--muted); font-size: var(--t-sm); }
-  .adn-tap { width: 100%; min-height: 64px; font: 800 var(--t-xl) / 1 var(--font-display); }
+  .adn-dognote { display: flex; align-items: center; min-height: 2.6em; line-height: 1.3; font-size: var(--t-sm); }
+  .adn-tap { width: 100%; min-height: 84px; font: var(--fett) var(--t-3xl) / 1 var(--font-display); text-transform: uppercase; }
   .adn-tap:active:not(:disabled) { transform: scale(.97); }
   .adn-count {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    background: color-mix(in srgb, var(--paper) 84%, transparent);
-    font: 800 var(--t-4xl) / 1 var(--font-display);
-    pointer-events: none;
+    position: absolute; inset: 0; display: grid; place-items: center; background: rgba(12, 12, 12, .8); color: #fff;
+    font: var(--fett) 9rem / 1 var(--font-display); pointer-events: none;
   }
   /* Knopf und Ergebnis teilen sich eine Zelle: Am Ende steht das Ergebnis, wo der Knopf war, nichts rückt */
-  .adn-sp-foot { display: grid; align-items: center; }
+  .adn-sp-foot { display: grid; align-items: center; margin-top: 10px; }
   .adn-sp-foot > * { grid-area: 1 / 1; }
-  .adn-sp-result { min-height: 1.3em; line-height: 1.3; font-weight: 700; text-align: center; }
+  .adn-sp-result { min-height: 1.3em; line-height: 1.3; font: var(--fett) var(--t-lg) / 1.2 var(--font-display); text-transform: uppercase; }
   .adn-sp.done .adn-sp-dice { opacity: .6; }
 
   /* Der Hund ist da: Stempel */
-  .adn-wuff {
-    display: inline-block;
-    padding: 4px 10px; border: 3px solid var(--b); border-radius: var(--radius-m);
-    color: var(--b); font: 800 var(--t-xl) / 1 var(--font-display); white-space: nowrap;
-    transform: rotate(-6deg);
-  }
+  .adn-wuff { display: inline-block; padding: 0 10px; background: #fff; color: var(--b); outline: 3px solid #0c0c0c; font: var(--fett) var(--t-xl) / 1.5 var(--font-display); text-transform: uppercase; white-space: nowrap; transform: rotate(-6deg); }
   .adn-wuff[hidden] { display: none; }
   @media (max-width: 380px) { .adn-wuff-2 { display: none; } } /* passt sonst nicht neben den Würfel */
   .adn-sp.just-done .won .adn-wuff { animation: adn-stamp 360ms cubic-bezier(.2,.8,.2,1) both; }
@@ -1158,21 +1109,61 @@ export const style = `
   @keyframes adn-dog { 40% { transform: scale(1.25); } }
 
   /* Fliegende Nüsse */
-  .adn-fly { position: absolute; z-index: 5; width: 22px; height: 22px; pointer-events: none; }
+  .adn-fly { position: absolute; z-index: 5; width: 26px; height: 26px; pointer-events: none; }
   .adn-fly svg { display: block; width: 100%; height: 100%; }
 
   /* ---------- Regeln ---------- */
-  .adn-rules { padding-top: 10px; border-top: 1px solid var(--hairline); font-size: var(--t-sm); }
-  .adn-rules summary {
-    width: max-content; cursor: pointer; font-weight: 700;
-    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
-  }
+  .adn-rules { font-size: var(--t-sm); }
+  .adn-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .adn-rules ol { display: grid; gap: 4px; max-width: 60ch; margin-top: 8px; padding-left: 1.4em; list-style: decimal; }
 
   @media (min-width: 600px) {
-    .adn-die { --s: 60px; }
+    .adn-die { --s: 72px; }
     .adn-fdie { width: 36px; height: 36px; }
     .adn-dogdie { width: 56px; height: 56px; }
+  }
+
+  /* ---------- Bildschirm: oben Stand und Status, darunter der schwarze Tisch, links der Topf, rechts die Würfel ---------- */
+  .adn-tv { max-width: none; gap: 1.4vh; }
+  .adn-tv .adn-bar { display: none; }
+  .adn-tv .adn-rows, .adn-tv .adn-rows.many { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .adn-tv .adn-name { font-size: var(--t-xl); }
+  .adn-tv .adn-rows.many .adn-name { font-size: var(--t-lg); line-height: 1.6; }
+  .adn-tv .adn-score, .adn-tv .adn-rows.many .adn-score { font-size: var(--t-2xl); }
+  .adn-tv .adn-goal { font-size: var(--t-base); }
+  #game .adn-tv .adn-status { min-height: calc(1.15em + 1.25rem); font-size: var(--t-2xl); }
+  .adn-tv .adn-last { font-size: var(--t-lg); }
+  .adn-tv .adn-die { --s: 7.6rem; }
+  .adn-tv .adn-tray { gap: 1.4rem; padding: 0; border: 0; }
+  .adn-tv .adn-potbox { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 1rem; }
+  .adn-tv .adn-potbox > svg { width: 6rem; height: 6rem; }
+  .adn-tv .adn-potbox b { font-size: 10rem; }
+  .adn-tv .adn-potbox > span { grid-column: 1 / -1; font-size: var(--t-xl); max-width: none; }
+  .adn-tv .adn-sp-title { font-size: var(--t-4xl); }
+  .adn-tv .adn-lane { min-height: 4.2rem; padding: .15rem 1rem; }
+  .adn-tv .adn-lane-who { font-size: var(--t-xl); }
+  .adn-tv .adn-fdie { width: 3rem; height: 3rem; }
+  .adn-tv .adn-dogdie { width: 3.8rem; height: 3.8rem; }
+  .adn-tv .adn-dognote { font-size: var(--t-md); }
+  .adn-tv .adn-sp-num { font-size: var(--t-4xl); }
+  .adn-tv .adn-sp-result { font-size: var(--t-xl); }
+  .adn-tv .adn-count { font-size: 16rem; }
+  @media (min-width: 880px) and (orientation: landscape) {
+    .adn-tv .adn-feld { grid-template-columns: 19rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "race race" "pot tray" "last last"; align-items: center; padding: 1.6rem 2rem; min-height: calc(100vh - 21rem); }
+    .adn-tv .adn-race { grid-area: race; }
+    .adn-tv .adn-pot { grid-area: pot; }
+    .adn-tv .adn-tray { grid-area: tray; }
+    .adn-tv .adn-last { grid-area: last; }
+    /* Wettlauf: Würfeltisch und Topf ruhen (sonst passt es nicht), die Hunde laufen zu zweit nebeneinander */
+    .adn-tv .adn-feld:has(.adn-sp) > :is(.adn-tray, .adn-pot, .adn-last) { display: none; }
+    .adn-tv .adn-feld:has(.adn-sp) { grid-template-rows: auto; align-items: start; padding-block: .7rem; min-height: calc(100vh - 24.4rem); }
+    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) .adn-sp-title { font-size: var(--t-3xl); }
+    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) .adn-lane { min-height: 3.3rem; }
+    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) .adn-dogdie { width: 3.4rem; height: 3.4rem; }
+    .adn-tv .adn-sp:has(.adn-lane-dog + .adn-lane-dog + .adn-lane-dog) .adn-dognote { font-size: var(--t-base); }
+    .adn-tv .adn-sp > :not(.adn-lane-dog) { grid-column: 1 / -1; }
   }
 
   @media (prefers-reduced-motion: reduce) {

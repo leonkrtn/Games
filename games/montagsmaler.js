@@ -370,19 +370,19 @@ const drawThumb = (canvas, ops) => paintRaster(canvas, rasterOf(ops));
 
 // --- Zeichnungen (Skill „zeichnen“) ---
 
-// Haken und Kreuz wie mit dem Stift gezogen; der Stempel mit Ring für die Auflösung
+// Haken und Kreuz in dicken Balken; der Stempel als volle Fläche für die Auflösung (Schwarz erraten, Rot nicht)
 const MARK = {
-  ok: '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="mm-ink ok" pathLength="1" d="M9 21.5 L16.5 29 L31.5 10.5"/></svg>',
+  ok: '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="mm-ink ok" pathLength="1" d="M7 21 L16 30 L33 10"/></svg>',
   miss: '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="mm-ink miss" pathLength="1" d="M11 11 L29 29"/><path class="mm-ink miss" pathLength="1" d="M29 11 L11 29"/></svg>',
 };
-const RING = 'M20 4.5 C 29 4.2, 35.6 11, 35.4 20.2 C 35.2 29.3, 28.6 35.6, 19.6 35.4 C 10.8 35.2, 4.4 28.6, 4.6 19.8 C 4.8 11.4, 11.2 4.8, 20 4.5';
+const RING = 'M3 3 H37 V37 H3 Z';
 const STAMP = {
-  ok: `<svg class="mm-stamp ok" viewBox="0 0 40 40" aria-hidden="true"><path class="mm-ring" pathLength="1" d="${RING}"/><path class="mm-tick" pathLength="1" d="M12.5 20.5 L18 26 L28 14"/></svg>`,
-  miss: `<svg class="mm-stamp miss" viewBox="0 0 40 40" aria-hidden="true"><path class="mm-ring" pathLength="1" d="${RING}"/><path class="mm-tick" pathLength="1" d="M14 14 L26 26"/><path class="mm-tick two" pathLength="1" d="M26 14 L14 26"/></svg>`,
+  ok: `<svg class="mm-stamp ok" viewBox="0 0 40 40" aria-hidden="true"><path class="mm-ring" pathLength="1" d="${RING}"/><path class="mm-tick" pathLength="1" d="M10 20.5 L17.5 28 L30.5 12.5"/></svg>`,
+  miss: `<svg class="mm-stamp miss" viewBox="0 0 40 40" aria-hidden="true"><path class="mm-ring" pathLength="1" d="${RING}"/><path class="mm-tick" pathLength="1" d="M11 11 L29 29"/><path class="mm-tick two" pathLength="1" d="M29 11 L11 29"/></svg>`,
 };
-// Warten aufs Wort: ein Stift kritzelt eine Schleife
+// Warten aufs Wort: ein Stift kritzelt im Zickzack wie auf dem Plakat
 const SCRIBBLE = `<svg class="mm-scribble" viewBox="0 0 120 48" aria-hidden="true">
-  <path class="mm-scribble-line" pathLength="1" d="M6 34 C 16 10, 26 10, 24 26 C 22 40, 36 40, 42 24 C 48 8, 60 10, 58 26 C 56 40, 72 40, 78 24 C 84 10, 96 12, 94 26 C 93 34, 100 36, 106 30"/>
+  <path class="mm-scribble-line" pathLength="1" d="M6 42 L20 6 L30 42 L44 6 L54 42 L68 6 L78 42 L92 6 L102 42 L114 10"/>
 </svg>`;
 
 const fmt = (ms, up = false) => {
@@ -528,7 +528,7 @@ function renderWord(stage, s, game, u, from) {
               <button class="btn mm-suggest" type="button">Vorschlag</button>
             </div>
           </form>`
-        : `<div class="mm-wait">${SCRIBBLE}<p class="status">${game.esc(game.name(s.drawer))} denkt sich ein Wort aus.</p></div>`
+        : `<div class="mm-wait buehne rot">${SCRIBBLE}<p class="status">${game.esc(game.name(s.drawer))} denkt sich ein Wort aus.</p></div>`
     }`;
 
   if (s.past.length) playReveal(stage, s, game, u, from);
@@ -576,7 +576,7 @@ function revealHtml(s, game) {
   if (!r.guessed) res = 'Nicht erraten.';
   else if (r.ms === null) res = `${by}, noch bevor der erste Strich da war.`;
   else res = `${by} in <span class="num">${fmt(r.ms, true)}</span>${r.tries ? '.' : ', gleich beim ersten Versuch.'}`;
-  return `<section class="mm-reveal ${r.guessed ? 'is-ok' : 'is-miss'}" aria-label="Auflösung">
+  return `<section class="mm-reveal buehne ${r.guessed ? 'is-ok' : 'is-miss'}" aria-label="Auflösung">
     <div class="mm-thumb"><canvas width="500" height="500" role="img" aria-label="Zeichnung zu ${game.esc(r.word)}"></canvas>${STAMP[r.guessed ? 'ok' : 'miss']}</div>
     <div class="mm-reveal-text">
       <p class="mm-reveal-cap">${who} gezeichnet:</p>
@@ -616,7 +616,7 @@ function renderReady(stage, s, game) {
   const drawer = s.drawer === game.me;
   const n = slotCount(s.pattern);
   if (drawer) {
-    stage.innerHTML = `<div class="mm-ready">
+    stage.innerHTML = `<div class="mm-ready buehne rot">
       <p class="label">Dein Wort</p>
       ${slotsHtml(game, s.pattern, s.word, 'drop')}
       <p class="status">Warte, bis ${guessersOf(s).length === 1 ? `${game.esc(game.name(guessersOf(s)[0]))} bereit ist` : 'jemand bereit ist'}. Die Zeit läuft ab deinem ersten Strich.</p>
@@ -624,7 +624,7 @@ function renderReady(stage, s, game) {
     </div>`;
     return;
   }
-  stage.innerHTML = `<div class="mm-ready">
+  stage.innerHTML = `<div class="mm-ready buehne rot">
     <p class="status">${game.esc(game.name(s.drawer))} hat ein Wort.</p>
     ${slotsHtml(game, s.pattern, null, 'drop')}
     <p class="muted">${cap(word(n))} Buchstaben. Die Zeit läuft ab dem ersten Strich.</p>
@@ -1009,14 +1009,14 @@ function renderEnd(stage, s, game, u) {
       const meta = r.guessed ? (r.ms === null ? 'erraten' : `in <span class="num">${fmt(r.ms, true)}</span>`) : 'nicht erraten';
       return `<li class="mm-tile ${r.guessed ? 'is-ok' : 'is-miss'}" style="--i:${i};--tilt:${[-1.4, 1.1, -0.6, 1.6, -1, 0.7][i % 6]}deg">
         <div class="mm-tile-pic"><canvas width="500" height="500" role="img" aria-label="Zeichnung zu ${game.esc(r.word)}"></canvas>${STAMP[r.guessed ? 'ok' : 'miss']}</div>
-        <p class="mm-tile-word">${game.esc(r.word)}</p>
+        <p class="mm-tile-word" style="--len:${Math.max(...r.word.split(/[\s-]+/).map((w) => w.length))}">${game.esc(r.word)}</p>
         <p class="mm-tile-meta"><span class="marker" style="color:${game.color(r.drawer)}"></span> ${game.esc(game.name(r.drawer))}, ${meta}</p>
       </li>`;
     })
     .join('');
   stage.innerHTML = `<section class="mm-gallery">
       <h3 class="mm-gallery-title">Eure Bilder</h3>
-      <ol class="mm-tiles">${tiles}</ol>
+      <ol class="mm-tiles ${s.past.length > 6 ? 'two' : ''}" style="--cols:${s.past.length > 6 ? Math.ceil(s.past.length / 2) : Math.max(3, s.past.length)}">${tiles}</ol>
     </section>`;
   // Bilder nacheinander malen, damit die Seite dabei nicht stockt
   const canvases = [...stage.querySelectorAll('.mm-tile canvas')];
@@ -1031,51 +1031,44 @@ function renderEnd(stage, s, game, u) {
 }
 
 export const style = `
-  .mm { display: grid; gap: 20px; min-width: 0; }
+  .mm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
   .mm-stage { min-width: 0; }
 
-  /* Runden */
-  .mm-track { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-  .mm-rounds { display: flex; flex-wrap: wrap; gap: 6px; }
-  .mm-rounds.many { gap: 4px; }
-  .mm-rounds.many .mm-round { width: 22px; height: 22px; }
+  /* Runden: ein Feld pro Runde in der Farbe dessen, der zeichnet; kommende nur als Rahmen */
+  .mm-track { display: grid; gap: 8px; }
+  .mm-rounds { display: flex; flex-wrap: wrap; gap: 3px; }
+  .mm-round { position: relative; flex: 0 1 34px; height: 30px; background: var(--c); display: grid; place-items: center; }
+  .mm-rounds.many .mm-round { flex-basis: 25px; height: 25px; }
+  .mm-round > i { display: none; }
+  .mm-round.is-next { background: none; box-shadow: inset 0 0 0 3px var(--c); opacity: .45; }
+  .mm-round.is-now { box-shadow: inset 0 0 0 3px var(--c), inset 0 0 0 7px #fff; }
+  .mm-round svg { width: 22px; height: 22px; overflow: visible; }
   .mm-rounds.many .mm-round svg { width: 18px; height: 18px; }
-  .mm-round {
-    position: relative; width: 28px; height: 28px; border: 1px solid var(--hairline); border-radius: var(--radius);
-    display: grid; place-items: center;
-  }
-  .mm-round > i { width: 8px; height: 8px; background: var(--c); opacity: .35; }
-  .mm-round.is-now { border: 2px solid var(--ink); background: color-mix(in srgb, var(--c) 12%, white); }
-  .mm-round.is-now > i { opacity: 1; }
-  .mm-round svg { width: 24px; height: 24px; overflow: visible; }
-  .mm-ink { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
-  .mm-ink.ok { stroke: var(--ok); }
-  .mm-ink.miss { stroke: var(--bad); }
+  .mm-ink { fill: none; stroke: #fff; stroke-width: 7; }
   .mm-rounds.intro .mm-round { animation: mm-pop 300ms cubic-bezier(.2,.8,.2,1) calc(var(--i) * 70ms) backwards; }
   .mm-round.fresh .mm-ink { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mm-draw 300ms cubic-bezier(.3,.7,.2,1) 700ms forwards; }
   .mm-round.fresh .mm-ink + .mm-ink { animation-delay: 860ms; }
-  .mm-track-cap { font-size: var(--t-sm); color: var(--muted); }
+  .mm-track-cap { font-size: var(--t-sm); font-weight: 700; }
   .mm-track-cap .marker { margin-left: 2px; }
 
   @keyframes mm-pop { from { opacity: 0; transform: translateY(6px) scale(.9); } }
   @keyframes mm-draw { to { stroke-dashoffset: 0; } }
   @keyframes mm-rise { from { opacity: 0; transform: translateY(10px); } }
 
-  /* Galgenmännchen-Striche */
+  /* Ein dicker Strich pro Buchstabe */
   /* Schriftgröße nach Länge, und nie breiter als der Platz (ein Wort wird nicht umbrochen) */
   .mm-slots {
-    --fs: var(--t-xl); container-type: inline-size; display: flex; flex-wrap: wrap; gap: 6px 14px;
-    font-family: var(--font-display); font-weight: 800; line-height: 1;
+    --fs: 3.1rem; container-type: inline-size; display: flex; flex-wrap: wrap; gap: 6px 18px;
+    font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; line-height: 1;
   }
-  .mm-slots.size-m { --fs: var(--t-lg); }
-  .mm-slots.size-s { --fs: var(--t-md); }
-  .mm-slots.size-xs, .mm-slots.tiny { --fs: var(--t-base); }
-  .mm-grp { display: inline-flex; align-items: flex-end; gap: .12em; font-size: min(var(--fs), calc(100cqw / (var(--n) * .76 + .4))); }
-  .mm-slot { position: relative; display: inline-block; width: .62em; height: 1.05em; text-align: center; perspective: 300px; }
-  .mm-slot::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink); }
-  .mm-slots.tiny .mm-slot::after { height: 2px; }
-  .mm-slot b { display: block; font-weight: inherit; line-height: .95; }
-  .mm-dash { display: inline-block; width: .4em; text-align: center; line-height: .95; }
+  .mm-slots.size-m { --fs: 2.6rem; }
+  .mm-slots.size-s { --fs: 2.1rem; }
+  .mm-slots.size-xs, .mm-slots.tiny { --fs: 1.6rem; }
+  .mm-grp { display: inline-flex; align-items: flex-end; gap: .1em; font-size: min(var(--fs), calc(100cqw / (var(--n) * .7 + .4))); }
+  .mm-slot { position: relative; display: inline-block; width: .6em; height: 1.42em; text-align: center; perspective: 300px; }
+  .mm-slot::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .13em; background: var(--ink); }
+  .mm-slot b { display: block; margin-inline: -.09em; font-weight: inherit; line-height: 1.3; }
+  .mm-dash { display: inline-block; width: .4em; text-align: center; line-height: 1.42; }
   .mm-slots.drop .mm-slot::after { animation: mm-line 260ms cubic-bezier(.2,.8,.2,1) calc(120ms + var(--k) * 45ms) both; }
   .mm-slots.drop .mm-slot b { animation: mm-letter 260ms cubic-bezier(.2,.8,.2,1) calc(220ms + var(--k) * 45ms) both; }
   @keyframes mm-line { from { transform: scaleX(0); } }
@@ -1083,136 +1076,137 @@ export const style = `
 
   /* Malen */
   .mm-board { width: min(100%, 560px, max(280px, 100svh - 300px)); display: grid; gap: 12px; }
-  .mm-wordline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 12px; }
-  .mm-wordline > div:first-child { flex: 1 1 160px; min-width: 0; }
-  .mm-count { font-size: var(--t-sm); margin-top: 4px; }
-  .mm-clock { min-width: 2.4em; text-align: right; font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); line-height: 1; } /* feste Breite: „1:00“ und „0:59“ sind verschieden breit */
+  .mm-wordline { display: flex; justify-content: space-between; align-items: stretch; gap: 8px 12px; }
+  .mm-wordline > div:first-child { flex: 1 1 160px; min-width: 0; align-self: end; }
+  .mm-wordline .mm-slots { --fs: 2rem; }
+  .mm-count { font-size: var(--t-sm); margin-top: 5px; }
+  /* Uhr als schwarzer Block, rot in den letzten Sekunden. Feste Breite: „1:00“ und „0:59“ sind verschieden breit */
+  .mm-clock { flex: none; display: grid; place-items: center; min-width: 2.5em; padding: 0 .2em; background: #0c0c0c; color: #fff; font: var(--fett) var(--t-2xl) / 1.5 var(--font-display); transition: background-color 200ms; }
   .mm-clock-num { display: inline-block; }
-  .mm-clock.low { color: var(--bad); }
-  .mm-bar { height: 3px; background: var(--hairline); overflow: hidden; }
+  .mm-clock.low { background: var(--p1); }
+  .mm-bar { height: 10px; background: var(--hairline); overflow: hidden; }
   .mm-bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 250ms linear, background-color 200ms; }
-  .mm-bar.low i { background: var(--bad); }
+  .mm-bar.low i { background: var(--p1); }
 
   .mm-board.is-drawer { width: min(100%, 560px, max(300px, 100svh - 380px)); } /* Werkzeuge brauchen Platz darunter */
   .mm-paper { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .mm-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .mm-frame rect { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: mm-draw 640ms cubic-bezier(.6,0,.2,1) 80ms forwards; }
+  .mm-frame rect { fill: none; stroke: #0c0c0c; stroke-width: 1.8; stroke-dasharray: 1; stroke-dashoffset: 1; animation: mm-draw 640ms cubic-bezier(.6,0,.2,1) 80ms forwards; }
 
   /* Malbrett (lib/malbrett.js) */
   ${MALBRETT_CSS}
 
-  /* Raten */
+  /* Raten: jeder Versuch ein Balken, „knapp“ als roter Stempel */
+  .mm-guess label { font: var(--fett) var(--t-lg) / 1.2 var(--font-display); text-transform: uppercase; }
   .mm-guess .row { gap: 8px; }
   .mm-guess input { flex: 1; }
   .mm-note:empty { display: none; }
-  .mm-tries-title { font-size: var(--t-sm); font-weight: 700; margin-bottom: 6px; }
-  .mm-tries-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mm-tries-title { margin-bottom: 8px; font: var(--fett) var(--t-md) / 1.2 var(--font-display); text-transform: uppercase; }
+  .mm-tries-list { display: flex; flex-wrap: wrap; gap: 3px; }
   .mm-try {
-    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--hairline);
-    border-radius: var(--radius); max-width: 100%; overflow-wrap: anywhere;
+    display: inline-flex; align-items: center; gap: 8px; padding: 1px 10px; background: var(--wash);
+    font: var(--fett) var(--t-md) / 1.6 var(--font-display); text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere;
   }
   .mm-try.enter { animation: mm-try 280ms cubic-bezier(.2,.8,.2,1) both; }
   @keyframes mm-try { from { opacity: 0; transform: translateX(-14px); } }
-  .mm-try.close { border-color: var(--ink); }
-  .mm-close {
-    font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
-    font-size: var(--t-sm); color: var(--p1); border: 2px solid var(--p1); padding: 0 4px; border-radius: var(--radius);
-    transform: rotate(-4deg);
-  }
+  .mm-close { padding: 0 6px; background: var(--p1); color: #fff; font-weight: var(--fett); font-size: var(--t-base); line-height: 1.4; transform: rotate(-4deg); }
   .mm-try.enter .mm-close { animation: mm-stamp 320ms cubic-bezier(.2,.8,.2,1) 160ms both; }
   @keyframes mm-stamp { from { opacity: 0; transform: rotate(-12deg) scale(1.6); } }
   .mm-giveup { margin-top: -4px; }
 
   /* Wort aussuchen, warten, bereit */
-  .mm-wordform { display: grid; gap: 0; max-width: 420px; animation: mm-rise 320ms cubic-bezier(.2,.8,.2,1) 120ms both; }
+  .mm-wordform { display: grid; gap: 0; max-width: 460px; animation: mm-rise 320ms cubic-bezier(.2,.8,.2,1) 120ms both; }
+  .mm-wordform label { font: var(--fett) var(--t-xl) / 1.2 var(--font-display); text-transform: uppercase; }
   .mm-wordform .row { margin-top: 16px; }
-  .mm-preview { min-height: 30px; margin-top: 12px; }
-  .mm-wait { display: grid; gap: 8px; justify-items: start; }
-  .mm-scribble { width: 120px; height: 48px; }
+  .mm-preview { min-height: 2.4rem; margin-top: 12px; }
+  .mm-wait, .mm-ready { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-height: 17rem; align-content: space-between; justify-items: start; }
+  .mm-wait { animation: mm-wisch 480ms cubic-bezier(.6,0,.2,1) both; }
+  .mm-ready { animation: mm-wisch 480ms cubic-bezier(.6,0,.2,1) both; }
+  @keyframes mm-wisch { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  #game .mm-wait .status, #game .mm-ready > .status:first-child { font-size: 2.2rem; }
+  .mm-scribble { width: 190px; height: auto; }
   .mm-scribble-line {
-    fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+    fill: none; stroke: #0c0c0c; stroke-width: 7; stroke-linejoin: bevel;
     stroke-dasharray: 1; stroke-dashoffset: 1; animation: mm-scribble 2400ms cubic-bezier(.6,0,.2,1) infinite;
   }
   @keyframes mm-scribble { 55% { stroke-dashoffset: 0; } 80% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
-  .mm-ready { display: grid; gap: 14px; justify-items: start; max-width: 480px; }
   .mm-ready .mm-slots { justify-self: stretch; }
   .mm-ready .label { margin: 0; }
 
-  /* Auflösung */
-  .mm-reveal { display: grid; grid-template-columns: minmax(0, 42%) 1fr; gap: 16px; align-items: center; margin-bottom: 28px;
-    padding-bottom: 20px; border-bottom: 1px solid var(--hairline); }
-  .mm-thumb { position: relative; aspect-ratio: 1; border: 1px solid var(--ink); background: #fff; }
+  /* Auflösung: schwarze Fläche, die Zeichnung als weißes Blatt darauf */
+  .mm-reveal { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 20px; align-items: center; margin-bottom: 0; }
+  .mm-reveal + .mm-wordform { margin-top: 20px; }
+  .mm-thumb { position: relative; aspect-ratio: 1; background: #fff; }
   .mm-thumb canvas, .mm-tile-pic canvas { display: block; width: 100%; height: 100%; }
-  .mm-reveal-cap { font-size: var(--t-sm); color: var(--muted); margin-bottom: 6px; }
-  .mm-reveal-res { margin-top: 8px; font-weight: 700; }
-  .mm-reveal.is-ok .mm-reveal-res { color: var(--ok); }
-  .mm-reveal.is-miss .mm-reveal-res { color: var(--bad); }
-  .mm-reveal .mm-slots { --fs: var(--t-lg); }
+  .mm-reveal-cap { font-size: var(--t-sm); font-weight: 700; margin-bottom: 6px; }
+  .mm-reveal-res { margin-top: 10px; font-weight: 700; }
+  .mm-reveal .mm-slots { --fs: 2rem; }
   .mm-slots.flip .mm-slot b { animation: mm-flip 300ms cubic-bezier(.2,.8,.2,1) calc(320ms + var(--k) * var(--step, 50ms)) both; transform-origin: 50% 100%; }
   @keyframes mm-flip { from { transform: rotateX(90deg); opacity: 0; } }
   .mm-reveal-res { animation: mm-rise 300ms cubic-bezier(.2,.8,.2,1) var(--after, 700ms) both; }
 
-  .mm-stamp { position: absolute; right: -10px; bottom: -10px; width: 46%; max-width: 92px; overflow: visible; }
-  .mm-stamp path { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  .mm-stamp .mm-ring { fill: #fff; }
-  .mm-stamp.ok path { stroke: var(--ok); }
-  .mm-stamp.miss path { stroke: var(--bad); }
-  .mm-stamp path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mm-draw 360ms cubic-bezier(.3,.7,.2,1) var(--after, 700ms) forwards; }
-  .mm-stamp .mm-tick { animation-delay: calc(var(--after, 700ms) + 260ms); }
-  .mm-stamp .mm-tick.two { animation-delay: calc(var(--after, 700ms) + 400ms); }
-  .mm-stamp { animation: mm-press 420ms cubic-bezier(.2,.8,.2,1) var(--after, 700ms) both; }
-  @keyframes mm-press { from { transform: scale(1.35) rotate(-10deg); opacity: 0; } 30% { opacity: 1; } }
+  .mm-stamp { position: absolute; right: -10px; bottom: -10px; width: 42%; max-width: 84px; overflow: visible; }
+  .mm-stamp .mm-ring { fill: #0c0c0c; stroke: #fff; stroke-width: 2.4; }
+  .mm-stamp.miss .mm-ring { fill: var(--p1); }
+  .mm-stamp .mm-tick { fill: none; stroke: #fff; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: mm-draw 260ms cubic-bezier(.3,.7,.2,1) calc(var(--after, 700ms) + 200ms) forwards; }
+  .mm-stamp .mm-tick.two { animation-delay: calc(var(--after, 700ms) + 340ms); }
+  .mm-stamp { transform: rotate(-6deg); animation: mm-press 420ms cubic-bezier(.2,.8,.2,1) var(--after, 700ms) both; }
+  @keyframes mm-press { from { transform: scale(1.6) rotate(-16deg); opacity: 0; } 30% { opacity: 1; } }
 
-  /* Galerie */
-  .mm-gallery-title { font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); line-height: 1; margin-bottom: 14px; }
-  .mm-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+  /* Galerie: Blätter an der Wand, darunter das Wort und wer es gezeichnet hat */
+  .mm-gallery-title { font: var(--fett) var(--t-2xl) / 1.2 var(--font-display); text-transform: uppercase; margin-bottom: 12px; }
+  .mm-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
   @media (min-width: 600px) { .mm-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .mm-tile { animation: mm-tile 460ms cubic-bezier(.2,.8,.2,1) calc(150ms + var(--i) * 120ms) both; }
+  .mm-tile { container-type: inline-size; min-width: 0; animation: mm-tile 460ms cubic-bezier(.2,.8,.2,1) calc(150ms + var(--i) * 120ms) both; }
   @keyframes mm-tile { from { opacity: 0; transform: translateY(18px) rotate(calc(var(--tilt) * 3)); } }
-  .mm-tile-pic { position: relative; aspect-ratio: 1; border: 1px solid var(--ink); background: #fff; transform: rotate(var(--tilt)); }
-  .mm-tile .mm-stamp { width: 38%; --after: calc(450ms + var(--i) * 120ms); }
-  .mm-tile.is-miss .mm-tile-pic canvas { opacity: .82; }
-  .mm-tile-word { font-family: var(--font-display); font-weight: 800; font-size: var(--t-md); line-height: 1.1; margin-top: 10px; overflow-wrap: anywhere; }
-  .mm-tile-meta { font-size: var(--t-sm); color: var(--muted); }
+  .mm-tile-pic { position: relative; aspect-ratio: 1; border: 3px solid #0c0c0c; background: #fff; }
+  .mm-tile .mm-stamp { width: 32%; --after: calc(450ms + var(--i) * 120ms); }
+  .mm-tile-word { margin-top: 10px; font: var(--fett) min(var(--gr, var(--t-lg)), calc(100cqw / (var(--len) * .54))) / 1.2 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+  .mm-tile-meta { font-size: var(--t-sm); font-weight: 700; }
 
   /* Bildschirm (present): groß, am Fernseher Zeichnung links, Wort, Zeit und Versuche rechts */
-  .mm-tv { gap: 2.5vh; }
-  .mm-tv .mm-track-cap { font-size: var(--t-md); color: var(--ink); }
-  .mm-tv .mm-rounds:not(.many) .mm-round { width: 1.8rem; height: 1.8rem; }
-  .mm-tv .mm-rounds:not(.many) .mm-round svg { width: 1.5rem; height: 1.5rem; }
+  .mm-tv { gap: 2vh; }
+  .mm-tv .mm-track { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.2rem; }
+  .mm-tv .mm-track-cap { font: var(--fett) var(--t-lg) / 1.3 var(--font-display); text-transform: uppercase; }
+  .mm-tv .mm-round { flex: 0 1 2.4rem; min-width: 1.4rem; height: 2rem; }
+  .mm-tv .mm-round:nth-child(n) { width: 2.4rem; }
+  .mm-tv .mm-rounds.many .mm-round:nth-child(n) { width: 1.5rem; }
   .mm-tv .mm-board { width: 100%; gap: 2vh; }
-  .mm-tv .mm-paper { width: min(100%, 70vh); border: 1px solid var(--hairline); }
-  .mm-tv .mm-slots { --fs: var(--t-3xl); }
-  .mm-tv .mm-slots.size-m { --fs: var(--t-2xl); }
-  .mm-tv .mm-slots.size-s { --fs: var(--t-xl); }
-  .mm-tv .mm-slots.size-xs { --fs: var(--t-lg); }
+  .mm-tv .mm-paper { width: min(100%, 70vh); }
+  .mm-tv .mm-slots { --fs: 5rem; }
+  .mm-tv .mm-slots.size-m { --fs: 4rem; }
+  .mm-tv .mm-slots.size-s { --fs: 3rem; }
+  .mm-tv .mm-slots.size-xs { --fs: 2.3rem; }
   .mm-tv .mm-count { font-size: var(--t-base); }
-  .mm-tv .mm-clock { font-size: var(--t-3xl); }
-  .mm-tv .mm-bar { height: 4px; margin-top: 1.5vh; }
-  .mm-tv .mm-note { font-size: var(--t-md); }
-  .mm-tv .mm-tries-title { font-size: var(--t-base); }
-  .mm-tv .mm-tries-list { gap: .5em; font-size: var(--t-md); }
-  .mm-tv .mm-try { padding: .25em .6em; }
-  .mm-try-by { font-weight: 700; margin-left: .35em; }
+  .mm-tv .mm-clock { font-size: var(--t-4xl); line-height: 1.35; }
+  .mm-tv .mm-bar { height: .8rem; }
+  #game .mm-tv .mm-note { font-size: var(--t-lg); }
+  .mm-tv .mm-tries-title { font-size: var(--t-lg); }
+  .mm-tv .mm-try { font-size: var(--t-lg); padding: 0 .5em; }
+  .mm-try-by { margin-left: .35em; }
   .mm-try-by::after { content: ':'; }
-  .mm-tv .mm-ready, .mm-tv .mm-wait { max-width: none; font-size: var(--t-md); }
-  .mm-tv .mm-ready > .status:first-child, .mm-tv .mm-wait .status { font-family: var(--font-display); font-weight: 800; font-size: var(--t-2xl); line-height: 1.1; }
-  .mm-tv .mm-reveal { grid-template-columns: minmax(0, min(42%, 48vh)) 1fr; gap: 4vw; }
-  .mm-tv .mm-reveal .mm-slots { --fs: var(--t-3xl); }
-  .mm-tv .mm-reveal-cap, .mm-tv .mm-reveal-res { font-size: var(--t-md); }
-  .mm-tv .mm-scribble { width: 10rem; height: auto; }
-  .mm-tv .mm-gallery-title { font-size: var(--t-2xl); margin-bottom: 3vh; }
-  .mm-tv .mm-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 4vh 2.5vw; }
-  .mm-tv .mm-tile-word { font-size: var(--t-lg); }
+  .mm-tv :is(.mm-ready, .mm-wait) { min-height: calc(100vh - 12rem); font-size: var(--t-lg); align-content: space-evenly; }
+  #game .mm-tv .mm-wait .status, #game .mm-tv .mm-ready > .status:first-child { font-size: var(--t-4xl); }
+  .mm-tv .mm-reveal + .mm-wait { min-height: 0; margin-top: 3px; padding-block: 2vh; grid-template-columns: auto minmax(0, 1fr); gap: 2rem; align-items: center; }
+  #game .mm-tv .mm-reveal + .mm-wait .status { font-size: var(--t-2xl); }
+  .mm-tv .mm-reveal { grid-template-columns: minmax(0, min(42%, 46vh)) minmax(0, 1fr); gap: 3.5vw; }
+  .mm-tv .mm-reveal-cap, .mm-tv .mm-reveal-res { font-size: var(--t-lg); }
+  .mm-tv .mm-scribble { width: 16rem; }
+  .mm-tv .mm-reveal + .mm-wait .mm-scribble { width: 9rem; }
+  .mm-tv .mm-gallery-title { margin-bottom: 2vh; }
+  .mm-tv .mm-tiles { grid-template-columns: repeat(var(--cols), minmax(0, calc(100vh - 25rem))); gap: 3.4vh 1.6rem; }
+  .mm-tv .mm-tiles.two { grid-template-columns: repeat(var(--cols), minmax(0, calc((100vh - 27rem) / 2))); }
+  .mm-tv .two .mm-tile-word { --gr: var(--t-md); }
+  .mm-tv .mm-tile-word { --gr: var(--t-xl); }
   .mm-tv .mm-tile-meta { font-size: var(--t-base); }
   @media (min-width: 880px) and (orientation: landscape) {
     .mm-tv .mm-board {
       grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr;
-      grid-template-areas: "paper word" "paper bar" "paper note" "paper tries"; column-gap: 4vw; align-items: start;
+      grid-template-areas: "paper word" "paper bar" "paper note" "paper tries"; column-gap: 3vw; align-items: start;
     }
     .mm-tv .mm-paper { grid-area: paper; width: min(72vh, 52vw); }
     .mm-tv .mm-wordline { grid-area: word; flex-direction: column-reverse; align-items: stretch; }
-    .mm-tv .mm-wordline > div:first-child { flex: none; }
+    .mm-tv .mm-wordline > div:first-child { flex: none; align-self: stretch; }
     .mm-tv .mm-clock { align-self: flex-start; }
     .mm-tv .mm-bar { grid-area: bar; }
     .mm-tv .mm-note { grid-area: note; }

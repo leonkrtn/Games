@@ -83,8 +83,8 @@ export function render(el, s, game) {
   const cells = s.board
     .map((owner, i) => {
       const fresh = owner && !before[i]; // gerade gesetzt → einzeichnen
-      const content = owner ? MARK[s.marks[owner]] : myTurn ? `<span class="ttt-ghost">${MARK[s.marks[game.me]]}</span>` : '';
-      return `<button class="ttt-cell ${fresh ? 'enter' : ''} ${s.line?.includes(i) ? 'win' : ''}"
+      const content = owner ? `<span class="ttt-fill"></span>${MARK[s.marks[owner]]}` : myTurn ? `<span class="ttt-ghost">${MARK[s.marks[game.me]]}</span>` : '';
+      return `<button class="ttt-cell ${owner ? 'own' : ''} ${fresh ? 'enter' : ''} ${s.line?.includes(i) ? 'win' : ''}"
                 style="--mark:${owner ? game.color(owner) : game.color(game.me)};--col:${i % 3};--row:${Math.floor(i / 3)}"
                 data-action="setzen" data-value="${i}" ${owner || !myTurn ? 'disabled' : ''}
                 aria-label="Feld ${i + 1}${owner ? `, ${s.marks[owner]}` : ''}">${content}</button>`;
@@ -100,10 +100,10 @@ export function render(el, s, game) {
     const dx = (x2 - x1) * 0.18;
     const dy = (y2 - y1) * 0.18;
     const coords = `x1="${x1 - dx}" y1="${y1 - dy}" x2="${x2 + dx}" y2="${y2 + dy}"`;
-    // Weißer Rand darunter schneidet die Linie sauber aus den gleichfarbigen Zeichen frei.
+    // Weiße Linie auf den Farbflächen des Gewinners; der Rand in seiner Farbe schneidet sie aus den weißen Zeichen frei.
     winLine = `<svg class="ttt-win ${game.prev?.line ? '' : 'draw'}" viewBox="0 0 300 300" aria-hidden="true">
-      <line class="ttt-win-halo" pathLength="1" ${coords}/>
-      <line pathLength="1" ${coords} style="stroke:${game.color(winner)}"/>
+      <line class="ttt-win-halo" pathLength="1" ${coords} style="stroke:${game.color(winner)}"/>
+      <line pathLength="1" ${coords}/>
     </svg>`;
   }
 
@@ -114,18 +114,18 @@ export function render(el, s, game) {
           (p, k) => `<li class="${s.turn === p.id && !game.result ? 'is-turn' : ''} ${s.line && s.board[s.line[0]] === p.id ? 'won' : ''}" style="--c:${game.color(p.id)};--k:${k}">
             <span class="ttt-duel-mark">${MARK[s.marks[p.id]]}</span><span class="ttt-duel-name">${game.esc(p.name)}</span></li>`,
         )
-        .join('<li class="ttt-vs" aria-hidden="true">gegen</li>')}</ul>`
+        .join('')}</ul>`
     : '';
 
   el.innerHTML = `
     ${duel}
-    ${game.result ? '' : `<p class="status ttt-status" ${game.prev?.turn !== s.turn ? 'data-new' : ''}><span class="marker" style="color:${game.color(s.turn)}"></span> ${status}</p>`}
+    ${tv && game.result ? '' : `<p class="status ttt-status ${game.result ? 'leer' : ''}" ${game.prev?.turn !== s.turn ? 'data-new' : ''}><span class="marker" style="color:${game.color(s.turn)}"></span> ${status}</p>`}
     <div class="ttt ${tv ? 'ttt-tv' : ''}">
       <svg class="ttt-grid ${game.first ? 'draw' : ''}" viewBox="0 0 300 300" aria-hidden="true">
-        <line pathLength="1" x1="100" y1="6" x2="100" y2="294"/>
-        <line pathLength="1" x1="200" y1="6" x2="200" y2="294"/>
-        <line pathLength="1" x1="6" y1="100" x2="294" y2="100"/>
-        <line pathLength="1" x1="6" y1="200" x2="294" y2="200"/>
+        <line pathLength="1" x1="100" y1="0" x2="100" y2="300"/>
+        <line pathLength="1" x1="200" y1="0" x2="200" y2="300"/>
+        <line pathLength="1" x1="0" y1="100" x2="300" y2="100"/>
+        <line pathLength="1" x1="0" y1="200" x2="300" y2="200"/>
       </svg>
       ${cells}
       ${winLine}
@@ -137,7 +137,7 @@ export const style = `
      und die Zeichen lagen neben den Linien. So teilen Linien und Felder dasselbe Raster. */
   .ttt {
     position: relative;
-    width: min(100%, 360px);
+    width: min(100%, 520px, 70vh);
     aspect-ratio: 1;
   }
   .ttt-grid, .ttt-win {
@@ -146,9 +146,9 @@ export const style = `
   }
   /* Strichstärken in viewBox-Einheiten: mit non-scaling-stroke rechnet Chrome pathLength falsch,
      und die Linien blieben nach dem Einzeichnen zu kurz. */
-  .ttt-grid line { stroke: var(--ink); stroke-width: 2.6; }
-  .ttt-win line { stroke-width: 6; stroke-linecap: square; }
-  .ttt-win .ttt-win-halo { stroke: var(--paper); stroke-width: 13; }
+  .ttt-grid line { stroke: var(--ink); stroke-width: 8; }
+  .ttt-win line { stroke: var(--paper); stroke-width: 9; stroke-linecap: square; }
+  .ttt-win .ttt-win-halo { stroke-width: 23; }
 
   .ttt-cell {
     position: absolute;
@@ -161,62 +161,65 @@ export const style = `
     cursor: pointer;
   }
   .ttt-cell:disabled { cursor: default; }
-  .ttt-cell > svg, .ttt-ghost { position: absolute; left: 12%; top: 12%; width: 76%; height: 76%; }
+  /* Ein gesetztes Feld gehört ganz dem Spieler: volle Fläche in seiner Farbe, das Zeichen weiß darin */
+  .ttt-fill { position: absolute; inset: 0; background: var(--mark); }
+  .ttt-cell.own { color: var(--paper); }
+  .ttt-cell > svg, .ttt-ghost { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; }
   .ttt-cell svg { display: block; overflow: visible; }
   .ttt-ghost svg { width: 100%; height: 100%; }
-  .ttt-cell path, .ttt-cell circle { fill: none; stroke: currentColor; stroke-width: 11; stroke-linecap: square; }
-  /* Beim O stehen eckige Strichenden oben als Kante über den Kreis hinaus */
-  .ttt-cell circle { stroke-linecap: butt; }
+  .ttt-cell path, .ttt-cell circle { fill: none; stroke: currentColor; stroke-width: 19; stroke-linecap: butt; }
 
   /* Vorschau des eigenen Zeichens beim Darüberfahren */
   .ttt-ghost { opacity: 0; transform: scale(.86);
     transition: opacity 140ms ease-out, transform 180ms cubic-bezier(.2,.8,.2,1); }
-  .ttt-cell:hover .ttt-ghost, .ttt-cell:focus-visible .ttt-ghost { opacity: .14; transform: scale(1); }
-  .ttt-cell:active .ttt-ghost { opacity: .3; transform: scale(.96); }
+  .ttt-cell:hover .ttt-ghost, .ttt-cell:focus-visible .ttt-ghost { opacity: .16; transform: scale(1); }
+  .ttt-cell:active .ttt-ghost { opacity: .4; transform: scale(.94); }
 
-  /* Striche einzeichnen */
+  /* Die Fläche schlägt auf, dann zeichnet sich das Zeichen hinein */
+  .ttt-cell.enter .ttt-fill { animation: ttt-fill 260ms cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes ttt-fill { from { transform: scale(0); } }
   .ttt-cell.enter path, .ttt-cell.enter circle,
   .ttt-grid.draw line, .ttt-win.draw line {
     stroke-dasharray: 1; stroke-dashoffset: 1;
-    animation: ttt-draw var(--d, 240ms) cubic-bezier(.3,.7,.2,1) var(--delay, 0ms) forwards;
+    animation: ttt-draw var(--d, 220ms) cubic-bezier(.3,.7,.2,1) var(--delay, 140ms) forwards;
   }
-  .ttt-cell.enter path:nth-child(2) { --delay: 150ms; }
-  .ttt-cell.enter circle { --d: 420ms; }
-  .ttt-grid.draw line { --d: 460ms; }
+  .ttt-cell.enter path:nth-child(2) { --delay: 280ms; }
+  .ttt-cell.enter circle { --d: 400ms; }
+  .ttt-grid.draw line { --d: 460ms; --delay: 0ms; }
   .ttt-grid.draw line:nth-child(2) { --delay: 90ms; }
   .ttt-grid.draw line:nth-child(3) { --delay: 180ms; }
   .ttt-grid.draw line:nth-child(4) { --delay: 270ms; }
-  .ttt-win.draw line { --d: 520ms; --delay: 380ms; }
+  .ttt-win.draw line { --d: 520ms; --delay: 560ms; }
   @keyframes ttt-draw { to { stroke-dashoffset: 0; } }
 
-  /* Neues Zeichen setzt mit kleinem Druck auf */
-  .ttt-cell.enter svg { animation: ttt-press 320ms cubic-bezier(.2,.8,.2,1); }
-  @keyframes ttt-press { from { transform: scale(.82); } to { transform: scale(1); } }
-
-  /* Gewinnfelder heben sich ab, der Rest tritt zurück */
-  .ttt:has(.ttt-win) .ttt-cell:not(.win) svg { opacity: .28; }
-  .ttt:has(.ttt-win.draw) .ttt-cell:not(.win) svg { animation: ttt-dim 420ms ease-out 300ms both; }
-  @keyframes ttt-dim { from { opacity: 1; } to { opacity: .28; } }
+  /* Die Gewinnreihe bleibt stehen, der Rest tritt zurück */
+  .ttt:has(.ttt-win) .ttt-cell:not(.win) > * { opacity: .16; }
+  .ttt:has(.ttt-win.draw) .ttt-cell:not(.win) > * { animation: ttt-dim 420ms ease-out 480ms both; }
+  @keyframes ttt-dim { from { opacity: 1; } to { opacity: .16; } }
 
   .ttt-status[data-new] { animation: ttt-status 260ms cubic-bezier(.2,.8,.2,1); }
   @keyframes ttt-status { from { opacity: 0; transform: translateY(4px); } }
+  /* gleich viel Platz, wenn der Balken am Ende wegfällt */
+  .ttt-status.leer { visibility: hidden; }
 
-  /* Bildschirm: Spielfeld so groß wie möglich, darüber das Duell */
-  .ttt-tv { width: min(100%, 64vh); }
-  .ttt-duel { display: flex; flex-wrap: wrap; align-items: center; gap: 1vh 2vw; }
-  .ttt-duel li { display: flex; align-items: center; gap: .5em; color: var(--c); transition: opacity 250ms ease-out; }
-  .ttt-duel .ttt-vs { color: var(--muted); font-size: var(--t-md); }
-  .ttt-duel-mark { width: 2.4em; height: 2.4em; display: block; }
+  /* Bildschirm: links und rechts die beiden als Farbflächen, in der Mitte das Feld */
+  .ttt-tv { width: min(100%, 72vh); }
+  .ttt-duel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6vh; width: 100%; }
+  .ttt-duel li { display: flex; align-items: center; gap: .6em; min-width: 0; padding: .3em .6em; background: var(--c); color: var(--paper); transition: opacity 250ms ease-out; }
+  .ttt-duel-mark { flex: none; width: 3.4rem; height: 3.4rem; display: block; }
   .ttt-duel-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .ttt-duel-mark path, .ttt-duel-mark circle { fill: none; stroke: currentColor; stroke-width: 11; }
-  .ttt-duel-name { font: 800 var(--t-2xl) / 1 var(--font-display); color: var(--ink); }
-  .ttt-duel li.is-turn .ttt-duel-name { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; text-decoration-color: var(--c); }
-  .ttt-duel:has(.won) li:not(.won):not(.ttt-vs) { opacity: .35; }
+  .ttt-duel-mark path, .ttt-duel-mark circle { fill: none; stroke: currentColor; stroke-width: 19; }
+  .ttt-duel-name { min-width: 0; font: var(--fett) var(--t-3xl) / 1.5 var(--font-display); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ttt-duel li:not(.is-turn):not(.won) { opacity: .3; }
   .ttt-duel.intro li { animation: ttt-status 360ms cubic-bezier(.2,.8,.2,1) calc(var(--k, 1) * 100ms) backwards; }
-  #game:has(.ttt-tv) .ttt-status { font-size: var(--t-lg); }
-  /* Bildschirm: Duell, Status und Feld in der Mitte statt links mit leerer Fläche daneben */
-  #game:has(.ttt-tv) { align-items: center; text-align: center; }
-  .ttt-duel { justify-content: center; }
+  @media (min-width: 880px) and (orientation: landscape) {
+    #game:has(.ttt-tv) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2.4vh 4vw; }
+    .ttt-tv { grid-column: 2; grid-row: 1 / span 3; width: 76vh; }
+    .ttt-duel { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+    .ttt-duel li { padding: .4em .8em; }
+    .ttt-duel-mark { width: 6.4rem; height: 6.4rem; }
+    .ttt-duel-name { font-size: var(--t-4xl); }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .ttt *, .ttt-status, .ttt-duel * { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; }

@@ -399,89 +399,28 @@ function word(n) {
 
 // ---------- Anzeige (nur im Browser) ----------
 
-const INK = '#141414';
-// Gedämpfte Druckfarben, eine pro Zahl
-const NUM_COLOR = ['#7d7d7d', '#9a7b3c', '#3c8070', '#c0592f', '#3a6b98', '#6f8a2c', '#b03a3a', '#2e7d4f', '#b8801a', '#4d7280', '#8f4a2a', '#2f8585', '#5c5c2e'];
-const ICE = '#3a6b98'; // auch für den Stempel „Eingefroren“
-// Eigene Illustrationen (Skill „zeichnen“): Tuschekontur, gedämpfte Druckfarben
-const C = {
-  ice: '#cfe0ee', iceDark: '#2a4f73', clover: '#2e7d4f', cloverLight: '#cfe3c4', rust: '#c0592f', backTint: '#ece7dc',
-};
+// Plakatstil: Schwarz, Rot, Weiß. Zahlen schwarz auf Weiß, nur die Sieben ist eine rote Karte.
+const K = '#0c0c0c';
+const R = '#dc1f0f';
+const W = '#fff';
 const pic = (inner) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
-// Eiskristall: ein Arm mit Seitenästen und Rautenspitze, sechsmal gedreht
-const arm = (a) => `<g transform="rotate(${a} 50 50)">
-  <path d="M50 50 V11 M50 33 L41.5 24.5 M50 33 L58.5 24.5 M50 21 L44 15 M50 21 L56 15" />
-  <path d="M50 4.5 L54 9.5 L50 14.5 L46 9.5 Z" class="spitze"/>
-</g>`;
-// Sechseck in der Mitte des Kristalls
-const HEX = `${Array.from({ length: 6 }, (_, i) => {
-  const a = (Math.PI / 3) * i + Math.PI / 6;
-  return `${i ? 'L' : 'M'}${(50 + 10 * Math.cos(a)).toFixed(2)} ${(50 + 10 * Math.sin(a)).toFixed(2)}`;
-}).join(' ')} Z`;
-// Spielkarte im Fächer, gedreht um einen Punkt unter der Hand
-const card = (x, y, w, h, rot, inner) => `<g transform="rotate(${rot} 50 97)">
-  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fff" stroke="${INK}" stroke-width="3.5"/>${inner}</g>`;
-// Herzförmiges Kleeblatt mit hellem V-Zeichen
-const leaflet = (rot) => `<g transform="rotate(${rot} 50 50)">
-  <path d="M50 50 C44 44 33.5 40 33.5 29.5 C33.5 21.5 42 17.5 48 22.5 C49.2 23.5 50 25 50 26.5 C50 25 50.8 23.5 52 22.5 C58 17.5 66.5 21.5 66.5 29.5 C66.5 40 56 44 50 50 Z" fill="${C.clover}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M41.5 31.5 L50 38 L58.5 31.5" fill="none" stroke="${C.cloverLight}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M50 47 V29" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>
-</g>`;
+// Eiskristall: ein Arm mit Seitenästen, sechsmal gedreht
+const arm = (a) => `<path transform="rotate(${a} 50 50)" d="M45.5 50 V34 L33 22 L39 16 L45.5 22 V4 H54.5 V22 L61 16 L67 22 L54.5 34 V50 Z"/>`;
+const miniCard = (rot, fill) => `<rect x="33" y="30" width="34" height="50" fill="${fill}" stroke="${K}" stroke-width="4" transform="rotate(${rot} 50 97)"/>`;
+const leaflet = (rot) => `<path transform="rotate(${rot} 50 50)" d="M50 48 L29 27 V13 H43 L50 20 L57 13 H71 V27 Z" fill="${W}"/>`;
 
+// Flache Zeichen in Weiß auf der schwarzen Aktionskarte
 const ICON = {
-  freeze: pic(`
-  <g fill="none" stroke="${C.iceDark}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">${[0, 60, 120, 180, 240, 300].map(arm).join('')}</g>
-  <g fill="none" stroke="${C.ice}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${[0, 60, 120, 180, 240, 300].map(arm).join('')}</g>
-  <path d="${HEX}" fill="${C.ice}" stroke="${C.iceDark}" stroke-width="3.5" stroke-linejoin="round"/>
-  <circle cx="50" cy="50" r="3" fill="${C.iceDark}"/>`),
-  flip3: pic(`
-  ${card(33, 44, 34, 48, -30, `<rect x="37" y="48" width="26" height="40" rx="2" fill="${C.backTint}" stroke="${INK}" stroke-width="1.5"/><circle cx="50" cy="68" r="6.5" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`)}
-  ${card(33, 44, 34, 48, 30, `<rect x="37" y="48" width="26" height="40" rx="2" fill="${C.backTint}" stroke="${INK}" stroke-width="1.5"/><circle cx="50" cy="68" r="6.5" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`)}
-  <g class="gezogen" transform="rotate(-9 50 34)">
-    <rect x="31" y="5" width="38" height="56" rx="4" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
-    <rect x="34.5" y="8.5" width="31" height="49" rx="2" fill="none" stroke="${INK}" stroke-width=".9" opacity=".35"/>
-    <text x="50" y="45" text-anchor="middle" style="font:800 36px var(--font-display);fill:${C.rust}">3</text>
-    <text x="37.5" y="18" style="font:800 9px var(--font-display);fill:${C.rust}">3</text>
-  </g>
-  <path d="M19 36 L11 32 M18.5 46 L9 46 M81 36 L89 32 M81.5 46 L91 46" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`),
-  second: pic(`
-  <path d="M53 54 C59 66 62 78 74 91" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
-  <path d="M53 54 C59 66 62 78 74 91" fill="none" stroke="${C.clover}" stroke-width="3.2" stroke-linecap="round"/>
-  ${[42, 130, 222, 312].map(leaflet).join('')}
-  <circle cx="50" cy="50" r="3.2" fill="${C.cloverLight}" stroke="${INK}" stroke-width="2"/>
-  <path d="M37 22.5 C35.5 24.5 35 27 35.5 29" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`),
+  freeze: pic(`<g fill="${W}">${[0, 60, 120, 180, 240, 300].map(arm).join('')}</g>`),
+  flip3: pic(`${miniCard(-34, W)}${miniCard(34, W)}
+  <g class="gezogen"><rect x="28" y="8" width="44" height="64" fill="${R}" stroke="${K}" stroke-width="4"/><path d="M37 20 H63 V60 H37 V52 H54 V44 H42 V36 H54 V28 H37 Z" fill="${W}"/></g>`),
+  second: pic(`<path d="M50 50 L58 48 L78 92 H67 Z" fill="${R}"/>${[45, 135, 225, 315].map((a) => leaflet(a)).join('')}<path d="M42 42 H58 V58 H42 Z" fill="${R}"/>`),
 };
 
-// Schraffur, rechnerisch auf ein Rechteck zugeschnitten (ohne clipPath, damit keine ids nötig sind)
-function hatch(x0, y0, x1, y1, step, dir) {
-  const lines = [];
-  for (let c = -(y1 - y0); c <= x1 - x0; c += step) {
-    // Linie: dir 1 → von links unten nach rechts oben
-    const a = { x: x0 + c, y: dir > 0 ? y1 : y0 };
-    const b = { x: x0 + c + (y1 - y0), y: dir > 0 ? y0 : y1 };
-    // zuschneiden auf x0..x1
-    const clip = (p, q) => {
-      let [px, py, qx, qy] = [p.x, p.y, q.x, q.y];
-      const k = (qy - py) / (qx - px);
-      if (px < x0) { py += (x0 - px) * k; px = x0; }
-      if (qx > x1) { qy -= (qx - x1) * k; qx = x1; }
-      return px < qx ? `M${px.toFixed(1)} ${py.toFixed(1)} L${qx.toFixed(1)} ${qy.toFixed(1)}` : '';
-    };
-    lines.push(clip(a, b));
-  }
-  return lines.filter(Boolean).join(' ');
-}
-// Rückseite: Doppelrahmen, Kreuzschraffur, Ecksterne, Medaillon mit der Sieben
+// Rückseite: schwarzer Block im weißen Rand, darin eine angeschnittene rote Sieben
 const BACK = `<svg class="f7-backart" viewBox="0 0 60 90" preserveAspectRatio="none" aria-hidden="true">
-  <rect x="0" y="0" width="60" height="90" fill="#fff"/>
-  <path d="${hatch(7, 7, 53, 83, 5, 1)}" stroke="${INK}" stroke-width=".7" opacity=".28"/>
-  <path d="${hatch(7, 7, 53, 83, 5, -1)}" stroke="${INK}" stroke-width=".7" opacity=".18"/>
-  <rect x="4" y="4" width="52" height="82" rx="2.5" fill="none" stroke="${INK}" stroke-width="1.4"/>
-  <rect x="7" y="7" width="46" height="76" rx="1.5" fill="none" stroke="${INK}" stroke-width=".7"/>
-  <g fill="${INK}">${[[7, 7], [53, 7], [7, 83], [53, 83]].map(([x, y]) => `<path d="M${x} ${y - 3} L${x + 3} ${y} L${x} ${y + 3} L${x - 3} ${y} Z"/>`).join('')}</g>
-  <circle cx="30" cy="45" r="16" fill="#fff" stroke="${INK}" stroke-width=".8"/>
-  <circle cx="30" cy="45" r="12.5" fill="#fff" stroke="${INK}" stroke-width="1.6"/>
-  <text x="30" y="52" text-anchor="middle" style="font:800 20px var(--font-display);fill:${INK}">7</text></svg>`;
+  <path d="M0 0 H60 V90 H0 Z" fill="${W}"/><path d="M4 4 H56 V86 H4 Z" fill="${K}"/>
+  <path d="M4 14 H56 V34 L36 86 H14 L36 34 H4 Z" fill="${R}"/></svg>`;
 const XMARK = `<svg class="f7-x" viewBox="0 0 40 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M5 8 L35 52"/><path pathLength="1" d="M35 8 L5 52"/></svg>`;
 
 const ORDER = (c) => (isNum(c) ? c : c in MODS ? 20 + MODS[c] : c === 'x2' ? 40 : c === 'second' ? 50 : c === 'freeze' ? 60 : 70);
@@ -507,9 +446,8 @@ function cardHTML(c, o = {}) {
     kind = 'act';
     front = `<span class="f7-corner f7-corner-icon">${ICON[c]}</span><span class="f7-icon">${ICON[c]}</span><span class="f7-label">${ACTION_NAME[c]}</span>`;
   }
-  const color = isNum(c) ? NUM_COLOR[c] : INK;
-  const cls = ['f7-card', `f7-card--${kind}`, o.dup && 'dup', o.cls].filter(Boolean).join(' ');
-  return `<div class="${cls}" ${o.id ? `data-id="${o.id}"` : ''} style="--c:${color};--i:${o.i ?? 0}" role="img" aria-label="${cardName(c)}">
+  const cls = ['f7-card', `f7-card--${kind}`, c === 7 && 'is-sieben', o.dup && 'dup', o.cls].filter(Boolean).join(' ');
+  return `<div class="${cls}" ${o.id ? `data-id="${o.id}"` : ''} style="--i:${o.i ?? 0}" role="img" aria-label="${cardName(c)}">
     <div class="f7-inner"><div class="f7-face f7-front">${front}${o.dup ? XMARK : ''}</div><div class="f7-face f7-back">${BACK}</div></div>
   </div>`;
 }
@@ -549,15 +487,19 @@ export function render(el, s, game) {
     el.innerHTML = `<div class="f7 ${tv ? 'f7-tv' : ''}">
       <div class="f7-board"></div>
       <p class="status f7-status"></p>
-      <div class="f7-others"></div>
-      <div class="f7-table"></div>
-      <section class="f7-seat f7-me"></section>
-      <div class="f7-bar"></div>
+      <div class="f7-feld buehne">
+        <div class="f7-others"></div>
+        <div class="f7-table"></div>
+        <section class="f7-seat f7-me"></section>
+        <div class="f7-bar"></div>
+      </div>
       ${rulesHTML(s)}
     </div>`;
     root = el.firstElementChild;
   }
   const q = (sel) => root.querySelector(sel);
+  root.style.setProperty('--n', s.players.length);
+  root.classList.toggle('viele', s.players.length > 3);
   const me = game.me;
   const others = tv ? ids(s) : around(s, me).slice(1); // die anderen in Spielreihenfolge nach mir (Bildschirm: alle)
 
@@ -616,7 +558,7 @@ function boardHTML(s, game, intro) {
       if (s.result) cls.push(s.result.winners.includes(p.id) ? 'win' : 'lose');
       if (intro) cls.push('intro');
       return `<div class="${cls.join(' ')}" data-id="${p.id}" style="--pc:${game.color(p.id)};--k:${k}">
-        <span class="f7-name">${marker(game, p.id)} ${p.id === game.me ? 'Du' : game.esc(p.name)}</span>
+        <span class="f7-name">${p.id === game.me ? 'Du' : game.esc(p.name)}</span>
         <span class="f7-total num" data-total aria-label="${word(total)} Punkte">${total}</span>
         <span class="f7-track" aria-hidden="true"><i style="transform:scaleX(${Math.min(1, total / s.target)})"></i></span>
       </div>`;
@@ -662,7 +604,7 @@ function seatHTML(s, game, id) {
     .join('');
   const badge = BADGE[hand.state];
   return `<header class="f7-head">
-      <span class="f7-who">${marker(game, id)} ${id === game.me ? 'Du' : game.esc(game.name(id))}</span>
+      <span class="f7-who">${id === game.me ? 'Du' : game.esc(game.name(id))}</span>
       ${badge ? `<span class="f7-badge f7-badge--${hand.state}">${badge}</span>` : ''}
       <span class="f7-pts num" data-pts aria-label="${word(roundPoints(hand))} Punkte in dieser Runde">${roundPoints(hand)}</span>
     </header>
@@ -929,145 +871,161 @@ function countUp(node, from, to, delay, duration, signal) {
 }
 
 export const style = `
-  .f7 { position: relative; display: grid; gap: 14px; width: 100%; max-width: 560px; }
+  .f7 { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; max-width: 560px; }
+  .f7-feld { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
-  /* ---------- Bildschirm: links Punkte, Stapel und Verlauf, rechts alle Plätze mit großen Karten ---------- */
-  .f7-tv { max-width: none; gap: 1vh 4vw; }
-  .f7-tv .f7-rules, .f7-tv .f7-bar { display: none; }
-  .f7-tv .f7-others, .f7-tv .f7-others.many { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 2.2vh 2.5vw; }
-  .f7-tv .f7-them, .f7-tv .f7-others.many .f7-them { --w: 3.4rem; --h: 4.9rem; padding: 1vh .8vw 1.4vh; border-top: 2px solid var(--hairline); transition: background-color 300ms ease-out, border-color 300ms ease-out; }
-  .f7-tv .f7-them.is-turn { background: color-mix(in srgb, var(--pc) 10%, white); border-top-color: var(--pc); }
-  .f7-tv .f7-others.many .f7-who, .f7-tv .f7-who { font: 800 var(--t-lg) / 1.1 var(--font-display); }
-  .f7-tv .f7-others.many .f7-pts, .f7-tv .f7-pts { font-size: var(--t-2xl); }
-  .f7-tv .f7-others.many .f7-badge, .f7-tv .f7-badge { font-size: var(--t-sm); padding: 2px 8px 1px; }
-  .f7-tv .f7-status { font-size: var(--t-lg); line-height: 1.3; min-height: 2.6em; }
-  .f7-tv .f7-total { font-size: var(--t-xl); }
-  .f7-tv .f7-board { gap: .8vh; }
-  .f7-tv .f7-name { font-size: var(--t-md); }
-  .f7-tv .f7-goal { font-size: var(--t-base); }
-  .f7-tv .f7-log { font-size: var(--t-base); grid-column: 1 / -1; }
-  .f7-tv .f7-table { gap: 1vh 1.2rem; padding: 1vh 0; }
-  .f7-tv .f7-stack { --w: 2.9rem; --h: 4.2rem; width: var(--w); height: var(--h); }
-  .f7-tv .f7-stack .f7-corner { display: none; } /* kleine Stapelkarte: die große Zahl genügt */
-  .f7-tv .f7-count { font-size: var(--t-base); }
-  @media (min-width: 880px) and (orientation: landscape) {
-    .f7-tv { grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); grid-template-areas: "board others" "status others" "table others"; align-content: start; }
-    .f7-tv .f7-board { grid-area: board; }
-    .f7-tv .f7-status { grid-area: status; }
-    .f7-tv .f7-table { grid-area: table; align-self: start; }
-    .f7-tv .f7-others { grid-area: others; align-self: start; }
-  }
-
-  /* ---------- Gesamtpunkte auf dem Weg zum Ziel ---------- */
-  .f7-board { display: grid; gap: 10px; padding-top: 12px; border-top: 2px solid var(--line); }
-  .f7-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 12px; }
-  .f7-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; }
-  .f7-total { color: var(--pc); font: 800 var(--t-2xl) / .9 var(--font-display); font-variant-numeric: tabular-nums; }
-  .f7-track { grid-column: 1 / -1; position: relative; height: 6px; overflow: hidden; border-radius: var(--radius); background: var(--hairline); }
-  .f7-track i { position: absolute; inset: 0; background: var(--pc); transform-origin: left; }
-  .f7-goal { color: var(--muted); font-size: var(--t-sm); }
-  .f7-row.lose { opacity: .45; }
+  /* ---------- Gesamtpunkte: ein Feld pro Person, der weiße Streifen läuft zum Ziel ---------- */
+  .f7-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  .viele .f7-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .f7-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 10px 12px; background: var(--pc); color: #fff; min-width: 0; transition: opacity 300ms; }
+  .f7-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  .f7-total { flex: none; min-width: 1.6em; text-align: right; color: inherit; font: var(--fett) var(--t-2xl) / 1.3 var(--font-display); }
+  .viele .f7-row { padding-inline: 7px; }
+  .viele .f7-track { left: 7px; right: 7px; }
+  @media (max-width: 400px) { .f7-name { font-size: var(--t-base); line-height: 2; } }
+  .viele .f7-name { font-size: var(--t-base); line-height: 1.8; }
+  .viele .f7-total { font-size: var(--t-xl); }
+  .f7-track { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 5px; overflow: hidden; background: rgba(255, 255, 255, .28); }
+  .f7-track i { position: absolute; inset: 0; background: #fff; transform-origin: left; }
+  .f7-goal { grid-column: 1 / -1; margin-top: 5px; font-size: var(--t-sm); font-weight: 700; }
+  .f7-row.lose { opacity: .4; }
   .f7-row.intro { animation: f7-rise 420ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 90ms); }
   .f7-goal.intro { animation: f7-rise 420ms cubic-bezier(.2,.8,.2,1) 180ms both; }
   @keyframes f7-rise { from { opacity: 0; transform: translateY(8px); } }
 
-  /* ---------- Plätze ---------- */
-  .f7-seat { --w: 54px; --h: 78px; display: grid; gap: 8px; }
+  #game .f7-status { min-height: calc(2.3em + 1.25rem); padding-block: 10px; }
+
+  /* ---------- Plätze: Kopf als Farbstreifen, weiß, wenn die Person dran ist ---------- */
+  .f7-seat { --w: 58px; --h: 84px; position: relative; display: grid; gap: 8px; align-content: start; min-width: 0; }
   .f7-them { --w: 42px; --h: 60px; }
-  .f7-others { display: grid; gap: 12px; }
+  .f7-others { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .f7-others:empty { display: none; }
   /* Ab drei Gegnern: kleinere Karten, zwei Plätze nebeneinander */
-  .f7-others.many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
-  .f7-others.many .f7-them { --w: 30px; --h: 43px; align-content: start; }
-  .f7-others.many .f7-head { gap: 6px; min-height: 24px; flex-wrap: wrap; }
-  .f7-others.many .f7-who { flex: 1 1 0; font-size: var(--t-sm); }
+  .f7-others.many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+  .f7-others.many .f7-them { --w: 31px; --h: 45px; gap: 5px; }
+  .f7-head {
+    display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 10px; background: var(--pc); color: #fff;
+    border: 2px solid color-mix(in srgb, var(--pc) 72%, white); transition: background-color 220ms ease-out, color 220ms ease-out;
+  }
+  .is-turn > .f7-head { background: #fff; color: var(--pc); border-color: #fff; }
+  .f7-who { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  .f7-pts { flex: none; min-width: 1.5em; text-align: right; font: var(--fett) var(--t-xl) / 1.3 var(--font-display); }
+  .f7-others.many .f7-head { padding: 0 7px; gap: 6px; }
+  .f7-others.many .f7-who { font-size: var(--t-base); }
   .f7-others.many .f7-pts { font-size: var(--t-lg); }
   /* Stempel schräg über den Karten statt in eigener Zeile: sonst rutschen alle Plätze darunter, wenn jemand aufhört */
-  .f7-others.many .f7-them { position: relative; }
-  .f7-others.many .f7-badge { position: absolute; right: 2px; bottom: calc(var(--h) * .3); z-index: 3; background: var(--paper); rotate: -5deg; font-size: 11px; padding: 1px 5px 0; }
-  .f7-others.many .f7-corner { display: none; } /* Mini-Karten: acht Pixel wären unlesbar, die große Zahl genügt */
-  .f7-tv .f7-others.many .f7-corner { display: block; }
-  .f7-them.is-turn .f7-who { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--pc); }
-  .f7-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
-  .f7-who { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; }
-  .f7-pts { margin-left: auto; color: var(--pc); font: 800 var(--t-xl) / 1 var(--font-display); font-variant-numeric: tabular-nums; }
   .f7-badge {
-    flex: none; padding: 2px 8px 1px;
-    border: 2px solid currentColor; border-radius: var(--radius);
-    font: 800 var(--t-sm) / 1.2 var(--font-display); letter-spacing: .05em; text-transform: uppercase;
+    position: absolute; right: 6px; bottom: -8px; z-index: 3; rotate: -5deg; padding: 0 8px;
+    background: #0c0c0c; color: #fff; outline: 3px solid #fff;
+    font: var(--fett) var(--t-lg) / 1.5 var(--font-display); text-transform: uppercase;
   }
-  .f7-badge--raus { color: var(--bad); }
-  .f7-badge--frost { color: ${ICE}; }
-  .f7-badge--flip7 { color: var(--pc); }
-  .f7-badge--flip7 { font-size: var(--t-base); }
+  .f7-others.many .f7-badge { font-size: .95rem; padding: 0 6px; outline-width: 2px; right: 4px; bottom: -9px; }
+  .f7-badge--raus, .f7-badge--flip7 { background: var(--p1); }
+  .f7-badge--flip7 { font-size: var(--t-2xl); }
+  .f7-badge--frost { background: #fff; color: #0c0c0c; outline-color: #0c0c0c; }
   .f7-hand { display: flex; min-height: var(--h); }
   /* Viele Karten schieben sich übereinander, die Ecke bleibt lesbar */
-  .f7-hand > .f7-card + .f7-card { margin-left: min(6px, calc((100% - var(--n) * var(--w)) / (var(--n) - 1))); }
-  .f7-seat.is-raus .f7-hand { opacity: .5; }
-  .f7-seat.is-frost .f7-hand { opacity: .62; }
+  .f7-hand > .f7-card + .f7-card { margin-left: min(4px, calc((100% - var(--n) * var(--w)) / (var(--n) - 1))); }
+  .f7-seat.is-raus .f7-hand { opacity: .4; }
+  .f7-seat.is-frost .f7-hand { opacity: .55; }
 
-  /* ---------- Karten ---------- */
-  .f7-card { position: relative; flex: none; width: var(--w); height: var(--h); perspective: 520px; }
+  /* ---------- Karten: Weiß mit schwarzer Zahl, die Sieben rot, Bonus rot auf Weiß, Aktionen schwarz ---------- */
+  .f7-card { --grund: #fff; --zahl: #0c0c0c; position: relative; flex: none; width: var(--w); height: var(--h); perspective: 520px; }
+  .f7-card.is-sieben { --grund: var(--p1); --zahl: #fff; }
+  .f7-card--mod { --zahl: var(--p1); }
+  .f7-card--act { --grund: #0c0c0c; --zahl: #fff; }
   .f7-inner { position: absolute; inset: 0; transform-style: preserve-3d; }
   .f7-face {
-    position: absolute; inset: 0; overflow: hidden;
-    border: 1.6px solid var(--ink); border-radius: var(--radius-m); background: var(--paper);
+    position: absolute; inset: 0; overflow: hidden; background: var(--grund); color: var(--zahl);
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: 0 0 0 1.5px #0c0c0c; /* trennt übereinanderliegende Karten */
   }
-  .f7-front::before { content: ''; position: absolute; inset: 3px; border: 1px solid var(--hairline); border-radius: 2px; }
+  .f7-card--act .f7-front { border: 2px solid #fff; }
   .f7-back { transform: rotateY(180deg); }
   .f7-backart { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* Abstand relativ zur Karte: mit festen Pixeln rückt die Ecke auf kleinen Karten in die große Zahl */
-  .f7-corner { position: absolute; left: calc(var(--w) * .1); top: calc(var(--w) * .08); color: var(--c); font: 800 calc(var(--w) * .26) / 1 var(--font-display); }
-  .f7-corner-icon { width: calc(var(--w) * .26); height: calc(var(--w) * .26); }
+  .f7-corner { position: absolute; left: calc(var(--w) * .1); top: calc(var(--w) * .07); font: var(--fett) calc(var(--w) * .25) / 1.1 var(--font-display); }
+  .f7-corner-icon { width: calc(var(--w) * .24); height: calc(var(--w) * .24); }
   .f7-corner-icon svg { display: block; width: 100%; height: 100%; }
-  .f7-big { position: absolute; inset: 0; display: grid; place-items: center; color: var(--c); font: 800 calc(var(--w) * .66) / 1 var(--font-display); }
-  .f7-big-mod { font-size: calc(var(--w) * .46); }
-  .f7-icon { position: absolute; left: 16%; right: 16%; top: 20%; bottom: 34%; }
+  .f7-big { position: absolute; left: 0; right: 0; bottom: calc(var(--w) * .1); display: grid; place-items: center; font: var(--fett) calc(var(--w) * .84) / 1 var(--font-display); }
+  .f7-big-mod { font-size: calc(var(--w) * .46); bottom: calc(var(--w) * .27); }
+  .f7-icon { position: absolute; left: 13%; right: 13%; top: 24%; bottom: 22%; }
   .f7-icon svg { display: block; width: 100%; height: 100%; }
-  .f7-label { position: absolute; left: 1px; right: 1px; bottom: 3px; text-align: center; font: 700 10.5px / 1.05 var(--font-body); }
+  .f7-label { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 700 10.5px / 1.05 var(--font-body); }
   /* Auf kleinen Karten (Gegner, Stapel, Ablage) reicht das Bild */
   .f7-them .f7-label, .f7-stack .f7-label { display: none; }
-  .f7-them .f7-icon, .f7-stack .f7-icon { bottom: 20%; }
-  .f7-card--mod .f7-front { background: color-mix(in srgb, var(--ink) 4%, white); }
+  .f7-others.many .f7-corner, .f7-stack .f7-corner { display: none; } /* Mini-Karten: acht Pixel wären unlesbar, die große Zahl genügt */
+  .f7-them .f7-big, .f7-stack .f7-big { font-size: calc(var(--w) * .8); bottom: auto; top: calc(var(--h) * .5); translate: 0 -50%; }
+  .f7-them .f7-big-mod, .f7-stack .f7-big-mod { font-size: calc(var(--w) * .52); }
+  .f7-them:not(.f7-others.many *) .f7-big { top: calc(var(--h) * .58); font-size: calc(var(--w) * .7); }
+  .f7-them:not(.f7-others.many *) .f7-big-mod { font-size: calc(var(--w) * .5); }
   .f7-x { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .f7-x path { fill: none; stroke: var(--bad); stroke-width: 4; stroke-linecap: square; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .f7-x path { fill: none; stroke: var(--p1); stroke-width: 7; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .is-sieben .f7-x path { stroke: #0c0c0c; }
   .f7-ghost { pointer-events: none; }
 
   /* ---------- Tisch: Stapel, Ablage, letztes Ereignis ---------- */
   .f7-table {
     display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 14px;
-    padding: 12px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+    padding: 14px 0; border-block: 3px solid #fff;
   }
-  .f7-pile { display: grid; justify-items: center; gap: 4px; }
-  .f7-stack { --w: 42px; --h: 60px; position: relative; display: block; width: 42px; height: 60px; }
+  .f7-pile { display: grid; justify-items: center; gap: 5px; min-width: 62px; }
+  .f7-stack { --w: 46px; --h: 66px; position: relative; display: block; width: var(--w); height: var(--h); }
   .f7-stack > .f7-card { position: absolute; left: 0; top: 0; }
-  .f7-deck .f7-stack > .f7-card:nth-child(1) { transform: translate(-3px, 3px); }
-  .f7-deck .f7-stack > .f7-card:nth-child(2) { transform: translate(-1.5px, 1.5px); }
+  .f7-deck .f7-stack > .f7-card:nth-child(1) { transform: translate(-4px, 4px); }
+  .f7-deck .f7-stack > .f7-card:nth-child(2) { transform: translate(-2px, 2px); }
   .f7-down .f7-inner { transform: rotateY(180deg); }
-  .f7-empty { display: block; width: 100%; height: 100%; border: 1.5px dashed var(--hairline); border-radius: var(--radius-m); }
-  .f7-count { color: var(--muted); font-size: var(--t-sm); white-space: nowrap; }
-  .f7-count b { color: var(--ink); font: 800 var(--t-base) / 1 var(--font-display); }
-  .f7-log { font-size: var(--t-sm); }
+  .f7-empty { display: block; width: 100%; height: 100%; border: 2px solid rgba(255, 255, 255, .35); }
+  .f7-count { font-size: var(--t-sm); white-space: nowrap; }
+  .f7-count b { font: var(--fett) var(--t-base) / 1 var(--font-display); }
+  .f7-log { font-weight: 700; line-height: 1.3; min-height: 2.6em; display: flex; align-items: center; }
+  .f7-log > * { flex: none; }
 
-  /* ---------- Knöpfe ---------- */
-  .f7-bar { display: flex; flex-wrap: wrap; gap: 10px 12px; }
-  .f7-bar:empty { display: none; }
+  /* ---------- Knöpfe: der Platz bleibt, auch wenn andere dran sind ---------- */
+  .f7-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; min-height: 52px; }
+  .f7-bar .btn { min-width: 0; padding-inline: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--fett) var(--t-lg) / 1.5 var(--font-display); text-transform: uppercase; }
+  .viele .f7-bar { min-height: 107px; align-content: start; }
+  .viele .f7-bar:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .f7-bar .btn { min-height: 52px; }
   .f7-bar .btn:active:not(:disabled) { transform: scale(.96); }
 
   /* ---------- Regeln ---------- */
-  .f7-rules { padding-top: 10px; border-top: 1px solid var(--hairline); font-size: var(--t-sm); }
-  .f7-rules summary {
-    width: max-content; cursor: pointer; font-weight: 700;
-    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
-  }
+  .f7-rules { font-size: var(--t-sm); }
+  .f7-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .f7-rules ol { display: grid; gap: 4px; max-width: 60ch; margin-top: 8px; padding-left: 1.4em; list-style: decimal; }
 
   @media (min-width: 600px) {
-    .f7-seat { --w: 62px; --h: 90px; }
+    .f7-seat { --w: 66px; --h: 96px; }
     .f7-them { --w: 50px; --h: 72px; }
     .f7-others.many .f7-them { --w: 38px; --h: 55px; }
     .f7-label { font-size: 11px; }
+  }
+
+  /* ---------- Bildschirm: oben die Punkte, darunter der schwarze Tisch, links Stapel, rechts alle Plätze ---------- */
+  .f7-tv { max-width: none; gap: 1.4vh; }
+  .f7-tv .f7-rules, .f7-tv .f7-bar { display: none; }
+  .f7-tv .f7-board { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .f7-tv .f7-goal { font-size: var(--t-base); margin-top: .3rem; }
+  .f7-tv .f7-name { font-size: var(--t-xl); }
+  .f7-tv.viele .f7-name { font-size: var(--t-lg); }
+  .f7-tv .f7-total { font-size: var(--t-2xl); }
+  #game .f7-tv .f7-status { min-height: calc(1.15em + 1.25rem); padding-block: .6rem; font-size: var(--t-2xl); }
+  .f7-tv .f7-others, .f7-tv .f7-others.many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4.2vh 2rem; }
+  .f7-tv.viele .f7-others.many, .f7-tv .f7-others.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .f7-tv .f7-them, .f7-tv .f7-others.many .f7-them { --w: 4rem; --h: 5.8rem; gap: .7rem; }
+  .f7-tv .f7-others:not(.many) .f7-them { --w: 6.4rem; --h: 9.2rem; }
+  .f7-tv .f7-others.many .f7-who, .f7-tv .f7-who { font-size: var(--t-xl); }
+  .f7-tv .f7-others.many .f7-pts, .f7-tv .f7-pts { font-size: var(--t-2xl); }
+  .f7-tv .f7-others.many .f7-badge, .f7-tv .f7-badge { font-size: var(--t-lg); outline-width: 3px; bottom: -1.2rem; }
+  .f7-tv .f7-others.many .f7-badge--flip7 { font-size: var(--t-2xl); }
+  .f7-tv .f7-log { font-size: var(--t-lg); }
+  .f7-tv .f7-stack { --w: 4.6rem; --h: 6.6rem; }
+  .f7-tv .f7-count { font-size: var(--t-base); }
+  @media (min-width: 880px) and (orientation: landscape) {
+    .f7-tv .f7-feld { grid-template-columns: 13rem minmax(0, 1fr); grid-template-areas: "table others"; gap: 2.2rem; padding: 1.7rem 2rem; min-height: calc(100vh - 22rem); }
+    .f7-tv .f7-table { grid-area: table; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; border: 0; padding: 0; gap: 1rem; }
+    .f7-tv .f7-log { grid-column: 1 / -1; align-items: flex-start; min-height: 5.2em; }
+    .f7-tv .f7-others { grid-area: others; align-content: start; }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -9,6 +9,8 @@
 // Zu mehreren: Liegen genau zwei verschiedene Zeichen auf dem Tisch, bekommt jeder mit dem
 // stärkeren einen Punkt. Sind alle drei dabei oder haben alle dasselbe, gibt es keinen.
 
+import { wordH } from '../lib/anton.js';
+
 export const meta = {
   name: 'Schere, Stein, Papier',
   description: 'Alle wählen gleichzeitig. Wer zuerst drei Runden gewinnt, gewinnt.',
@@ -99,6 +101,22 @@ export function present(el, s, game) {
   render(el, s, { ...game, tv: true });
 }
 
+// Die drei Zeichen als Streifen wie auf dem Plakat des Spiels (390 × 92): SCHERE ist durchgeschnitten, STEIN steht auf
+// einem Felsen, PAPIER auf einem Blatt mit umgeknickter Ecke. Farben über CSS, damit gewählt/gesperrt umschalten kann.
+const mid = (text, h) => wordH(text, 0, (92 - h) / 2, h).w;
+const at = (text, h) => 195 - mid(text, h) / 2;
+const SCHERE = wordH('SCHERE', at('SCHERE', 66), 13, 66).d;
+const STEIN_X = at('STEIN', 58);
+const STEIN_W = mid('STEIN', 58);
+const PAPIER_X = at('PAPIER', 54);
+const PAPIER_W = mid('PAPIER', 54);
+const STRIP = {
+  schere: `<svg viewBox="0 0 390 92" aria-hidden="true"><clipPath id="ssp-oben"><path d="M0 0H390V28L0 64Z"/></clipPath><clipPath id="ssp-unten"><path d="M0 66L390 30V92H0Z"/></clipPath>
+    <g class="ssp-oben"><path clip-path="url(#ssp-oben)" d="${SCHERE}"/></g><g class="ssp-unten"><path clip-path="url(#ssp-unten)" d="${SCHERE}"/></g><path class="ssp-schnitt" pathLength="1" d="M390 29L0 65"/></svg>`,
+  stein: `<svg viewBox="0 0 390 92" aria-hidden="true"><path class="ssp-fels" d="M${STEIN_X - 38} 92L${STEIN_X - 26} 26L${STEIN_X + 8} 4H${STEIN_X + STEIN_W + 4}L${STEIN_X + STEIN_W + 40} 36L${STEIN_X + STEIN_W + 30} 92Z"/><path class="ssp-hell" d="${wordH('STEIN', STEIN_X, 20, 58).d}"/></svg>`,
+  papier: `<svg viewBox="0 0 390 92" aria-hidden="true"><g class="ssp-bogen"><path class="ssp-hell" d="M${PAPIER_X - 26} 7H${PAPIER_X + PAPIER_W + 10}L${PAPIER_X + PAPIER_W + 32} 29V85H${PAPIER_X - 26}Z"/><path class="ssp-ecke" d="M${PAPIER_X + PAPIER_W + 10} 7V29H${PAPIER_X + PAPIER_W + 32}Z"/><path class="ssp-ecke" d="${wordH('PAPIER', PAPIER_X, 20, 54).d}"/></g></svg>`,
+};
+
 export function render(el, s, game) {
   const e = game.esc;
   const me = game.me;
@@ -128,7 +146,7 @@ export function render(el, s, game) {
             .map(
               (id, k) => `
             <li class="ssp-pick ${winners.length && !winners.includes(id) ? 'lost' : ''}" style="--c:${game.color(id)};--k:${k}">
-              <span class="ssp-who"><span class="marker" style="color:var(--c)"></span> ${id === me ? 'Du' : e(game.name(id))}</span>
+              <span class="ssp-who">${id === me ? 'Du' : e(game.name(id))}</span>
               <span class="ssp-sign">${MOVES[last.picks[id]]}</span>
             </li>`,
             )
@@ -157,8 +175,7 @@ export function render(el, s, game) {
         .map((id, k) => {
           const done = s.picked.includes(id);
           return `<li class="ssp-hand ${done ? 'done' : ''} ${done && !before.includes(id) ? 'enter' : ''}" style="--c:${game.color(id)};--k:${k}">
-            <span class="ssp-card" aria-hidden="true"></span>
-            <span class="ssp-hand-name"><span class="marker" style="color:var(--c)"></span><span class="ssp-hand-label">${e(game.name(id))}</span></span>
+            <span class="ssp-hand-label">${e(game.name(id))}</span>
             <span class="ssp-sr">${done ? 'hat gewählt' : 'wählt noch'}</span>
           </li>`;
         })
@@ -167,26 +184,23 @@ export function render(el, s, game) {
 
   // Reihenfolge: Was dazukommt (Ergebnis der Runde), steht unter den Knöpfen; der Status hat immer zwei Zeilen Platz.
   el.innerHTML = `<div class="ssp ${tv ? 'ssp-tv' : ''}">
-    <div class="ssp-score ${game.first ? 'intro' : ''}">
+    <ul class="tafel ssp-score ${ids.length > 4 || ids.length === 3 ? 'drei' : ''} ${game.first ? 'intro' : ''}">
       ${order
         .map(
           (id, k) => `
-        <span class="ssp-team" style="--k:${k}">
-          <span class="ssp-team-name"><span class="marker" style="color:${game.color(id)}"></span> ${id === me ? 'Du' : e(game.name(id))}</span>
-          <span class="num ssp-num" style="color:${game.color(id)}">${s.score[id]}</span>
-        </span>`,
+        <li style="--c:${game.color(id)};--k:${k}"><span class="name">${id === me ? 'Du' : e(game.name(id))}</span><b class="num">${s.score[id]}</b></li>`,
         )
         .join('')}
-      <span class="muted ssp-goal">Wer zuerst drei Runden hat, gewinnt.</span>
-    </div>
+    </ul>
+    <p class="muted ssp-goal">Wer zuerst drei Runden hat, gewinnt.</p>
     ${tv ? hands : ''}
     <p class="status ssp-status">${status}</p>
     ${tv ? '' : `
       <div class="ssp-moves ${game.first ? 'intro' : ''}">
         ${Object.entries(MOVES)
           .map(([move, label], k) => `
-            <button class="btn ssp-move ${s.myPick === move ? 'chosen' : ''}" style="--k:${k}" data-action="waehlen" data-value="${move}"
-                    ${s.myPick || game.result ? 'disabled' : ''} aria-pressed="${s.myPick === move}">${label}</button>`)
+            <button class="ssp-move ssp-${move} ${s.myPick === move ? 'chosen' : ''}" style="--k:${k}" data-action="waehlen" data-value="${move}"
+                    ${s.myPick || game.result ? 'disabled' : ''} aria-pressed="${s.myPick === move}" aria-label="${label}">${STRIP[move]}</button>`)
           .join('')}
       </div>`}
     ${lastRound}
@@ -194,90 +208,93 @@ export function render(el, s, game) {
 }
 
 export const style = `
-  .ssp-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 20px; }
-  .ssp-team { display: inline-flex; align-items: baseline; gap: 8px; }
-  .ssp-team-name { font-weight: 700; }
-  .ssp-num { font-size: var(--t-2xl); line-height: 1; }
-  .ssp-goal { flex: 1 1 100%; font-size: var(--t-sm); }
-  .ssp-last { border-top: 1px solid var(--hairline); padding-top: 14px; }
-  .ssp-picks { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 6px 0 8px; }
-  .ssp-pick { display: grid; gap: 0; }
-  .ssp-who { font-size: var(--t-sm); color: var(--muted); }
-  .ssp-sign { color: var(--c); font: 800 var(--t-2xl) / 1.15 var(--font-display); transition: opacity 200ms ease-out; }
-  .ssp-status { margin: 0; line-height: 1.3; min-height: 2.6em; }
-  .ssp-picks.many .ssp-sign { font-size: var(--t-xl); }
-  .ssp-pick.lost .ssp-sign { opacity: .4; }
-  .ssp-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 520px; }
+  .ssp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+  .ssp-goal { font-size: var(--t-sm); margin-top: -6px; }
+  .ssp-status { margin: 0; }
+  .ssp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Drei Streifen Kante an Kante, jeder ein Knopf */
+  .ssp-moves { display: grid; margin-inline: -16px; }
   .ssp-move {
-    min-height: 80px; padding: 8px 4px;
-    font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg);
+    display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; cursor: pointer; overflow: hidden;
+    background: var(--grund); color: var(--wort); transition: opacity 200ms ease-out, transform 160ms cubic-bezier(.2,.8,.2,1);
   }
-  .ssp-move:active:not(:disabled) { transform: scale(.96); }
-  .ssp-move.chosen:disabled { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  @media (min-width: 600px) { .ssp-move { font-size: var(--t-xl); min-height: 96px; } }
+  .ssp-schere { --grund: var(--p2); --wort: #fff; }
+  .ssp-stein { --grund: #fff; --wort: var(--p2); box-shadow: inset 0 -3px var(--p2); }
+  .ssp-papier { --grund: var(--p1); --wort: #fff; }
+  .ssp-move svg { display: block; width: 100%; height: auto; fill: currentColor; pointer-events: none; }
+  .ssp-schnitt { fill: none; stroke: var(--p1); stroke-width: 3.5; }
+  .ssp-hell { fill: #fff; }
+  .ssp-ecke { fill: var(--p2); }
+  .ssp-oben, .ssp-unten, .ssp-bogen, .ssp-fels { transition: transform 200ms cubic-bezier(.2,.8,.2,1); transform-box: fill-box; transform-origin: 50% 100%; }
+  .ssp-unten { transform: translate(5px, 4px); }
+  .ssp-move:not(:disabled):hover .ssp-oben { transform: translate(-7px, -3px); }
+  .ssp-move:not(:disabled):hover .ssp-unten { transform: translate(12px, 7px); }
+  .ssp-move:not(:disabled):hover .ssp-bogen { transform: rotate(-2deg); }
+  .ssp-move:not(:disabled):hover .ssp-fels { transform: scale(1.05); }
+  .ssp-move:active:not(:disabled) { transform: scale(.97); }
+  .ssp-move:disabled { cursor: default; }
+  .ssp-move:disabled:not(.chosen) { opacity: .16; }
+  .ssp-move:focus-visible { position: relative; z-index: 1; }
+  @media (min-width: 700px) { .ssp-moves { margin-inline: 0; } }
+
+  /* Was alle hatten: eine Farbfläche pro Person, wer verliert, wird blass */
+  .ssp-last { display: grid; gap: 10px; }
+  .ssp-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  .ssp-pick { min-width: 0; padding: 8px 12px 10px; background: var(--c); color: #fff; }
+  .ssp-who { display: block; font-size: var(--t-sm); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ssp-sign { display: block; font: var(--fett) var(--t-3xl) / 1.05 var(--font-display); text-transform: uppercase; }
+  @media (max-width: 359px) { .ssp-sign { font-size: var(--t-2xl); } }
+  .ssp-picks.many .ssp-sign { font-size: var(--t-xl); }
+  .ssp-pick.lost { background: var(--wash); color: var(--c); }
+  .ssp-verdict { font-weight: 700; }
 
   /* Auftakt: Punktestand und Knöpfe bauen sich nacheinander auf */
-  .ssp-score.intro .ssp-team, .ssp-moves.intro .ssp-move {
-    animation: ssp-rise 360ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 80ms);
-  }
-  /* Aufdecken: die Zeichen drehen sich nacheinander um, wer verliert, tritt danach zurück */
-  .ssp-last.enter .ssp-sign { animation: ssp-flip 380ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 90ms); }
-  .ssp-last.enter .ssp-pick.lost .ssp-sign { animation: ssp-flip 380ms cubic-bezier(.2,.8,.2,1) both, ssp-recede 300ms ease-out both; animation-delay: calc(var(--k) * 90ms), 700ms; }
-  .ssp-last.enter .ssp-verdict { animation: ssp-rise 300ms cubic-bezier(.2,.8,.2,1) 500ms both; }
+  .ssp-score.intro > li { animation: ssp-rise 360ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 60ms); }
+  .ssp-moves.intro .ssp-move { animation: ssp-wipe 460ms cubic-bezier(.6,0,.2,1) both; animation-delay: calc(120ms + var(--k) * 110ms); }
+  .ssp-moves.intro .ssp-schnitt { stroke-dasharray: 1; animation: ssp-cut 380ms cubic-bezier(.6,0,.2,1) 640ms both; }
+  .ssp-moves.intro .ssp-unten { animation: ssp-slip 240ms cubic-bezier(.2,.8,.2,1) 940ms backwards; }
+  @keyframes ssp-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes ssp-cut { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes ssp-slip { from { transform: none; } }
+  /* Aufdecken: die Flächen klappen nacheinander auf, wer verliert, tritt danach zurück */
+  .ssp-last.enter .ssp-pick { animation: ssp-flip 380ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 90ms); }
+  .ssp-last.enter .ssp-pick.lost { animation: ssp-flip 380ms cubic-bezier(.2,.8,.2,1) both, ssp-recede 300ms ease-out both; animation-delay: calc(var(--k) * 90ms), 800ms; }
+  .ssp-last.enter .ssp-verdict { animation: ssp-rise 300ms cubic-bezier(.2,.8,.2,1) 700ms both; }
   @keyframes ssp-rise { from { opacity: 0; transform: translateY(6px); } }
-  @keyframes ssp-flip { from { opacity: 0; transform: perspective(300px) rotateX(-80deg); } }
-  @keyframes ssp-recede { from { opacity: 1; } }
+  @keyframes ssp-flip { from { opacity: 0; transform: perspective(500px) rotateX(-85deg); } }
+  @keyframes ssp-recede { from { background: var(--c); color: #fff; } }
 
-  /* Bildschirm: groß, Karten der Spieler in einer Reihe, das Aufdecken über die ganze Breite */
-  .ssp { display: grid; gap: 20px; min-width: 0; } /* wie #game, damit am Handy alles bleibt */
-  .ssp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ssp-tv { gap: 4vh; }
-  .ssp-tv .ssp-score { gap: .3em 2.2em; font-size: var(--t-lg); }
-  .ssp-tv .ssp-num { font-size: var(--t-4xl); }
-  .ssp-tv .ssp-goal { font-size: var(--t-base); }
-  .ssp-tv .ssp-status, .ssp-tv .status { font-size: var(--t-lg); }
-  .ssp-hands { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: 3vh 2vw; }
-  .ssp-hand { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1vh; min-width: 0; }
-  .ssp-card {
-    width: min(100%, 7rem); aspect-ratio: 2 / 3; border: 2px dashed var(--hairline); border-radius: var(--radius-m);
-    transition: background-color 240ms ease-out, border-color 240ms ease-out;
+  /* Bildschirm: links die Punkte untereinander, rechts wer gewählt hat und das Aufdecken über die ganze Breite */
+  .ssp-hands { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 3px; }
+  .ssp-hand {
+    display: grid; align-content: end; min-width: 0; height: 11vh; padding: .2em .6em; background: var(--wash); color: var(--c);
+    font: var(--fett) var(--t-lg) / 1.5 var(--font-display); text-transform: uppercase; transition: background-color 200ms ease-out, color 200ms ease-out;
   }
-  .ssp-hand.done .ssp-card {
-    border: 2px solid var(--ink); background: color-mix(in srgb, var(--c) 14%, white);
-    background-image: repeating-linear-gradient(45deg, transparent 0 7px, color-mix(in srgb, var(--c) 35%, white) 7px 9px);
-  }
-  .ssp-hand.enter .ssp-card { animation: ssp-lay 360ms cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes ssp-lay { from { opacity: 0; transform: translateY(-18px) rotate(-6deg); } }
-  .ssp-hand-name { display: flex; align-items: center; gap: .4em; max-width: 100%; font: 800 var(--t-lg) / 1.1 var(--font-display); }
-  .ssp-hand-name .marker { flex: none; }
+  .ssp-hand.done { background: var(--c); color: #fff; }
+  .ssp-hand.enter { animation: ssp-flip 360ms cubic-bezier(.2,.8,.2,1) both; }
   .ssp-hand-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ssp-tv .ssp-last { padding-top: 3vh; }
-  .ssp-tv .ssp-last .muted { font-size: var(--t-md); }
-  .ssp-tv .ssp-picks { gap: 2vh 4vw; margin: 2vh 0; }
+  .ssp-tv { gap: 2.4vh; }
+  .ssp-tv .ssp-picks.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ssp-tv .ssp-who { font-size: var(--t-md); }
-  .ssp-tv .ssp-sign, .ssp-tv .ssp-picks.many .ssp-sign { font-size: 4.5rem; }
-  .ssp-tv .ssp-verdict { font-size: var(--t-xl); font-weight: 700; }
-  /* Bildschirm quer: links die Punkte untereinander, rechts Karten, Status und das Aufdecken; alles oben ausgerichtet */
+  .ssp-tv .ssp-sign { font-size: 6rem; }
+  .ssp-tv .ssp-picks.many .ssp-sign { font-size: 3.4rem; }
+  .ssp-tv .ssp-verdict { font-size: var(--t-lg); }
   @media (min-width: 880px) and (orientation: landscape) {
     .ssp-tv {
-      grid-template-columns: minmax(13rem, 20rem) minmax(0, 1fr); grid-template-areas: "score hands" "score status" "score last";
-      align-content: start; align-items: start; column-gap: 5vw; row-gap: 2vh;
+      grid-template-columns: minmax(13rem, 20rem) minmax(0, 1fr); grid-template-areas: "score hands" "score status" "score last" "goal last";
+      grid-template-rows: auto auto 1fr auto; align-items: start; column-gap: 4vw;
     }
-    .ssp-tv > .ssp-score { grid-area: score; flex-direction: column; align-items: stretch; gap: 0; }
-    .ssp-tv .ssp-team { justify-content: space-between; padding: 1vh 0; border-bottom: 1px solid var(--hairline); min-width: 0; }
-    .ssp-tv .ssp-team-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ssp-tv .ssp-num { font-size: var(--t-3xl); }
-    .ssp-tv .ssp-goal { padding-top: 1.5vh; }
-    .ssp-tv > .ssp-hands { grid-area: hands; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
-    .ssp-tv .ssp-card { width: min(100%, 4.8rem); }
+    .ssp-tv > .ssp-score { grid-area: score; --spalten: 1; }
+    .ssp-tv > .ssp-score > li { min-height: 3.4rem; font-size: var(--t-lg); }
+    .ssp-tv > .ssp-score .num { font-size: var(--t-2xl); }
+    .ssp-tv > .ssp-goal { grid-area: goal; margin: 0; }
+    .ssp-tv > .ssp-hands { grid-area: hands; }
     .ssp-tv > .ssp-status { grid-area: status; }
-    .ssp-tv > .ssp-last { grid-area: last; padding-top: 1.5vh; }
-    .ssp-tv .ssp-picks { margin: 1vh 0; row-gap: 1.5vh; }
-    .ssp-tv .ssp-picks.many { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .ssp-tv .ssp-picks.many .ssp-sign { font-size: 3.2rem; }
+    .ssp-tv > .ssp-last { grid-area: last; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ssp-score *, .ssp-last *, .ssp-moves *, .ssp-hands * { animation: none !important; transition: none !important; }
+    .ssp * { animation: none !important; transition: none !important; }
   }
 `;

@@ -24,7 +24,7 @@
 // Bild für Bild, die alle Spieler mit Zurück und Weiter auf ihren Handys steuern (epilogue(), state.show).
 //
 // Motion: Vor dem Malen zählt die Malfläche drei, zwei, eins herunter, das Wort fällt Buchstabe für
-// Buchstabe ein. Ein fertiges Bild schrumpft in seinen Goldrahmen. Beim Bewerten gleitet Bild für Bild
+// Buchstabe ein. Ein fertiges Bild schrumpft in seinen Rahmen. Beim Bewerten gleitet Bild für Bild
 // herein, die Kritiker heben verdeckte Wertungstafeln, bei der Auflösung drehen sich die Tafeln
 // nacheinander um, das Namensschild klappt auf und die Summe zählt hoch, die Punkte oben ziehen nach.
 // Zwischen den Runden hängt die Rückschau als kleine Galerie an der Wand, am Ende kommen die Plätze von
@@ -500,132 +500,52 @@ export function epilogue(s, { player, type, data }) {
 
 // ---------- Anzeige (nur im Browser) ----------
 
-const INK = '#141414';
-const WOOD = '#ecc995';
-const WOOD_D = '#c99a5c';
-const GOLD = ['#e6b852', '#d19d38', '#ae7c26', '#8d621c']; // Bilderrahmen: oben (Licht), links, rechts, unten
+const INK = '#0c0c0c';
+const RED = '#dc1f0f';
 
 // Ganzes Bild in eine Leinwand malen: in voller Größe Punkt für Punkt, kleiner gemittelt (glättet die Kanten).
 const drawPicture = (canvas, ops) => paintRaster(canvas, rasterOf(ops));
 
-// --- Zeichnungen (Skill „zeichnen“): Goldrahmen, Wertungstafel, Rosette, Staffelei ---
+// --- Zeichnungen (Skill „zeichnen“): Rahmen, Wertungstafel, Stern, Staffelei: flach in Schwarz, Rot, Weiß ---
 
-const NS = 'vector-effect="non-scaling-stroke"';
-const knob = (x, y) =>
-  `<circle cx="${x}" cy="${y}" r="1.7" fill="${GOLD[0]}" stroke="${INK}" stroke-width="1" ${NS}/><circle cx="${x - 0.5}" cy="${y - 0.5}" r=".5" fill="#fff" opacity=".8"/>`;
-
-// Rahmen mit Gehrung: vier Leisten im Licht von oben links, Rille, Innenleiste, Knöpfe an den Ecken.
-// Das Bild liegt innen von 7 % bis 93 %.
+// Rahmen: eine dicke schwarze Leiste, innen ein weißes Passepartout. Das Bild liegt innen von 7 % bis 93 %.
 const FRAME = `<svg class="kk-frame-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M.6 .6 H99.4 L94 6 H6 Z" fill="${GOLD[0]}"/>
-  <path d="M.6 .6 L6 6 V94 L.6 99.4 Z" fill="${GOLD[1]}"/>
-  <path d="M99.4 .6 V99.4 L94 94 V6 Z" fill="${GOLD[2]}"/>
-  <path d="M.6 99.4 L6 94 H94 L99.4 99.4 Z" fill="${GOLD[3]}"/>
-  <path d="M6 6 H94 V94 H6 Z M7 7 V93 H93 V7 Z" fill="${GOLD[0]}" fill-rule="evenodd"/>
-  <g fill="none" stroke="${INK}">
-    <path d="M2.2 97.8 V2.2 H97.8" stroke="#fff" stroke-width="1" opacity=".55" ${NS}/>
-    <rect x="3.3" y="3.3" width="93.4" height="93.4" stroke-width=".8" opacity=".5" ${NS}/>
-    <path d="M.6 .6 L6 6 M99.4 .6 L94 6 M99.4 99.4 L94 94 M.6 99.4 L6 94" stroke-width="1" ${NS}/>
-    <rect x="6" y="6" width="88" height="88" stroke-width="1" ${NS}/>
-    <rect x="7" y="7" width="86" height="86" stroke-width="1.2" ${NS}/>
-    <rect x=".6" y=".6" width="98.8" height="98.8" stroke-width="1.8" ${NS}/>
-  </g>
-  ${knob(3.3, 3.3)}${knob(96.7, 3.3)}${knob(96.7, 96.7)}${knob(3.3, 96.7)}
+  <path d="M0 0 H100 V100 H0 Z M5 5 V95 H95 V5 Z" fill="${INK}" fill-rule="evenodd"/>
 </svg>`;
 
-// Schraffur ↗ in einem Rechteck, selbst zugeschnitten (ein clipPath greift nicht, wenn die erste
-// Zeichnung mit derselben id versteckt ist)
-function hatch(x0, y0, x1, y1, step) {
-  const out = [];
-  for (let c = x0 - (y1 - y0); c < x1; c += step) {
-    let [xa, ya, xb, yb] = [c, y1, c + (y1 - y0), y0];
-    if (xa < x0) [ya, xa] = [y1 - (x0 - xa), x0];
-    if (xb > x1) [yb, xb] = [y0 + (xb - x1), x1];
-    if (ya > yb) out.push(`M${xa.toFixed(1)} ${ya.toFixed(1)} L${xb.toFixed(1)} ${yb.toFixed(1)}`);
-  }
-  return out.join(' ');
-}
-
-// Wertungstafel: Karte (dreht sich um) auf einem Holzstiel mit Blechschelle
+// Wertungstafel: Karte (dreht sich um) auf einem schwarzen Stiel
 const CARD_FRONT = `<svg viewBox="0 0 40 40" aria-hidden="true">
-  <rect x="2" y="2" width="36" height="36" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.6"/>
-  <path d="M2 4 Q2 2 4 2 H36 Q38 2 38 4 V9 H2 Z" style="fill:var(--c)" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M4.5 12 V35.5 H35.5" fill="none" stroke="${INK}" stroke-width=".6" opacity=".25"/>
+  <rect x="1.5" y="1.5" width="37" height="37" style="fill:var(--c)" stroke="#fff" stroke-width="3"/>
 </svg>`;
+// Rückseite: ein strenges Auge
 const CARD_BACK = `<svg viewBox="0 0 40 40" aria-hidden="true">
-  <rect x="2" y="2" width="36" height="36" rx="2" fill="#f3efe6" stroke="${INK}" stroke-width="1.6"/>
-  <path d="${hatch(6, 6, 34, 34, 3.2)}" stroke="${INK}" stroke-width=".55" opacity=".32"/>
-  <rect x="6" y="6" width="28" height="28" rx="1" fill="none" stroke="${INK}" stroke-width=".9"/>
-  <circle cx="20" cy="20" r="6.5" fill="#f3efe6" stroke="${INK}" stroke-width="1.1"/>
-  <path d="M15.8 20 Q20 15.6 24.2 20 Q20 24.4 15.8 20 Z" fill="#fff" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>
-  <circle cx="20" cy="20" r="1.6" fill="${INK}"/>
+  <rect x="1.5" y="1.5" width="37" height="37" fill="#fff" stroke="${INK}" stroke-width="3"/>
+  <path d="M6.5 22 L20 12 L33.5 22 L20 31 Z" fill="${INK}"/>
+  <path d="M7 11.5 L33 8" stroke="${INK}" stroke-width="3.4"/>
+  <circle cx="20" cy="21" r="5.4" fill="#fff"/><circle cx="21.5" cy="21" r="2.6" fill="${RED}"/>
 </svg>`;
-const HANDLE = `<svg viewBox="0 0 40 26" aria-hidden="true">
-  <rect x="17" y="-2" width="6" height="26" rx="1.5" fill="${WOOD}" stroke="${INK}" stroke-width="1.4"/>
-  <path d="M19.2 9 V21 M21 13 V19" stroke="${INK}" stroke-width=".7" opacity=".45" stroke-linecap="round"/>
-  <rect x="15.5" y="0" width="9" height="4.5" rx="1" fill="#bdbdbd" stroke="${INK}" stroke-width="1.2"/>
+const HANDLE = `<svg viewBox="0 0 40 26" aria-hidden="true"><rect x="16.5" y="-1" width="7" height="27" fill="${INK}"/></svg>`;
+
+// Stern für den ersten Platz: Zacken in der Farbe des Spielers mit weißem Rand
+const STAR = Array.from({ length: 28 }, (_, i) => {
+  const [a, d] = [(i / 28) * 2 * Math.PI, i % 2 ? 21 : 28];
+  return `${i ? 'L' : 'M'}${(30 + d * Math.sin(a)).toFixed(1)} ${(30 - d * Math.cos(a)).toFixed(1)}`;
+}).join(' ');
+const rosette = (c) => `<svg viewBox="0 0 60 60" aria-hidden="true">
+  <path d="${STAR} Z" style="fill:${c}" stroke="#fff" stroke-width="3"/>
+  <path d="M23 23 L32 15 H37 V45 H29 V26 L23 30 Z" fill="#fff"/>
 </svg>`;
 
-// Rosette für den ersten Platz: gefältelte Scheibe mit zwei Bändern in der Farbe des Spielers
-const RP = (r, i, n = 18) => {
-  const a = (i / n) * 2 * Math.PI;
-  return `${(30 + r * Math.sin(a)).toFixed(2)} ${(30 - r * Math.cos(a)).toFixed(2)}`;
-};
-const ROSETTE_EDGE = `M${RP(19.5, 0)}${Array.from({ length: 18 }, (_, i) => ` Q${RP(25.5, i + 0.5)} ${RP(19.5, i + 1)}`).join('')} Z`;
-const ROSETTE_PLEATS = Array.from({ length: 18 }, (_, i) => `M${RP(14.5, i)} L${RP(20.5, i)}`).join(' ');
-const rosette = (c) => `<svg viewBox="0 0 60 84" aria-hidden="true">
-  <g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round">
-    <path d="M24 42 L14 76 L19.5 71.5 L24 78 L33 45 Z" style="fill:color-mix(in srgb, ${c} 78%, black)"/>
-    <path d="M36 42 L46 76 L40.5 71.5 L36 78 L27 45 Z" style="fill:${c}"/>
-    <path d="M39.6 47 L45 70" stroke="#fff" stroke-width="1" opacity=".4" stroke-linecap="round"/>
-  </g>
-  <path d="${ROSETTE_EDGE}" style="fill:${c}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="${ROSETTE_PLEATS}" stroke="${INK}" stroke-width=".8" opacity=".45"/>
-  <circle cx="30" cy="30" r="12.5" fill="#fff" stroke="${INK}" stroke-width="1.6"/>
-  <circle cx="30" cy="30" r="10" fill="none" stroke="${INK}" stroke-width=".8"/>
-  <text x="30" y="37" text-anchor="middle" style="font:800 19px var(--font-display)" fill="${INK}">1</text>
-</svg>`;
-
-// Staffelei mit Leinwand (die Kritzelei zeichnet sich immer wieder ein), Palette und Pinsel
+// Staffelei mit Leinwand (der rote Strich zeichnet sich immer wieder ein) und Pinsel
 const EASEL = `<svg viewBox="0 0 100 100" aria-hidden="true">
-  <path d="M48 10 L52 10 L63 93 L58.5 93 Z" fill="${WOOD_D}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-  <g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round">
-    <path d="M46.5 5 L51 5 L27.5 96 L22.5 96 Z" fill="${WOOD}"/>
-    <path d="M49 5 L53.5 5 L77.5 96 L72.5 96 Z" fill="${WOOD}"/>
-    <rect x="47.5" y="2" width="5" height="16" rx="1" fill="${WOOD}"/>
-  </g>
-  <g stroke="${INK}" stroke-linejoin="round">
-    <rect x="24" y="16" width="52" height="47" fill="#fff" stroke-width="1.8"/>
-    <path d="M27 19 V60" stroke-width=".7" opacity=".3"/>
-    <rect x="44.5" y="12" width="11" height="6.5" rx="1" fill="${WOOD_D}" stroke-width="1.4"/>
-    <circle class="kk-sun" cx="62" cy="27" r="4.5" fill="#d33a2c" stroke-width="1.3"/>
-    <path class="kk-doodle" pathLength="1" d="M32 52 C 35 38, 43 31, 49 37 C 54 42, 48 49, 44 45 C 40 41, 49 28, 59 31 C 66 33, 67 43, 62 52" fill="none" stroke-width="2.2" stroke-linecap="round"/>
-  </g>
-  <g stroke="${INK}" stroke-linejoin="round">
-    <rect x="19" y="63" width="62" height="5.5" rx="1" fill="${WOOD}" stroke-width="1.6"/>
-    <path d="M23 65.7 H77" stroke-width=".7" opacity=".4"/>
-  </g>
-  <g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round">
-    <path d="M64 80 C 68 72, 86 71, 92 78 C 96 83, 94 90, 88 91 C 84 91.5, 84 87, 80 88 C 76 89, 77 94, 72 94 C 64 94, 60 86, 64 80 Z" fill="${WOOD}"/>
-    <ellipse cx="71.5" cy="87" rx="2.3" ry="1.9" fill="#fff" stroke-width="1.2"/>
-    <circle cx="70.5" cy="80" r="2.4" fill="#d33a2c" stroke-width="1"/>
-    <circle cx="78.2" cy="77.2" r="2.4" fill="#f2c230" stroke-width="1"/>
-    <circle cx="85.8" cy="78.4" r="2.4" fill="#2f6fb3" stroke-width="1"/>
-    <circle cx="89.4" cy="84.6" r="2.2" fill="#2e8b4e" stroke-width="1"/>
-  </g>
-  <g class="kk-brush" stroke="${INK}" stroke-linejoin="round" stroke-width="1.2">
-    <path d="M96.5 70.5 L83.2 84.6 L81.6 83.1 L95 69 Z" fill="#8a5a2e"/>
-    <path d="M83.2 84.6 L80.4 87.6 L78.6 85.9 L81.6 83.1 Z" fill="#bdbdbd"/>
-    <path d="M80.4 87.6 C 78.6 90, 76.4 91.6, 74.6 92.4 C 75.2 90.4, 76.6 88, 78.6 85.9 Z" fill="#2f6fb3"/>
-  </g>
+  <path d="M46 2 H54 V20 H46 Z M44 8 H52 L27 98 H18 Z M48 8 H56 L82 98 H73 Z" fill="${INK}"/>
+  <rect x="17" y="13" width="66" height="52" fill="#fff" stroke="${INK}" stroke-width="4"/>
+  <path class="kk-doodle" pathLength="1" d="M25 54 L37 27 L46 52 L57 24 L64 48 L75 30" fill="none" stroke="${RED}" stroke-width="7" stroke-linejoin="bevel"/>
+  <rect x="12" y="65" width="76" height="7" fill="${INK}"/>
+  <g class="kk-brush"><path d="M97 46 L101 50 L84 69 L79 64 Z" fill="#fff" stroke="${INK}" stroke-width="2.4"/><path d="M79 64 L84 69 L70 76 Z" fill="${INK}"/></g>
 </svg>`;
 
 const CHECK = '<svg class="kk-check" viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.5 L8.5 15 L16 5"/></svg>';
-// Aufhänger über einem Bild an der Wand: Nagel und Schnur
-const HANGER = `<svg class="kk-hanger" viewBox="0 0 100 16" aria-hidden="true">
-  <path d="M14 16 L50 3.5 L86 16" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round" ${NS}/>
-  <circle cx="50" cy="3.5" r="2.6" fill="#bdbdbd" stroke="${INK}" stroke-width="1.2" ${NS}/>
-</svg>`;
 const TILT = [-1.4, 1.1, -0.6, 1.5, -1, 0.7];
 
 // --- Hilfen ---
@@ -826,7 +746,7 @@ function chipsHtml(s, game, othersOnly = false) {
         fresh = done && prev?.phase === 'malen' && !prev.draw?.[p.id]?.done;
         if (!done) label = e.at ? 'malt' : 'noch nicht angefangen';
       }
-      return `<li class="kk-chip ${done ? 'is-done' : ''} ${fresh ? 'fresh' : ''}">${marker(game, p.id)}
+      return `<li class="kk-chip ${done ? 'is-done' : ''} ${fresh ? 'fresh' : ''}" style="--c:${game.color(p.id)}">${marker(game, p.id)}
         <span class="kk-chip-name">${game.esc(game.name(p.id))}</span>${done ? `${CHECK}<span class="kk-sr">fertig</span>` : ` <small>${label}</small>`}</li>`;
     })
     .join('');
@@ -857,7 +777,6 @@ function wallHtml(pics, game, offset = 0, zoom = false) {
       const inner = `<canvas width="500" height="500" ${zoom ? 'aria-hidden="true"' : `role="img" aria-label="${label}"`}></canvas>${FRAME}
           ${top ? `<span class="kk-rosette">${rosette(game.color(p.by))}</span>` : ''}`;
       return `<li class="kk-piece kk-small" style="--i:${offset + i};--tilt:${TILT[(offset + i) % TILT.length]}deg;--c:${game.color(p.by)}">
-        ${HANGER}
         ${zoom ? `<button type="button" class="kk-frame kk-zoom" data-i="${offset + i}" aria-label="${label}. Groß ansehen.">${inner}</button>` : `<div class="kk-frame">${inner}</div>`}
         <p class="kk-piece-cap">${marker(game, p.by)}<span class="kk-piece-name">${game.esc(game.name(p.by))}</span><b class="kk-piece-sum">${p.sum}</b></p>
       </li>`;
@@ -900,7 +819,7 @@ function renderWord(stage, s, game, u) {
   const signal = u.stage.signal;
   const mine = s.words[game.me];
   const body = mine
-    ? `<div class="kk-wait">
+    ? `<div class="kk-wait buehne rot">
         <div class="kk-easel">${EASEL}</div>
         <div class="kk-wait-text">
           <p class="label">Dein Vorschlag</p>
@@ -964,7 +883,7 @@ function renderWord(stage, s, game, u) {
 function renderWordTv(stage, s, game, u) {
   stage.innerHTML = `<div class="kk-word-phase">
       ${s.past.length ? recapHtml(s, game) : rulesHtml(s)}
-      <div class="kk-wait">
+      <div class="kk-wait buehne rot">
         <div class="kk-easel">${EASEL}</div>
         <div class="kk-wait-text"><p class="kk-big">Jeder schlägt auf seinem Handy ein Wort vor.</p></div>
       </div>
@@ -977,7 +896,7 @@ function renderWordTv(stage, s, game, u) {
 // Bildschirm beim Malen: das Wort (sobald alle angefangen haben) und wer fertig ist
 function renderPaintTv(stage, s, game, u) {
   const signal = u.stage.signal;
-  stage.innerHTML = `<div class="kk-col"><div class="kk-intro">
+  stage.innerHTML = `<div class="kk-col"><div class="kk-intro buehne rot">
       <div class="kk-easel">${EASEL}</div>
       <div class="kk-intro-text">
         <div class="kk-wordbox kk-tv-word"></div>
@@ -1010,7 +929,7 @@ function renderPaintTv(stage, s, game, u) {
 // --- Malen: erst „Los“, dann die Malfläche, danach warten ---
 
 function renderIntro(stage, s, game, u) {
-  stage.innerHTML = `<div class="kk-col"><div class="kk-intro">
+  stage.innerHTML = `<div class="kk-col"><div class="kk-intro buehne rot">
       <div class="kk-easel">${EASEL}</div>
       <div class="kk-intro-text">
         <p class="kk-big">Das Wort steht fest.</p>
@@ -1273,7 +1192,7 @@ function canDraw(u) {
 function renderDone(stage, s, game, u, from) {
   const signal = u.stage.signal;
   const ops = finalOps(s.draw[game.me].d);
-  stage.innerHTML = `<div class="kk-col"><div class="kk-donebox">
+  stage.innerHTML = `<div class="kk-col"><div class="kk-donebox buehne rot">
       <figure class="kk-piece kk-mine">
         <div class="kk-frame"><canvas width="500" height="500" role="img" aria-label="Dein Bild"></canvas>${FRAME}</div>
       </figure>
@@ -1318,7 +1237,7 @@ function renderDone(stage, s, game, u, from) {
 // --- Bewerten: Bild für Bild ---
 
 function renderRate(stage, s, game, u) {
-  stage.innerHTML = `<div class="kk-rate">
+  stage.innerHTML = `<div class="kk-rate buehne rot">
       <div class="kk-progress"><span class="kk-progress-text"></span><ol class="kk-dots" aria-hidden="true"></ol></div>
       <div class="kk-hang"></div>
       <div class="kk-judges" aria-hidden="true"></div>
@@ -1463,7 +1382,8 @@ function revealPiece(u, pic, animate) {
   } else judges.forEach((j) => j.classList.add('open', 'instant'));
 
   const by = R.piece.querySelector('.kk-plaque-by');
-  by.innerHTML = `${marker(game, pic.by)} ${pic.by === game.me ? 'Dein Bild' : `von ${game.esc(game.name(pic.by))}`}`;
+  by.style.setProperty('--c', game.color(pic.by));
+  by.innerHTML = `${pic.by === game.me ? 'Dein Bild' : `von ${game.esc(game.name(pic.by))}`}`;
   by.classList.add('known');
   if (play) by.classList.add('enter');
 }
@@ -1919,20 +1839,21 @@ export const style = `
   .kk-head { display: grid; gap: 12px; min-width: 0; }
   .kk[data-phase="malen"] .kk-pts, .kk[data-phase="ende"] .kk-head { display: none; }
   .kk-track { display: flex; align-items: center; gap: 12px; }
-  .kk-rounds { display: flex; gap: 5px; }
-  .kk-rounds li { width: 16px; height: 16px; border: 1px solid var(--hairline); border-radius: var(--radius); }
-  .kk-rounds li.is-done { background: var(--ink); border-color: var(--ink); }
-  .kk-rounds li.is-now { border: 2px solid var(--ink); }
+  .kk-rounds { display: flex; gap: 3px; }
+  .kk-rounds li { width: 26px; height: 14px; background: var(--hairline); }
+  .kk-rounds li.is-done { background: var(--ink); }
+  .kk-rounds li.is-now { background: var(--p1); }
   .kk-rounds.intro li { animation: kk-pop 300ms cubic-bezier(.2,.8,.2,1) calc(var(--i) * 70ms) backwards; }
-  .kk-track-cap { font-size: var(--t-sm); color: var(--muted); }
-  .kk-pts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; border-top: 1px solid var(--line); }
-  .kk-pts.many { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-  .kk-pts li { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--hairline); min-width: 0; }
-  .kk-pts-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .kk-pts-num { min-width: 1.5em; text-align: right; font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); line-height: 1; }
+  .kk-track-cap { font-size: var(--t-sm); font-weight: 700; }
+  .kk-pts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  .kk-pts.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kk-pts li { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--c); color: #fff; min-width: 0; }
+  .kk-pts-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-base); line-height: 2; }
+  .kk-pts-num { min-width: 1em; text-align: right; font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-lg); line-height: 1.5; }
   /* schwebt über der Zahl, statt in der Zeile Platz zu nehmen (sonst schrumpft der Name kurz und alles rückt) */
+  .kk-pts .marker { display: none; }
   .kk-plus {
-    position: absolute; right: 0; top: -.45em; z-index: 1; font: 800 var(--t-base)/1 var(--font-display); font-style: normal; color: var(--c);
+    position: absolute; right: -2px; top: -.7em; z-index: 1; padding: 0 6px; background: #fff; border: 3px solid var(--c); line-height: 1.4; font: var(--fett) var(--t-base)/1.4 var(--font-display); font-style: normal; color: var(--c);
     pointer-events: none; animation: kk-plus 1200ms cubic-bezier(.2,.8,.2,1) both;
   }
   @keyframes kk-plus { from { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; transform: none; } 75% { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
@@ -1941,39 +1862,45 @@ export const style = `
   @keyframes kk-rise { from { opacity: 0; transform: translateY(10px); } }
   @keyframes kk-draw { to { stroke-dashoffset: 0; } }
 
-  .kk-h { font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); line-height: 1.05; overflow-wrap: anywhere; }
-  .kk-h4 { font-family: var(--font-display); font-weight: 800; font-size: var(--t-md); line-height: 1.1; overflow-wrap: anywhere; }
-  .kk-h4 small { font-family: var(--font-body); font-weight: 400; font-size: var(--t-sm); color: var(--muted); }
-  .kk-big { font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); line-height: 1.1; }
+  .kk-h { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-2xl); line-height: 1.2; overflow-wrap: anywhere; }
+  .kk-h4 { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-lg); line-height: 1.2; overflow-wrap: anywhere; }
+  .kk-h4 small { font-family: var(--font-body); font-weight: 400; font-size: var(--t-sm); text-transform: none; color: var(--muted); }
+  .kk-big { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-2xl); line-height: 1.2; overflow-wrap: anywhere; }
   .kk-sub { font-size: var(--t-sm); margin-top: 2px; }
   .kk-blank { font-size: var(--t-sm); margin-top: 10px; }
 
   /* Wer ist wie weit */
-  .kk-chips { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--t-sm); }
+  .kk-chips { display: flex; flex-wrap: wrap; gap: 3px; font-size: var(--t-sm); }
   .kk-chips:empty { display: none; }
-  .kk-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+  .kk-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 4px 9px; border: 3px solid var(--c, var(--ink)); font-weight: 700; transition: background-color 200ms, color 200ms; }
+  .kk-chip .marker { display: none; }
+  .kk-chip.is-done { background: var(--c); color: #fff; }
+  .kk-chip.is-done small { color: #fff; }
   .kk-chip small { flex: none; font-size: inherit; color: var(--muted); white-space: nowrap; }
   .kk-chip-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 11em; }
   .kk-check { width: 16px; height: 16px; flex: none; overflow: visible; }
-  .kk-check path { fill: none; stroke: var(--ok); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .kk-check path { fill: none; stroke: currentColor; stroke-width: 4; }
   .kk-chip.fresh .kk-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kk-draw 300ms cubic-bezier(.3,.7,.2,1) 80ms forwards; }
 
   /* Wort vorschlagen */
   .kk-word-phase, .kk-col { display: grid; gap: 24px; min-width: 0; }
   .kk-rules { display: grid; gap: 6px; max-width: 48ch; padding-left: 1.3em; list-style: decimal; }
-  .kk-rules li::marker { font-family: var(--font-display); font-weight: 800; }
+  .kk-rules li::marker { font-family: var(--font-display); font-weight: var(--fett); }
   .kk-wordform { display: grid; max-width: 420px; animation: kk-rise 320ms cubic-bezier(.2,.8,.2,1) 120ms both; }
   .kk-wordform .row.nowrap { gap: 8px; }
+  .kk-wordform label { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-xl); line-height: 1.2; }
   .kk-wordform input { flex: 1; min-width: 0; }
   .kk-wordform .row:last-child { margin-top: 16px; }
   /* Text neben Staffelei oder Rahmen rutscht darunter, sobald er schmaler als etwa dreizehn Zeichen würde */
-  .kk-wait, .kk-intro, .kk-donebox { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; min-width: 0; }
+  .kk-wait, .kk-intro, .kk-donebox { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; }
+  .kk-wait, .kk-intro { animation: kk-wisch 480ms cubic-bezier(.6,0,.2,1) both; }
+  @keyframes kk-wisch { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
   .kk-wait-text, .kk-intro-text, .kk-done-text { flex: 1 1 13em; display: grid; gap: 6px; justify-items: start; min-width: 0; }
   .kk-intro-text .row { margin-top: 8px; }
-  .kk-myword { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); line-height: 1.05; overflow-wrap: anywhere; }
+  .kk-myword { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-3xl); line-height: 1.2; overflow-wrap: anywhere; }
   .kk-wait-text .label { margin: 0; }
-  .kk-easel { width: 112px; flex: none; }
-  .kk-easel svg { display: block; width: 100%; height: auto; overflow: visible; animation: kk-rise 420ms cubic-bezier(.2,.8,.2,1) both; }
+  .kk-easel { width: 128px; flex: none; }
+  .kk-easel svg { display: block; width: 100%; height: auto; overflow: visible; }
   .kk-doodle { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kk-doodle 3400ms cubic-bezier(.6,0,.2,1) 400ms infinite; }
   @keyframes kk-doodle { 50% { stroke-dashoffset: 0; } 85% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
   .kk-brush { transform-box: fill-box; transform-origin: 100% 0; animation: kk-brush 3400ms ease-in-out 400ms infinite; }
@@ -1982,27 +1909,27 @@ export const style = `
 
   /* Malen */
   .kk-board { width: min(100%, 560px, max(300px, 100svh - 410px)); display: grid; gap: 12px; } /* Werkzeuge und „Fertig“ brauchen Platz unter dem Blatt */
-  .kk-wordline { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .kk-wordline { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .kk-wordbox { flex: 1 1 auto; min-width: 0; container-type: inline-size; }
   .kk-word {
-    display: flex; font-family: var(--font-display); font-weight: 800; line-height: 1; white-space: nowrap;
-    font-size: min(var(--t-2xl), calc(100cqw / (var(--n) * .6 + .2)));
+    display: flex; font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; line-height: 1.35; white-space: nowrap;
+    font-size: min(var(--t-3xl), calc(100cqw / (var(--n) * .56 + .2)));
   }
   .kk-word span { display: inline-block; animation: kk-letter 320ms cubic-bezier(.2,.8,.2,1) calc(120ms + var(--k) * 50ms) backwards; }
   .kk-word .kk-gap { width: .3em; }
   @keyframes kk-letter { from { opacity: 0; transform: translateY(-.35em); } }
-  .kk-clock { flex: none; font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); line-height: 1; font-variant-numeric: tabular-nums; }
+  .kk-clock { flex: none; display: grid; place-items: center; min-width: 2.5em; padding: 0 .2em; background: #0c0c0c; color: #fff; font: var(--fett) var(--t-2xl) / 1.5 var(--font-display); transition: background-color 200ms; }
   .kk-clock-num { display: inline-block; }
-  .kk-clock.low { color: var(--bad); }
-  .kk-bar { height: 3px; background: var(--hairline); overflow: hidden; }
+  .kk-clock.low { background: var(--p1); }
+  .kk-bar { height: 10px; background: var(--hairline); overflow: hidden; }
   .kk-bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 100ms linear, background-color 200ms; }
-  .kk-bar.low i { background: var(--bad); }
+  .kk-bar.low i { background: var(--p1); }
 
   .kk-board.is-waiting .mb-paper, .kk-board.is-finished .mb-paper { cursor: default; }
   .kk-sheet { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .kk-sheet rect { fill: none; stroke: var(--ink); stroke-width: .5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: kk-draw 640ms cubic-bezier(.6,0,.2,1) 80ms forwards; }
+  .kk-sheet rect { fill: none; stroke: #0c0c0c; stroke-width: 1.8; stroke-dasharray: 1; stroke-dashoffset: 1; animation: kk-draw 640ms cubic-bezier(.6,0,.2,1) 80ms forwards; }
   .kk-count { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-  .kk-count-n { font-family: var(--font-display); font-weight: 800; font-size: min(9rem, 40vw); line-height: 1; animation: kk-count 1000ms cubic-bezier(.2,.8,.2,1) both; }
+  .kk-count-n { color: var(--p1); font-family: var(--font-display); font-weight: var(--fett); font-size: min(9rem, 40vw); line-height: 1; animation: kk-count 1000ms cubic-bezier(.2,.8,.2,1) both; }
   @keyframes kk-count { from { opacity: 0; transform: scale(1.4); } 18% { opacity: 1; transform: none; } 82% { opacity: 1; transform: scale(.96); } to { opacity: 0; transform: scale(.85); } }
 
   /* Malbrett (lib/malbrett.js) */
@@ -2014,7 +1941,7 @@ export const style = `
   .kk-finish .kk-note:empty { display: none; }
   .kk-done { flex: none; } /* links: unten rechts schwebt der Reaktionsknopf der Plattform */
 
-  /* Bilder im Goldrahmen */
+  /* Bilder im schwarzen Rahmen */
   .kk-piece { margin: 0; min-width: 0; position: relative; }
   .kk-frame { position: relative; aspect-ratio: 1; background: #fff; }
   .kk-frame canvas { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; display: block; }
@@ -2023,11 +1950,11 @@ export const style = `
 
   /* Bewerten */
   .kk-rate { display: grid; gap: 16px; justify-items: center; min-width: 0; }
-  .kk-progress { justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--t-sm); color: var(--muted); }
-  .kk-dots { display: flex; gap: 5px; }
-  .kk-dots li { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--c); transition: background-color 200ms; }
-  .kk-dots li.done { background: var(--c); }
-  .kk-dots li.now { background: color-mix(in srgb, var(--c) 30%, white); transform: scale(1.25); }
+  .kk-progress { justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--t-sm); font-weight: 700; }
+  .kk-dots { display: flex; gap: 3px; }
+  .kk-dots li { width: 14px; height: 14px; border: 2px solid var(--ink); transition: background-color 200ms; }
+  .kk-dots li.done { background: var(--ink); }
+  .kk-dots li.now { background: #0c0c0c; }
   .kk-hang { display: grid; justify-items: center; width: 100%; }
   .kk-hang > * { grid-area: 1 / 1; }
   .kk-main { width: min(100%, 420px, max(230px, 100svh - 440px)); }
@@ -2037,13 +1964,14 @@ export const style = `
   @keyframes kk-next { from { opacity: 0; transform: translateX(48px); } }
   .kk-main.leave { animation: kk-leave 380ms cubic-bezier(.6,0,.2,1) forwards; pointer-events: none; z-index: 1; }
   @keyframes kk-leave { to { opacity: 0; transform: translateX(-56px) rotate(-3deg); } }
+  /* Schild unter dem Bild: schwarzer Streifen; der Name kommt bei der Auflösung als Farbfläche */
   .kk-plaque {
-    display: grid; justify-items: center; width: max-content; max-width: 100%; margin: 12px auto 0; padding: 4px 14px 6px;
-    border: 1px solid var(--line); border-radius: var(--radius); background: #fff; text-align: center; perspective: 300px;
+    display: grid; justify-items: center; width: max-content; max-width: 100%; margin: -10px auto 0; padding: 0 14px 2px; position: relative;
+    background: #0c0c0c; color: #fff; text-align: center; perspective: 300px;
   }
-  .kk-plaque-word { font-family: var(--font-display); font-weight: 800; font-size: var(--t-md); line-height: 1.15; overflow-wrap: anywhere; }
-  .kk-plaque-by { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--muted); max-width: 100%; }
-  .kk-plaque-by.known { color: var(--ink); font-weight: 700; }
+  .kk-plaque-word { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-xl); line-height: 1.5; overflow-wrap: anywhere; }
+  .kk-plaque-by { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); font-weight: 700; padding: 5px 10px 4px; max-width: 100%; }
+  .kk-plaque-by.known { justify-self: stretch; justify-content: center; margin: 0 -14px -2px; background: var(--c); box-shadow: inset 0 3px #fff; padding: 5px 10px 4px; max-width: none; }
   .kk-plaque-by.enter { animation: kk-flip 420ms cubic-bezier(.2,.8,.2,1) var(--sum-delay, 0ms) backwards; transform-origin: 50% 0; }
   @keyframes kk-flip { from { opacity: 0; transform: rotateX(80deg); } }
 
@@ -2064,13 +1992,13 @@ export const style = `
   .kk-face svg { display: block; width: 100%; height: 100%; }
   .kk-front-in { position: absolute; inset: 0; }
   .kk-front-in b {
-    position: absolute; left: 0; right: 0; top: 24%; bottom: 4%; display: grid; place-items: center;
-    font-family: var(--font-display); font-weight: 800; font-size: clamp(1.1rem, 7vw, 1.75rem); line-height: 1;
+    position: absolute; inset: 0; display: grid; place-items: center; color: #fff;
+    font-family: var(--font-display); font-weight: var(--fett); font-size: clamp(1.3rem, 8vw, 2rem); line-height: 1;
   }
   .kk-stick { width: min(100%, 56px); margin-top: -1px; }
   .kk-stick svg { display: block; width: 100%; height: auto; }
   .kk-judge-name {
-    max-width: 100%; min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-sm); line-height: 1.3;
+    max-width: 100%; min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-sm); font-weight: 700; line-height: 1.3;
     opacity: 0; transition: opacity 240ms ease-out calc(${FLIP_AT + FLIP_TIME}ms + var(--i) * ${FLIP_STEP}ms);
   }
   .kk-judge.open .kk-judge-name { opacity: 1; }
@@ -2079,41 +2007,38 @@ export const style = `
   /* Noten tippen */
   .kk-panel { display: grid; justify-items: center; text-align: center; width: 100%; }
   .kk-ask-box { display: grid; gap: 10px; justify-items: center; width: 100%; }
-  .kk-ask { font-family: var(--font-display); font-weight: 800; font-size: var(--t-md); line-height: 1.1; }
+  .kk-ask { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-xl); line-height: 1.2; }
   .kk-count-text:empty { display: none; }
-  .kk-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 420px; }
+  .kk-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 420px; }
   @media (min-width: 700px) { .kk-scale { grid-template-columns: repeat(10, minmax(0, 1fr)); max-width: 640px; } }
   .kk-score {
-    appearance: none; position: relative; height: 54px; padding: 8px 0 0; overflow: hidden; cursor: pointer;
-    border: 2px solid var(--ink); border-radius: var(--radius-m); background: #fff; color: var(--ink);
-    font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); line-height: 1;
-    transition: transform 140ms cubic-bezier(.2,.8,.2,1), background-color 140ms ease-out;
+    appearance: none; position: relative; height: 56px; padding: 0; cursor: pointer;
+    border: 0; border-radius: 0; background: #0c0c0c; color: #fff;
+    font-family: var(--font-display); font-weight: var(--fett); font-size: 1.9rem; line-height: 1;
+    transition: transform 140ms cubic-bezier(.2,.8,.2,1), background-color 140ms ease-out, color 140ms ease-out;
   }
-  .kk-score::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: var(--hairline); transition: background-color 140ms ease-out; }
-  .kk-score:hover { background: var(--wash); }
+  @media (hover: hover) { .kk-score:hover { background: #3a3a3a; } }
   .kk-score:active { transform: scale(.96); }
-  .kk-score.picked { background: color-mix(in srgb, var(--c) 12%, white); transform: translateY(-4px); }
-  .kk-score.picked::before { background: var(--c); }
-  .kk-score:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .kk-score.picked { background: #fff; color: var(--p1); }
+  .kk-score:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
   .kk-scale.intro .kk-score { animation: kk-pop 280ms cubic-bezier(.2,.8,.2,1) calc(300ms + var(--i) * 30ms) backwards; }
 
   /* Auflösung */
   .kk-result { display: grid; gap: 14px; justify-items: center; }
   .kk-sum { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 10px; animation: kk-rise 320ms cubic-bezier(.2,.8,.2,1) var(--sum-delay, 0ms) backwards; }
-  .kk-sum-num { display: inline-block; min-width: 1.5em; text-align: right; font-family: var(--font-display); font-weight: 800; font-size: var(--t-3xl); line-height: 1; color: var(--c); }
+  .kk-sum-num { display: inline-block; min-width: 1.5em; text-align: right; font-family: var(--font-display); font-weight: var(--fett); font-size: var(--t-4xl); line-height: 1.2; }
   .kk-nextrow { display: flex; align-items: center; gap: 12px; }
-  .kk-auto { width: 64px; height: 3px; background: var(--hairline); overflow: hidden; }
-  .kk-auto i { display: block; height: 100%; background: var(--ink); transform-origin: left; }
+  .kk-auto { width: 64px; height: 8px; background: rgba(0, 0, 0, .25); overflow: hidden; }
+  .kk-auto i { display: block; height: 100%; background: #fff; transform-origin: left; }
 
   /* Galerie an der Wand (Rückschau und Ende) */
   .kk-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 24px 26px; margin-top: 14px; }
   .kk-small { transform: rotate(var(--tilt)); transform-origin: 50% 0; animation: kk-swing 600ms cubic-bezier(.2,.8,.2,1) calc(var(--wall-delay, 150ms) + var(--i) * var(--step, 90ms)) backwards; }
   @keyframes kk-swing { from { opacity: 0; transform: translateY(-14px) rotate(calc(var(--tilt) * -4)); } }
-  .kk-hanger { display: block; width: 46%; height: auto; margin: 0 auto -1px; overflow: visible; }
-  .kk-piece-cap { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: var(--t-sm); min-width: 0; }
+  .kk-piece-cap { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: var(--t-sm); font-weight: 700; min-width: 0; }
   .kk-piece-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .kk-piece-sum { font-family: var(--font-display); font-weight: 800; font-size: var(--t-md); line-height: 1; }
-  .kk-rosette { position: absolute; right: -4%; top: -8%; width: 26%; transform: rotate(10deg); }
+  .kk-piece-sum { font-family: var(--font-display); font-weight: var(--fett); font-size: var(--t-xl); line-height: 1.2; }
+  .kk-rosette { position: absolute; right: -7%; top: -9%; width: 32%; transform: rotate(10deg); }
   .kk-rosette svg { display: block; width: 100%; height: auto; overflow: visible; }
   .kk-small .kk-rosette { animation: kk-rosette 480ms cubic-bezier(.2,.8,.2,1) calc(var(--wall-delay, 150ms) + var(--i) * var(--step, 90ms) + 380ms) backwards; }
   @keyframes kk-rosette { from { opacity: 0; transform: scale(1.3) rotate(-40deg); } }
@@ -2128,37 +2053,38 @@ export const style = `
     position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overscroll-behavior: contain;
     padding: max(64px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
-  .kk-zoom-back { position: absolute; inset: 0; background: rgba(255, 255, 255, .97); }
+  .kk-zoom-back { position: absolute; inset: 0; background: var(--p1); }
   .kk-zoom-piece { position: relative; margin: 0; width: min(100%, 720px, 100svh - 180px); display: grid; gap: 16px; }
   .kk-zoom-piece .kk-frame { transform-origin: 0 0; cursor: default; }
-  .kk-zoom-cap { display: flex; align-items: baseline; justify-content: center; gap: 8px; min-width: 0; }
+  .kk-zoom-cap { color: #fff; display: flex; align-items: baseline; justify-content: center; gap: 8px; min-width: 0; }
   .kk-zoom-cap .marker { align-self: center; }
-  .kk-zoom-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); line-height: 1.1; }
-  .kk-zoom-sum { flex: none; margin-left: 6px; font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); line-height: 1; color: var(--c); }
-  .kk-zoom-unit { flex: none; font-size: var(--t-sm); color: var(--muted); }
+  .kk-zoom-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: var(--fett); font-size: var(--t-xl); line-height: 1.5; text-transform: uppercase; }
+  .kk-zoom-sum { flex: none; margin-left: 6px; font-family: var(--font-display); font-weight: var(--fett); font-size: var(--t-xl); line-height: 1.3; }
+  .kk-zoom-unit { flex: none; font-size: var(--t-sm); }
   .kk-zoom-close {
     position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
     width: 44px; height: 44px; display: grid; place-items: center; padding: 0; cursor: pointer;
-    border: 2px solid var(--ink); border-radius: var(--radius-m); background: #fff; color: var(--ink);
+    border: 0; border-radius: 0; background: #0c0c0c; color: #fff;
     transition: background-color 120ms ease-out, transform 120ms ease-out;
   }
   .kk-zoom-close svg { width: 22px; height: 22px; }
-  .kk-zoom-close:hover { background: var(--wash); }
+  .kk-zoom-close:hover { background: #3a3a3a; }
   .kk-zoom-close:active { transform: scale(.96); }
 
   /* Ende */
   .kk-end { display: grid; gap: 30px; min-width: 0; }
-  .kk-rank { display: grid; border-top: 2px solid var(--line); margin-top: 10px; }
-  .kk-row { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--hairline); min-width: 0; }
-  .kk-place { width: 1.2em; flex: none; font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); line-height: 1; color: var(--muted); }
-  .kk-row-name { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .35em; white-space: nowrap; font-family: var(--font-display); font-weight: 800; font-size: var(--t-md); line-height: 1.2; }
+  .kk-rank { display: grid; gap: 3px; margin-top: 10px; }
+  .kk-row { display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--c); color: #fff; min-width: 0; }
+  .kk-place { width: 1em; flex: none; font-family: var(--font-display); font-weight: var(--fett); font-size: var(--t-lg); line-height: 2; opacity: .7; }
+  .kk-row-name { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .35em; white-space: nowrap; font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-xl); line-height: 1.6; }
   .kk-row-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .kk-row-name small { flex: none; font-family: var(--font-body); font-weight: 400; font-size: var(--t-sm); color: var(--muted); }
+  .kk-row-name small { flex: none; font-family: var(--font-body); font-weight: 400; font-size: var(--t-sm); text-transform: none; }
   /* Zahlen, die hochzählen: feste Breite, rechtsbündig (die Schrift hat keine gleich breiten Ziffern), sonst zittert alles daneben */
-  .kk-row-num { flex: none; min-width: 1.5em; text-align: right; font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); line-height: 1; }
-  .kk-row.won { background: color-mix(in srgb, var(--c) 10%, white); }
-  .kk-row.won .kk-place { color: var(--ink); }
-  .kk-row-rosette { width: 30px; flex: none; margin: -12px 0; }
+  .kk-row-num { flex: none; min-width: 1.5em; text-align: right; font-family: var(--font-display); font-weight: var(--fett); font-size: var(--t-2xl); line-height: 1.3; }
+  .kk-row.won { padding-block: 8px; }
+  .kk-row.won .kk-place { opacity: 1; }
+  .kk-row .marker { display: none; }
+  .kk-row-rosette { width: 44px; flex: none; margin: -14px 0; }
   .kk-row-rosette svg { display: block; width: 100%; height: auto; overflow: visible; }
   .kk-end.play .kk-row { animation: kk-row 420ms cubic-bezier(.2,.8,.2,1) calc(250ms + var(--i) * 140ms) backwards; }
   @keyframes kk-row { from { opacity: 0; transform: translateX(-16px); } }
@@ -2168,35 +2094,46 @@ export const style = `
   .kk-gallery .kk-h { margin-bottom: 14px; }
 
   @media (min-width: 700px) {
-    .kk-easel { width: 140px; }
+    .kk-easel { width: 170px; }
   }
 
   /* Handy: Zurück und Weiter für die Vorstellung auf dem Bildschirm */
   .kk-remote {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
-    padding: 12px 0; border-top: 2px solid var(--line); border-bottom: 1px solid var(--hairline);
+    padding: 14px 0; border-block: 3px solid var(--ink);
   }
   .kk-remote-text { flex: 1 1 11em; min-width: 0; display: grid; }
-  .kk-remote-label { font-size: var(--t-sm); color: var(--muted); }
-  .kk-remote-now { font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); line-height: 1.1; }
+  .kk-remote-label { font-size: var(--t-sm); font-weight: 700; }
+  .kk-remote-now { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-xl); line-height: 1.3; }
   .kk-remote-btns { display: flex; gap: 8px; }
   .kk-remote-go:active:not(:disabled) { transform: scale(.96); }
-  .kk-small.on-tv .kk-frame { outline: 3px solid var(--c); outline-offset: 5px; }
+  .kk-small.on-tv .kk-frame { outline: 5px solid var(--c); outline-offset: 3px; }
 
   /* Bildschirm (present): groß, am Fernseher quer */
-  .kk-tv { gap: 2.5vh; }
+  .kk-tv { gap: 1.8vh; }
   .kk-tv[data-phase="malen"] .kk-pts { display: grid; }
-  .kk-tv .kk-rounds li { width: 1rem; height: 1rem; }
-  .kk-tv .kk-pts.many { grid-template-columns: repeat(auto-fill, minmax(10em, 1fr)); }
-  .kk-tv .kk-easel { width: 9rem; }
-  .kk-tv .kk-chips { font-size: var(--t-md); gap: .4em 1.4em; }
-  .kk-tv .kk-chip-name { max-width: 14em; }
+  .kk-tv .kk-rounds li { width: 2.2rem; height: 1.1rem; }
+  .kk-tv .kk-pts.many { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kk-tv .kk-easel { width: 15rem; }
+  .kk-tv .kk-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 14rem); font-size: var(--t-base); gap: 3px; }
+  .kk-tv .kk-chips:empty { display: none; }
+  .kk-tv .kk-chip { padding-block: 1px; line-height: 1.3; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; align-content: center; }
+  .kk-tv .kk-chip small { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-sm); }
+  .kk-tv .kk-chip-name { max-width: none; }
   .kk-tv .kk-check { width: 1.1em; height: 1.1em; }
-  .kk-tv .kk-wall { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1.6rem; }
-  .kk-tv .kk-rules { font-size: var(--t-md); max-width: 60ch; }
+  .kk-tv .kk-wall { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1.2rem 1.6rem; margin-top: 1vh; }
+  .kk-tv .kk-rules { font-size: var(--t-md); max-width: 90ch; }
   .kk-tv .kk-intro-text { flex-basis: 20em; }
   .kk-tv .kk-tv-word { width: 100%; }
-  .kk-tv .kk-word { font-size: min(var(--t-4xl), calc(100cqw / (var(--n) * .6 + .2))); }
+  .kk-tv .kk-track-cap { font-size: var(--t-md); }
+  .kk-tv .kk-big { font-size: var(--t-3xl); }
+  .kk-tv .kk-intro { padding: 5vh 3rem; gap: 3rem; min-height: 50vh; }
+  .kk-tv .kk-wait { padding: 1vh 2rem; gap: 2rem; }
+  .kk-tv .kk-wait .kk-easel { width: 7.5rem; }
+  .kk-tv .kk-wait .kk-big { font-size: var(--t-2xl); }
+  .kk-tv .kk-word-phase { gap: 1.4vh; }
+  .kk-tv .kk-pts-name { font-size: var(--t-md); }
+  .kk-tv .kk-word { font-size: min(6rem, calc(100cqw / (var(--n) * .56 + .2))); }
   .kk-tv .kk-rate:not(.is-shown):not(.is-mine) .kk-judges { display: flex; }
   .kk-tv .kk-judge { flex-basis: 6rem; }
   .kk-tv .kk-card, .kk-tv .kk-stick { width: min(100%, 4.5rem); }
@@ -2207,31 +2144,33 @@ export const style = `
   .kk-tv .kk-plaque-by { font-size: var(--t-base); }
   .kk-tv .kk-progress { font-size: var(--t-md); }
   .kk-tv .kk-dots li { width: .7rem; height: .7rem; }
-  .kk-tv .kk-ask { font-size: var(--t-xl); }
+  .kk-tv .kk-ask { font-size: var(--t-3xl); }
   .kk-tv .kk-count-text { font-size: var(--t-md); }
   .kk-tv .kk-sum-num { font-size: var(--t-4xl); }
   .kk-tv .kk-sum span { font-size: var(--t-lg); }
   .kk-tv .kk-auto { width: 6rem; }
-  .kk-tv .kk-row { padding: 1.2vh .4em; }
+  .kk-tv .kk-row { padding: 0 1em; }
   .kk-tv .kk-place { font-size: var(--t-xl); }
   .kk-tv .kk-row-name { font-size: var(--t-xl); }
   .kk-tv .kk-row-num { font-size: var(--t-2xl); }
-  .kk-tv .kk-row-rosette { width: 2.6rem; }
+  .kk-tv .kk-row-rosette { width: 4rem; margin: -1.2rem 0; }
   @media (min-width: 880px) and (orientation: landscape) {
     .kk-tv .kk-rate {
       grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "hang progress" "hang judges" "hang panel";
-      align-content: start; column-gap: 5vw; row-gap: 4vh;
+      align-content: start; column-gap: 4vw; row-gap: 3vh; padding: 3vh 3vw;
     }
     .kk-tv .kk-rate > .kk-progress { grid-area: progress; align-self: start; margin-top: 4vh; }
     .kk-tv .kk-rate > .kk-hang { grid-area: hang; }
     .kk-tv .kk-rate > .kk-judges { grid-area: judges; }
     .kk-tv .kk-rate > .kk-panel { grid-area: panel; align-self: start; }
-    .kk-tv .kk-main { width: min(60vh, 46vw); }
+    .kk-tv .kk-main { width: min(54vh, 46vw); }
+    .kk-tv .kk-panel, .kk-tv .kk-ask-box, .kk-tv .kk-result { justify-items: start; text-align: left; }
+    .kk-tv .kk-rate > .kk-judges { justify-content: flex-start; }
   }
 
   /* Vorstellung auf dem Bildschirm: eine Tafel nach der anderen */
-  .kk-show { display: grid; gap: 2.5vh; min-width: 0; }
-  .kk-show-top { display: flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 1.5em; font-size: var(--t-md); color: var(--muted); }
+  .kk-show { display: grid; gap: 2vh; min-width: 0; }
+  .kk-show-top { display: flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 1.5em; font-size: var(--t-md); font-weight: 700; }
   .kk-show-top .kk-dots { flex-wrap: wrap; justify-content: flex-end; }
   .kk-show-stage { display: grid; align-items: start; min-width: 0; }
   .kk-show-stage > * { grid-area: 1 / 1; min-width: 0; }
@@ -2246,16 +2185,17 @@ export const style = `
   .kk-slide-pic { display: grid; gap: 3vh 5vw; justify-items: center; align-items: center; }
   .kk-show-piece { width: min(100%, 64vh); }
   .kk-show-info { display: grid; gap: 1.2vh; justify-items: center; text-align: center; min-width: 0; max-width: 100%; }
-  .kk-show-round { font-size: var(--t-md); color: var(--muted); }
-  .kk-show-word { font-family: var(--font-display); font-weight: 800; font-size: var(--t-3xl); line-height: 1; overflow-wrap: anywhere; }
-  .kk-show-by { display: flex; align-items: center; gap: .4em; min-width: 0; max-width: 100%; font-family: var(--font-display); font-weight: 800; font-size: var(--t-2xl); line-height: 1.1; color: var(--c); }
+  .kk-show-round { font-size: var(--t-md); font-weight: 700; }
+  .kk-show-word { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-4xl); line-height: 1.2; overflow-wrap: anywhere; }
+  .kk-show-by { display: flex; align-items: center; min-width: 0; max-width: 100%; padding: 0 .5em; font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; font-size: var(--t-2xl); line-height: 1.6; background: var(--c); color: #fff; }
+  .kk-show-by .marker { display: none; }
   .kk-show-by span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kk-slide-pic .kk-judges { margin-top: 2vh; flex-wrap: wrap; row-gap: 1.5vh; }
   .kk-slide .kk-card-in { transition-delay: calc(var(--flip-start, 0ms) + ${FLIP_AT}ms + var(--i) * ${FLIP_STEP}ms); }
   .kk-slide .kk-judge-name { transition-delay: calc(var(--flip-start, 0ms) + ${FLIP_AT + FLIP_TIME}ms + var(--i) * ${FLIP_STEP}ms); }
   .kk-slide-stand .kk-final { max-width: 40em; }
-  .kk-show-hint { margin-top: 2.5vh; font-size: var(--t-md); }
-  .kk-slide-wall .kk-h { margin-bottom: 2vh; }
+  .kk-show-hint { margin-top: 1.4vh; font-size: var(--t-md); }
+  .kk-slide-wall .kk-h { margin-bottom: 1vh; }
   /* Alle Bilder auf einen Blick: Runden nebeneinander, kleinere Rahmen */
   .kk-walls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 3vh 4vw; }
   .kk-walls .kk-round-wall + .kk-round-wall { margin-top: 0; }

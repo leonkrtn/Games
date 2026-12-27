@@ -42,7 +42,8 @@ export { SIZES, report };
 
 const PAGE = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/fonts/big-shoulders/opsz.css"><link rel="stylesheet" href="/fonts/atkinson-hyperlegible-next/index.css">
-<link rel="stylesheet" href="/globals.css"></head><body><main class="shell" id="shell"></main>
+<link rel="stylesheet" href="/fonts/archivo/wght.css"><link rel="stylesheet" href="/anton/index.css">
+<link rel="stylesheet" href="/globals.css"><link rel="stylesheet" href="/plakat.css"></head><body><main class="shell" id="shell"></main>
 <script type="module">
 const st = await (await fetch('/state.json')).json();
 const mod = await import('/games/' + st.game + '.js');
@@ -58,13 +59,17 @@ if (st.present) {
     + '<div class="tv-tools"><button class="link">Vollbild</button><button class="link">Startseite</button></div></header>'
     + '<div class="tv-stage"><div id="game"></div></div></div>'; // Knöpfe wie echt: Sie bestimmen die Höhe der Kopfzeile mit
 } else {
-  const teams = st.players.map((p) => '<div class="team"><div><div class="team-name"><span class="marker" style="color:' + color(p.id) + '"></span>'
-    + '<span class="team-label">' + esc(p.name) + '</span>' + (p.id === st.me ? '<small>du</small>' : '') + '</div></div>'
-    + '<div class="team-score" style="color:' + color(p.id) + '">0</div></div>').join('');
-  shell.innerHTML = '<div class="room"><aside class="side"><p class="board-caption">Gewonnene Spiele</p><div class="scoreboard '
-    + (st.players.length > 2 ? 'many' : '') + '">' + teams + '</div></aside><div><div id="game-wrap"><div class="game-head">'
-    + '<h2 class="section-title">' + esc(st.title) + '</h2><button class="link">Anderes Spiel</button></div>'
-    + '<div id="result" class="result" hidden><p class="result-text"></p><div class="row"><button class="btn primary">Nochmal</button>'
+  const { textWidth } = await import('/lib/anton.js');
+  const breite = (t) => textWidth(String(t).toUpperCase());
+  const duel = st.players.length === 2;
+  const zeile = st.players.reduce((n, p) => n + breite(p.name) + breite('0'), 0) + 1.25;
+  const reihe = Math.max(...st.players.map((p) => breite(p.name) + 0.9)) + 0.3;
+  const teams = st.players.map((p) => '<li class="team" style="--c:' + color(p.id) + '"><span class="team-name">' + esc(p.name)
+    + '</span><span class="team-score">0</span><span class="team-note">' + (p.id === st.me ? '<span>du</span>' : '') + '</span></li>').join('');
+  shell.innerHTML = '<div class="room"><aside class="side"><div class="scoreboard-box"><ul class="scoreboard ' + (duel ? 'duel' : 'many')
+    + '" style="--zeile:' + zeile.toFixed(2) + ';--reihe:' + reihe.toFixed(2) + '">' + teams + '</ul></div></aside><div><div id="game-wrap"><div class="game-head">'
+    + '<h2 class="game-title">' + esc(st.title) + '</h2><button class="link">Anderes Spiel</button></div>'
+    + '<div id="result" class="result" hidden><p class="result-text"></p><div class="row result-actions"><button class="btn primary">Nochmal</button>'
     + '<button class="btn">Anderes Spiel</button></div></div><div id="game"></div></div></div></div>';
 }
 const ctrl = new AbortController();
@@ -86,9 +91,10 @@ window.show = (view) => {
   const banner = document.querySelector(st.present ? '.tv-result' : '#result');
   banner.hidden = !result;
   (st.present ? banner : banner.querySelector('.result-text')).textContent = result?.text ?? '';
-  banner.style.setProperty('--len', (result?.text ?? '').length);
+  if (st.present) import('/lib/anton.js').then(({ textWidth }) => banner.style.setProperty('--w', (textWidth((result?.text ?? '').toUpperCase())).toFixed(2)));
   const single = result?.winners?.length === 1 ? color(result.winners[0]) : 'var(--ink)';
-  (st.present ? banner : banner.querySelector('.result-text')).style.color = single;
+  if (st.present) banner.style.color = single;
+  else banner.style.setProperty('--c', single);
   if (result && last && !last.result) banner.classList.add('late'); // wie im Spielzimmer: erst nach dem Höhepunkt
   draw(el, view, api(last, result));
   last = view;
@@ -144,6 +150,8 @@ async function start() {
     // Spiele dürfen reine Module aus lib/ importieren (Malspiele: lib/malen.js, lib/malbrett.js)
     if (url.pathname.startsWith('/lib/') && url.pathname.endsWith('.js')) return serve(res, path.join(ROOT, path.normalize(url.pathname)));
     if (url.pathname === '/globals.css') return serve(res, path.join(ROOT, 'app/globals.css'));
+    if (url.pathname === '/plakat.css') return serve(res, path.join(ROOT, 'components/plakat.css'));
+    if (url.pathname.startsWith('/anton/')) return serve(res, path.join(ROOT, 'node_modules/@fontsource/anton', url.pathname.slice(7)));
     if (url.pathname.startsWith('/fonts/')) return serve(res, path.join(ROOT, 'node_modules/@fontsource-variable', url.pathname.slice(7)));
     res.writeHead(200, { 'content-type': 'text/html' });
     res.end(PAGE);

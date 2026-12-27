@@ -628,143 +628,45 @@ export function present(el, s, game) {
 
 // ---------- Anzeige (nur im Browser) ----------
 
-// Palette (Skill „zeichnen“): Tusche, flache Druckfarben, Licht von oben links
-const INK = '#141414';
-const PAPER = '#fffdf8';
-const C = {
-  holz: '#c58a4b', holzHell: '#dcae76', holzDunkel: '#8a5a2b',
-  rost: '#c0622b', rostDunkel: '#97461a', ocker: '#e0b04a',
-  gruen: '#2e7d4f', gruenHell: '#5a9e6f', gruenDunkel: '#215c39',
-  blau: '#3a6b98', blauHell: '#6f97bd', eisen: '#3b3b3b', eisenHell: '#6a6a6a',
-  wasser: '#cfe2ec', kiste: '#d3ad66', stempel: '#a8322a',
-};
+// Palette: flach und ohne Kontur. Worauf jemand gewesen sein kann, ist rot, was versperrt ist, schwarz.
+const INK = '#0c0c0c';
+const PAPER = '#ffffff';
+const RED = '#dc1f0f';
 // Fußböden: Fläche und Fugen
 const FLOOR_ART = {
-  holz: { fill: '#f4e8d3', line: '#e5d1b0' },
-  fliese: { fill: '#eef1ee', line: '#d6ddd8' },
-  stein: { fill: '#ece7de', line: '#d8cfc0' },
+  holz: { fill: '#ffffff', line: '#e2e2e2' },
+  fliese: { fill: '#ffffff', line: '#e2e2e2' },
+  stein: { fill: '#efefef', line: '#d6d6d6' },
 };
 
 // Möbel von oben, im Feld 0..100, Lehne bzw. Kopfende oben (gedreht wird beim Einsetzen)
-const sw = (w = 3.6) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-const ITEM_ART = {
-  stuhl: `<g ${sw()}>
-    <rect x="29" y="33" width="42" height="42" rx="8" fill="${C.holzHell}"/>
-    <circle cx="50" cy="56" r="12" fill="${C.rost}" stroke-width="2.4"/>
-    <path d="M43 50 Q46 46 51 45.5" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>
-    <path d="M24 33 Q50 15 76 33 L72 40 Q50 25 28 40 Z" fill="${C.holzDunkel}"/>
-    <path d="M33 30 Q42 24.5 50 24" fill="none" stroke="#fff" stroke-width="2" opacity=".4"/>
-  </g>`,
-  sessel: `<g ${sw()}>
-    <rect x="30" y="34" width="40" height="48" rx="6" fill="${C.gruenHell}"/>
-    <path d="M36 72 H64" stroke-width="1.8" opacity=".5"/>
-    <rect x="13" y="25" width="19" height="60" rx="8" fill="${C.gruen}"/>
-    <rect x="68" y="25" width="19" height="60" rx="8" fill="${C.gruen}"/>
-    <rect x="15" y="13" width="70" height="22" rx="9" fill="${C.gruenDunkel}"/>
-    <path d="M24 20 Q34 17 46 17" fill="none" stroke="#fff" stroke-width="2.4" opacity=".4"/>
-    <path d="M18 34 V48" stroke="#fff" stroke-width="2.4" opacity=".35"/>
-  </g>`,
-  bett: `<g ${sw()}>
-    <rect x="17" y="7" width="66" height="86" rx="4" fill="${C.holz}"/>
-    <rect x="21" y="13" width="58" height="76" rx="3" fill="#fff" stroke-width="2.6"/>
-    <rect x="28" y="17" width="44" height="17" rx="7" fill="#fff" stroke-width="2.6"/>
-    <path d="M34 25 Q50 22 66 25" fill="none" stroke-width="1.6" opacity=".45"/>
-    <path d="M21 42 H79 V86 Q79 89 76 89 H24 Q21 89 21 86 Z" fill="${C.blau}" stroke-width="2.6"/>
-    <path d="M21 48 H79" stroke="#fff" stroke-width="3" opacity=".75"/>
-    <path d="M30 60 L44 74 M44 60 L58 74 M58 60 L72 74" stroke="${C.blauHell}" stroke-width="2.4"/>
-    <rect x="17" y="7" width="66" height="6" fill="${C.holzDunkel}" stroke-width="2.6"/>
-  </g>`,
-  teppich: `<g ${sw(3)}>
-    <path d="${Array.from({ length: 8 }, (_, i) => `M8 ${26 + i * 7} H14 M86 ${26 + i * 7} H92`).join(' ')}" stroke-width="2"/>
-    <rect x="13" y="20" width="74" height="60" rx="2" fill="${C.rost}"/>
-    <rect x="20" y="27" width="60" height="46" rx="1" fill="none" stroke="${C.ocker}" stroke-width="3.2"/>
-    <path d="M50 35 L64 50 L50 65 L36 50 Z" fill="${C.ocker}" stroke-width="2.4"/>
-    <circle cx="50" cy="50" r="4" fill="${C.rostDunkel}" stroke-width="1.8"/>
-  </g>`,
-  tisch: `<g ${sw()}>
-    <circle cx="50" cy="50" r="33" fill="${C.holz}"/>
-    <circle cx="50" cy="50" r="26" fill="none" stroke="${C.holzDunkel}" stroke-width="2.2"/>
-    <path d="M28 36 Q34 26 45 22.5" fill="none" stroke="#fff" stroke-width="2.6" opacity=".45"/>
-    <circle cx="45" cy="47" r="10.5" fill="#fff" stroke-width="2.4"/>
-    <circle cx="45" cy="47" r="5.5" fill="none" stroke-width="1.6" opacity=".45"/>
-    <path d="M68 61 h4.5" stroke-width="3"/>
-    <circle cx="63" cy="62" r="6" fill="#fff" stroke-width="2.2"/>
-    <circle cx="63" cy="62" r="3" fill="${C.holzDunkel}" stroke-width="1.2"/>
-  </g>`,
-  pflanze: `<g ${sw(2.6)}>
-    ${Array.from({ length: 7 }, (_, i) => {
-      const a = (i / 7) * 360 + 12;
-      const fill = i % 2 ? C.gruenHell : C.gruen;
-      return `<g transform="rotate(${a.toFixed(1)} 50 50)"><path d="M50 50 Q38 32 50 11 Q62 32 50 50 Z" fill="${fill}"/><path d="M50 46 V18" stroke-width="1.4" opacity=".55"/></g>`;
-    }).join('')}
-    <circle cx="50" cy="50" r="13" fill="${C.rost}" stroke-width="3.2"/>
-    <circle cx="50" cy="50" r="8.5" fill="#6b4a2b" stroke-width="1.8"/>
-  </g>`,
-  regal: `<g ${sw()}>
-    <rect x="6" y="9" width="88" height="34" rx="2" fill="${C.holzDunkel}"/>
-    ${[[11, 9, C.rost], [21, 7, C.blau], [29, 10, C.ocker], [40, 6, C.gruen], [47, 9, '#fff'], [57, 8, C.rost], [66, 6, INK], [73, 10, C.blauHell], [84, 6, C.gruen]]
-      .map(([x, w, c], i) => `<rect x="${x}" y="${i % 3 === 1 ? 17 : 14}" width="${w}" height="${i % 3 === 1 ? 21 : 24}" fill="${c}" stroke-width="1.8"/>`)
-      .join('')}
-    <path d="M6 43 H94" stroke-width="4"/>
-  </g>`,
-  kiste: `<g ${sw()}>
-    <rect x="17" y="17" width="66" height="66" rx="2" fill="${C.kiste}"/>
-    <path d="M17 39 H83 M17 61 H83" stroke-width="2.2"/>
-    <rect x="17" y="17" width="66" height="66" rx="2" fill="none" stroke-width="7" stroke="${C.holzDunkel}"/>
-    <rect x="17" y="17" width="66" height="66" rx="2" fill="none"/>
-    <path d="M24 76 L76 24" stroke="${C.holzDunkel}" stroke-width="8" stroke-linecap="butt"/>
-    <path d="M22 72 L72 22 M28 78 L78 28" stroke-width="1.6"/>
-    <g fill="${INK}" stroke="none"><circle cx="22" cy="22" r="2.2"/><circle cx="78" cy="22" r="2.2"/><circle cx="22" cy="78" r="2.2"/><circle cx="78" cy="78" r="2.2"/></g>
-  </g>`,
-  fass: `<g ${sw()}>
-    <circle cx="50" cy="50" r="35" fill="${C.holz}"/>
-    <circle cx="50" cy="50" r="30" fill="none" stroke="#4a4a4a" stroke-width="5"/>
-    <circle cx="50" cy="50" r="35" fill="none"/>
-    <circle cx="50" cy="50" r="25.5" fill="${C.holzHell}" stroke-width="2.2"/>
-    <path d="M37.5 28 V72 M50 24.5 V75.5 M62.5 28 V72" stroke-width="1.6" opacity=".7"/>
-    <circle cx="58" cy="58" r="4" fill="${C.holzDunkel}" stroke-width="1.8"/>
-    <path d="M30 34 Q35 26 44 23" fill="none" stroke="#fff" stroke-width="2.4" opacity=".5"/>
-  </g>`,
-  herd: `<g ${sw()}>
-    <rect x="10" y="12" width="80" height="78" rx="4" fill="${C.eisen}"/>
-    <rect x="10" y="76" width="80" height="14" rx="3" fill="${C.eisenHell}"/>
-    <g fill="${C.eisenHell}" stroke-width="2.2"><circle cx="31" cy="35" r="11"/><circle cx="31" cy="60" r="9"/><circle cx="69" cy="60" r="9"/></g>
-    <g fill="none" stroke="#9a9a9a" stroke-width="1.6"><circle cx="31" cy="35" r="6"/><circle cx="31" cy="60" r="4.5"/><circle cx="69" cy="60" r="4.5"/></g>
-    <path d="M80 34 H92" stroke-width="4.2"/>
-    <circle cx="68" cy="34" r="14" fill="${C.rost}"/>
-    <circle cx="68" cy="34" r="9.5" fill="${C.rostDunkel}" stroke-width="2"/>
-    <path d="M60 27 Q63 23 68 22" fill="none" stroke="#fff" stroke-width="2.2" opacity=".55"/>
-    <g fill="#fff" stroke-width="1.6"><circle cx="24" cy="83" r="3"/><circle cx="40" cy="83" r="3"/><circle cx="60" cy="83" r="3"/><circle cx="76" cy="83" r="3"/></g>
-  </g>`,
-  wanne: `<g ${sw()}>
-    <rect x="15" y="6" width="70" height="88" rx="18" fill="#fff"/>
-    <rect x="23" y="17" width="54" height="69" rx="14" fill="${C.wasser}" stroke-width="2.4"/>
-    <path d="M31 30 Q35 24 42 23" fill="none" stroke="#fff" stroke-width="2.6"/>
-    <path d="M36 52 Q42 49 48 52 T60 52 M42 63 Q48 60 54 63 T66 63" fill="none" stroke="${C.blauHell}" stroke-width="2"/>
-    <rect x="44" y="5" width="12" height="9" rx="2" fill="#c9c9c9" stroke-width="2.4"/>
-    <circle cx="50" cy="76" r="3.2" fill="#fff" stroke-width="1.8"/>
-  </g>`,
-  klavier: `<g ${sw()}>
-    <path d="M20 83 V24 Q20 9 35 9 Q51 9 55 27 Q59 45 73 50 Q84 54 84 67 V83 Z" fill="#1e1e1e"/>
-    <path d="M26 79 V27 Q26 15 36 15 Q47 15 50 30 Q54 49 70 55 Q78 58 78 68 V79" fill="none" stroke="#5c5c5c" stroke-width="2"/>
-    <path d="M33 74 L46 22 M41 74 L52 44 M49 74 L58 52 M57 74 L64 60" stroke="#7a7a7a" stroke-width="1.4"/>
-    <path d="M28 18 Q32 14 37 13" fill="none" stroke="#fff" stroke-width="2.2" opacity=".5"/>
-    <rect x="18" y="81" width="68" height="12" rx="1.5" fill="#fff"/>
-    <path d="${Array.from({ length: 9 }, (_, i) => `M${25 + i * 7} 81 V88`).join(' ')}" stroke-width="3"/>
-  </g>`,
+const shape = {
+  stuhl: `<path class="f" d="M24 14 H76 V34 H24 Z M28 40 H72 V80 H28 Z"/>`,
+  sessel: `<path class="f" d="M12 14 H88 V88 H70 V38 H30 V88 H12 Z M35 43 H65 V84 H35 Z"/>`,
+  bett: `<path class="f" d="M16 6 H84 V94 H16 Z"/><path class="w" d="M24 14 H76 V32 H24 Z M24 40 H76 V44 H24 Z"/>`,
+  teppich: `<path class="f" d="M12 20 H88 V80 H12 Z"/><path class="w" d="M20 28 H80 V72 H20 Z"/><path class="f" d="M25 33 H75 V67 H25 Z"/><path class="w" d="M50 38 L64 50 L50 62 L36 50 Z"/>`,
+  tisch: `<circle class="f" cx="50" cy="50" r="36"/><circle class="w" cx="50" cy="50" r="17"/><circle class="f" cx="50" cy="50" r="11"/>`,
+  pflanze: `<g class="f">${Array.from({ length: 8 }, (_, i) => `<path transform="rotate(${i * 45} 50 50)" d="M50 46 Q37 30 50 8 Q63 30 50 46 Z"/>`).join('')}</g><circle class="f" cx="50" cy="50" r="13"/><circle class="w" cx="50" cy="50" r="6"/>`,
+  regal: `<path class="f" d="M4 8 H96 V46 H4 Z"/><path class="w" d="${[[12, 8], [24, 12], [40, 6], [50, 10], [64, 6], [74, 14]].map(([x, w], i) => `M${x} ${i % 2 ? 20 : 15} h${w} V40 h-${w} Z`).join(' ')}"/>`,
+  kiste: `<path class="f" d="M14 14 H86 V86 H14 Z"/><path class="wl" d="M23 23 H77 V77 H23 Z M23 77 L77 23" stroke-width="6"/>`,
+  fass: `<circle class="f" cx="50" cy="50" r="38"/><circle class="wl" cx="50" cy="50" r="28" stroke-width="5"/><path class="wl" d="M40 25 V75 M60 25 V75" stroke-width="4"/>`,
+  herd: `<path class="f" d="M10 10 H90 V90 H10 Z"/><g class="wl" stroke-width="6"><circle cx="32" cy="34" r="12"/><circle cx="68" cy="34" r="12"/><circle cx="32" cy="66" r="9"/><circle cx="68" cy="66" r="9"/></g>`,
+  wanne: `<rect class="f" x="14" y="6" width="72" height="88" rx="22"/><rect class="w" x="24" y="18" width="52" height="66" rx="16"/><circle class="f" cx="50" cy="72" r="5"/>`,
+  klavier: `<path class="f" d="M16 90 V22 Q18 8 34 8 Q52 8 56 27 Q60 44 74 48 Q86 52 86 66 V90 Z"/><path class="w" d="M22 78 H80 V86 H22 Z"/><path class="fl" d="M34 78 V86 M46 78 V86 M58 78 V86 M69 78 V86" stroke-width="4"/>`,
 };
+const ITEM_ART = Object.fromEntries(Object.entries(shape).map(([k, art]) => [k, `<g class="kd-art ${free(k) ? 'on' : ''}">${art}</g>`]));
 
 // Spielfigur mit Hut nach Rolle (seitlich, steht auf dem Grundriss), viewBox 0 0 40 48
 const HATS = {
-  zylinder: `<g ${sw(1.5)}><rect x="14" y="-1.5" width="12" height="10" rx="1" fill="${INK}"/><path d="M14 5.4 H26" stroke="#9a2a24" stroke-width="2"/><ellipse cx="20" cy="9" rx="10" ry="2.3" fill="${INK}"/></g>`,
-  melone: `<g ${sw(1.5)}><path d="M13 9 Q13 0.5 20 0.5 Q27 0.5 27 9 Z" fill="${INK}"/><ellipse cx="20" cy="9" rx="10.5" ry="2.2" fill="${INK}"/><path d="M16 4 Q17.5 2.2 20 2" fill="none" stroke="#fff" stroke-width="1" opacity=".5"/></g>`,
-  koch: `<g ${sw(1.4)}><rect x="14" y="5" width="12" height="5.5" fill="#fff"/><path d="M13 6 Q10 2 13.5 -0.5 Q15 -4 19 -2.5 Q22 -5 25 -2 Q29.5 -2 27.5 2.5 Q29.5 5.5 27 6.5 Z" fill="#fff"/></g>`,
-  haube: `<g ${sw(1.4)}><path d="M11.5 11 Q11 3.5 20 3.2 Q29 3.5 28.5 11 Q26.5 7.5 20 7.5 Q13.5 7.5 11.5 11 Z" fill="#fff"/><path d="M14 6.5 L15 4.5 M18 5.4 L18.5 3.4 M22 5.4 L21.5 3.4 M26 6.5 L25 4.5" stroke-width="1"/></g>`,
-  diadem: `<g ${sw(1.3)}><path d="M13 9.5 L14.5 4 L17.2 7.5 L20 2.5 L22.8 7.5 L25.5 4 L27 9.5 Z" fill="${C.ocker}"/><circle cx="20" cy="6.3" r="1.2" fill="${C.rost}" stroke-width="0.9"/></g>`,
-  muetze: `<g ${sw(1.4)}><path d="M12 8.5 Q12 2.5 20 2.5 Q28 2.5 28 8.5 Z" fill="${C.blau}"/><path d="M12 8.5 H28 V10.3 H12 Z" fill="${INK}"/><path d="M19 10.3 Q26 10.5 30 12.5 Q24 13.2 19 11.8 Z" fill="${INK}"/><circle cx="20" cy="5.6" r="1.4" fill="${C.ocker}" stroke-width="0.9"/></g>`,
-  barett: `<g ${sw(1.4)}><path d="M10.5 9 Q9 3 19 2.5 Q30 2.2 30.5 6.5 Q30 9.5 27 9.8 Q20 8 13 10 Z" fill="${INK}"/><path d="M14 5.5 Q17 3.8 21 3.6" fill="none" stroke="#fff" stroke-width="1" opacity=".45"/><path d="M20 2.6 L21 0.2" stroke-width="1.6"/></g>`,
-  strohhut: `<g ${sw(1.4)}><ellipse cx="20" cy="9" rx="13" ry="2.8" fill="${C.ocker}"/><path d="M14.5 8.8 Q14.5 2 20 2 Q25.5 2 25.5 8.8 Z" fill="${C.ocker}"/><path d="M14.6 6.4 H25.4" stroke="${C.rost}" stroke-width="1.8"/></g>`,
-  schleier: `<g ${sw(1.4)}><path d="M12.5 10.5 Q20 14.5 27.5 10.5 L26.5 15.5 Q20 17.6 13.5 15.5 Z" fill="${INK}" fill-opacity=".35" stroke-width="0.9"/><path d="M14.5 12.3 L15.5 16 M18 13.3 L18.4 16.9 M22 13.3 L21.6 16.9 M25.5 12.3 L24.5 16" stroke-width="0.7" opacity=".7"/><path d="M14 8.5 Q14 2.6 20 2.6 Q26 2.6 26 8.5 Z" fill="${INK}"/><ellipse cx="20" cy="9" rx="10.5" ry="2" fill="${INK}"/><path d="M23 4 Q26 1 29 2.6 Q26.5 4 25 6" fill="${C.stempel}" stroke-width="1"/></g>`,
+  zylinder: `<path d="M13.5 -3 H26.5 V7 H31 V10 H9 V7 H13.5 Z"/>`,
+  melone: `<path d="M12.5 7 Q12.5 -1.5 20 -1.5 Q27.5 -1.5 27.5 7 H31 V10 H9 V7 Z"/>`,
+  koch: `<path d="M13 10 V5 Q8 3 10.5 -1 Q13 -4.5 17 -3 Q20 -6.5 23.5 -3.2 Q28 -4.5 29.8 -0.5 Q31 3.5 27 5 V10 Z"/>`,
+  haube: `<path d="M9.5 14 Q8.5 2 20 2 Q31.5 2 30.5 14 Q26.5 8.5 20 8.5 Q13.5 8.5 9.5 14 Z"/>`,
+  diadem: `<path d="M12 10 L12.5 1.5 L16.5 5.5 L20 -1.5 L23.5 5.5 L27.5 1.5 L28 10 Z"/>`,
+  muetze: `<path d="M11 9 Q10 1 20 1 Q30 1 29 9 L34 12.5 H19 L11 11 Z"/>`,
+  barett: `<path d="M9 9 Q7 1 19 0.5 L20 -2.5 H22 L22 0.6 Q33 1.5 32 6.5 Q31 10 27 10 Q20 7.5 12 11 Z"/>`,
+  strohhut: `<path d="M13.5 6 Q13.5 -0.5 20 -0.5 Q26.5 -0.5 26.5 6 Q34 6.5 35 10.5 H5 Q6 6.5 13.5 6 Z"/>`,
+  schleier: `<path d="M13 6 Q13 0 20 0 Q27 0 27 6 H31 V9 H29.5 V15 H10.5 V9 H9 V6 Z"/>`,
 };
 const HAT_OF = {
   Butler: 'zylinder', Notarin: 'melone', Juwelier: 'zylinder', Kunsthändler: 'zylinder', Verlegerin: 'barett',
@@ -776,35 +678,18 @@ const HAT_OF = {
   Witwe: 'schleier', Wahrsagerin: 'schleier', Tante: 'melone', Doktor: 'melone', Uhrmacher: 'melone',
   Reporterin: 'melone', Lehrerin: 'haube', Pfarrer: null, Boxer: null, Tänzer: null, Sommelier: null, Zahnarzt: null,
 };
-// Farben der Verdächtigen: Körper, Licht (oben links), Schatten
-const SUSPECT = [
-  ['#c0622b', '#d9864f', '#97461a'],
-  ['#2e7d4f', '#4f9a6c', '#215c39'],
-  ['#3a6b98', '#6290bb', '#2a5075'],
-  ['#c99a2e', '#ddb75a', '#9c7520'],
-  ['#8c4a5a', '#a96a79', '#6b3442'],
-  ['#4f6b6b', '#718c8c', '#3a5050'],
-];
-const VICTIM = [PAPER, '#ffffff', '#e4ddd0'];
+// Farben der Verdächtigen: ohne Rot (das gehört den Möbeln). Das Opfer ist weiß.
+const SUSPECT = ['#1f5fa8', '#1c7c34', '#b87f00', '#8a4210', '#0a7b84', '#0c0c0c'];
 
-// Figur: Sockel, Glockenkörper mit Schatten rechts, Kragen, Kopf mit Licht, Hut, Anfangsbuchstabe
+// Figur: eine flache Form in ihrer Farbe mit Hut in Schwarz, freigestellt durch einen Rand
 function pawn(person, i, extra = '') {
-  const [body, light, dark] = i === 0 ? VICTIM : SUSPECT[(i - 1) % SUSPECT.length];
+  const color = i === 0 ? '#fff' : SUSPECT[(i - 1) % SUSPECT.length];
   const hat = HATS[HAT_OF[person.role]] ?? '';
-  const letter = i === 0 ? INK : '#fff';
+  const body = 'M20 6.5 A8 8 0 0 1 25.6 20.4 Q27 31 33.8 39 V46 H6.2 V39 Q13 31 14.4 20.4 A8 8 0 0 1 20 6.5 Z';
   return `<svg class="kd-pawn ${extra}" viewBox="0 0 40 48" aria-hidden="true">
-    <g ${sw(1.6)}>
-      <ellipse cx="20" cy="42.5" rx="14.5" ry="4.2" fill="${dark}"/>
-      <path d="M13.2 23.5 Q12.6 33 7.6 40.6 Q20 44.6 32.4 40.6 Q27.4 33 26.8 23.5 Z" fill="${body}"/>
-      <path d="M24.4 25.5 Q25.4 34 29.6 40.9 Q27.6 41.8 25.4 42.2 Q22.6 34.5 22.4 25.6 Z" fill="${dark}" stroke="none"/>
-      <path d="M15.3 27 Q14.7 32.5 12.3 37" fill="none" stroke="${light}" stroke-width="1.8"/>
-      <ellipse cx="20" cy="23.6" rx="8.4" ry="2.6" fill="${body}"/>
-      <circle cx="20" cy="14.6" r="7.6" fill="${body}"/>
-      <path d="M24.5 10.4 A7.6 7.6 0 0 1 22 21.9 A6.6 6.6 0 0 0 24.5 10.4 Z" fill="${dark}" stroke="none"/>
-      <path d="M15.6 11.6 Q16.8 9.4 19.2 8.9" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"/>
-    </g>
-    ${hat}
-    <text x="20" y="37.6" text-anchor="middle" style="font:800 11.5px var(--font-display)" fill="${letter}">${person.name[0]}</text>
+    <g stroke="${i === 0 ? INK : '#fff'}" stroke-width="${i === 0 ? 4 : 4.6}" stroke-linejoin="round"><path d="${body}"/>${hat}</g>
+    <path d="${body}" fill="${color}"/><g fill="${INK}">${hat}</g>
+    <text x="20" y="42.5" text-anchor="middle" style="font:var(--fett, 800) 13px var(--font-display)" fill="${i === 0 ? INK : '#fff'}">${person.name[0]}</text>
   </svg>`;
 }
 
@@ -1032,18 +917,12 @@ const CHECK = '<svg class="kd-check" viewBox="0 0 20 20" aria-hidden="true"><pat
 const CROSS_ICON = '<svg class="kd-cross" viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M5 5 L15 15"/><path pathLength="1" d="M15 5 L5 15"/></svg>';
 const XMARK = '<svg class="kd-x" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M28 28 L72 72"/><path pathLength="1" d="M72 28 L28 72"/></svg>';
 const STAMP = `<svg class="kd-stamp" viewBox="0 0 120 44" aria-hidden="true">
-  <rect x="4" y="4" width="112" height="36" rx="4" fill="${PAPER}" fill-opacity=".85" stroke="${C.stempel}" stroke-width="4"/>
-  <rect x="9" y="9" width="102" height="26" rx="2" fill="none" stroke="${C.stempel}" stroke-width="1.6"/>
-  <text x="60" y="31.5" text-anchor="middle" style="font:900 25px var(--font-display);letter-spacing:4px" fill="${C.stempel}">TÄTER</text>
+  <rect x="2" y="2" width="116" height="40" fill="${INK}" stroke="#fff" stroke-width="4"/>
+  <text x="60" y="35" text-anchor="middle" style="font:var(--fett, 800) 29px var(--font-display);letter-spacing:2px" fill="#fff">TÄTER</text>
 </svg>`;
 
 // Dach mit Schornstein, neben dem Namen des Hauses
-const ROOF = `<svg class="kd-roof-svg" viewBox="0 0 80 34" aria-hidden="true"><g ${sw(2.2)}>
-  <path d="M55 6 H63 V20 H55 Z" fill="${C.rost}"/><path d="M53.5 4 H64.5 V7.5 H53.5 Z" fill="${INK}"/>
-  <path d="M3 33 L40 6 L77 33 Z" fill="${C.rostDunkel}"/>
-  <path d="M14 25 L40 7.5 M23 28 L45 12 M33 31 L52 17" stroke="#fff" stroke-width="1.2" opacity=".35"/>
-  <circle cx="40" cy="22" r="4.2" fill="${PAPER}"/><path d="M40 18 V26 M36 22 H44" stroke-width="1.2"/>
-</g></svg>`;
+const ROOF = `<svg class="kd-roof-svg" viewBox="0 0 80 34" aria-hidden="true"><path fill="currentColor" d="M54 4 H64 V20 L79 34 H1 L40 2 L54 13.5 Z"/><circle cx="40" cy="23" r="5" fill="${RED}"/></svg>`;
 
 // ---------- Hilfen für die Anzeige ----------
 
@@ -1056,7 +935,7 @@ function put(el, html) {
   return true;
 }
 const marker = (game, id) => `<span class="marker" style="color:${game.color(id)}"></span>`;
-const personColor = (p) => (p === 0 ? INK : SUSPECT[(p - 1) % SUSPECT.length][0]);
+const personColor = (p) => (p === 0 ? INK : SUSPECT[(p - 1) % SUSPECT.length]);
 const CRIME_DONE = { mord: 'ermordet', raub: 'bestohlen', gift: 'vergiftet', schlag: 'niedergeschlagen', erpressung: 'erpresst' };
 
 // Täter: wer im Raum des Opfers stand (nur für gelöste Fälle, dann ist pos die Lösung)
@@ -1214,8 +1093,8 @@ function pageHtml(s, game) {
   }).join('');
   return `<div class="kd ${game.tv ? 'kd-tv' : ''} ${game.first && !game.reducedMotion ? 'intro' : ''}" style="--n:${n}">
     <section class="kd-sheet">
-      <header class="kd-case">
-        <h3 class="kd-title"><span class="kd-roof">${ROOF}</span><span class="kd-house-name">${game.esc(s.house)}</span></h3>
+      <header class="kd-case buehne rot">
+        <h3 class="kd-title" style="--len:${s.house.length}"><span class="kd-roof">${ROOF}</span><span class="kd-house-name">${game.esc(s.house)}</span></h3>
         <p class="kd-crime"></p>
       </header>
       <div class="kd-main">
@@ -1231,7 +1110,7 @@ function pageHtml(s, game) {
           <p class="kd-hint" aria-live="polite"></p>
           <div class="kd-tray">${trayHtml(s, game)}</div>
           <div class="kd-tools"></div>
-          <div class="kd-clues">${cluesHtml(s, game)}</div>
+          <div class="kd-clues buehne">${cluesHtml(s, game)}</div>
           <div class="kd-pen-box">${penHtml(s, game)}</div>
         </div>
       </div>
@@ -1261,7 +1140,7 @@ function legendHtml(s) {
 function trayHtml(s, game) {
   return s.people
     .map(
-      (person, p) => `<button class="kd-person" type="button" data-p="${p}">
+      (person, p) => `<button class="kd-person ${p ? '' : 'victim'}" type="button" data-p="${p}" style="--pc:${personColor(p)}">
         <span class="kd-person-pawn">${pawn(person, p)}</span>
         <span class="kd-person-text"><b>${game.esc(person.name)}</b><small><span class="kd-role">${p === 0 ? 'Opfer' : game.esc(person.role)}</span><span class="kd-held"></span></small></span>
         <span class="kd-at num"></span>
@@ -1933,18 +1812,23 @@ function renderHolding(u) {
 }
 
 export const style = `
-  .kd { display: grid; gap: 24px; container-type: inline-size; }
+  .kd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; container-type: inline-size; }
 
-  .kd-sheet { display: grid; gap: 16px; }
+  .kd-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .kd-art .f { fill: ${INK}; }
+  .kd-art .fl { fill: none; stroke: ${INK}; }
+  .kd-art .w { fill: #fff; }
+  .kd-art .wl { fill: none; stroke: #fff; }
+  .kd-art.on .f { fill: ${RED}; }
 
   /* --- Fall: Haus und Tat --- */
-  .kd-case { display: grid; gap: 6px; }
+  .kd-case { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; }
   .kd-title { display: flex; align-items: flex-end; gap: 10px; min-width: 0; margin: 0;
-    font: 800 var(--t-xl)/1 var(--font-display); }
-  .kd-roof { flex: none; width: 52px; }
-  .kd-roof-svg { display: block; width: 52px; height: 22px; }
-  .kd-house-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; } /* Unterlängen nicht abschneiden */
-  .kd-crime { margin: 0; max-width: 46ch; }
+    font: var(--fett) min(var(--t-3xl), calc((100cqw - 104px) / (var(--len) * .47)))/1 var(--font-display); text-transform: uppercase; }
+  .kd-roof { flex: none; width: 60px; align-self: center; }
+  .kd-roof-svg { display: block; width: 60px; height: 26px; }
+  .kd-house-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; } /* Umlaute und Unterlängen nicht abschneiden */
+  .kd-crime { margin: 0; max-width: 46ch; min-height: 4.2em; line-height: 1.4; font-weight: 700; }
   .kd-crime.is-solved { font-weight: 700; }
 
   .kd-main { display: grid; gap: 18px; }
@@ -1952,15 +1836,23 @@ export const style = `
   /* Bildschirm: Grundriss so groß wie möglich, daneben Hinweise, Personen und Notizen */
   .kd-tv { gap: 2vh; }
   .kd-tv .kd-title { font-size: var(--t-2xl); }
-  .kd-tv .kd-crime { font-size: var(--t-lg); max-width: 60ch; }
-  .kd-tv .kd-board { max-width: none; width: min(100%, 54vh); grid-template-columns: 1.2rem minmax(0, 1fr); grid-template-rows: 1.3rem auto; } /* mit Titel und Legende unter 100vh */
+  .kd-tv .kd-crime { font-size: var(--t-md); max-width: none; min-height: 2.8em; align-content: center; }
+  .kd-tv .kd-person { gap: 4px; padding: .2rem .4rem; }
+  .kd-tv .kd-person-pawn { width: 1.7rem; height: 2.4rem; }
+  .kd-tv .kd-at { gap: 3px; font-size: var(--t-base); }
+  .kd-tv .kd-pen-cell i { font-size: calc(100cqw / var(--n) / 3.1); }
+  .kd-tv .kd-case { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 2rem; padding: .3rem 1.2rem; }
+  .kd-tv .kd-clues { padding: .7rem 1.2rem; }
+  .kd-tv .kd-clue { padding: .2rem 0; }
+  .kd-tv .kd-clue-list { margin-bottom: 0; }
+  .kd-tv .kd-board { max-width: none; width: min(100%, 52vh); grid-template-columns: 1.2rem minmax(0, 1fr); grid-template-rows: 1.3rem auto; } /* mit Titel und Legende unter 100vh */
   .kd-tv .kd-cols span, .kd-tv .kd-rows span { font-size: var(--t-sm); }
   .kd-tv .kd-legend { max-width: 54vh; font-size: var(--t-sm); }
   .kd-tv .kd-legend-icon { width: 1.6rem; height: 1.6rem; }
   .kd-tv .kd-hint:empty, .kd-tv .kd-tools:empty, .kd-tv .kd-pen-hint:empty, .kd-tv .kd-notes-foot:empty { display: none; }
   .kd-tv .kd-clue-list { font-size: var(--t-md); }
   .kd-tv .kd-clues-head { font-size: var(--t-lg); }
-  .kd-tv .kd-pen-board { max-width: min(18rem, 27vh); } /* nach der Höhe begrenzt: passt sonst nicht unter Hinweise und Personen */
+  .kd-tv .kd-pen-board { max-width: min(20rem, 32vh); } /* nach der Höhe begrenzt: passt sonst nicht unter Hinweise und Personen */
   .kd-tv .kd-person-text small { font-size: .85rem; }
   @media (min-width: 880px) and (orientation: landscape) {
     .kd-tv .kd-main { grid-template-columns: auto minmax(0, 1fr); gap: 4vw; }
@@ -1979,30 +1871,30 @@ export const style = `
   /* Legende unter dem Grundriss */
   .kd-legend { display: grid; gap: 6px; max-width: 480px; font-size: var(--t-sm); }
   .kd-legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
-  .kd-legend-label { color: var(--muted); }
+  .kd-legend-label { font-weight: 700; }
   .kd-legend ul { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 0; padding: 0; list-style: none; }
   .kd-legend li { display: inline-flex; align-items: center; gap: 4px; }
   .kd-legend-icon { display: block; flex: none; width: 26px; height: 26px; overflow: visible; }
-  .kd-legend .kd-door { stroke-width: 4; opacity: .7; }
+  .kd-legend .kd-door { stroke-width: 7; }
 
   /* --- Grundriss --- */
   .kd-board, .kd-pen-board { display: grid; grid-template-columns: 14px minmax(0, 1fr); grid-template-rows: 16px auto; gap: 3px 5px;
     width: 100%; max-width: 480px; }
   .kd-cols { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
   .kd-rows { grid-row: 2; display: grid; grid-template-rows: repeat(var(--n), minmax(0, 1fr)); }
-  .kd-cols span, .kd-rows span { display: grid; place-items: center; font: 700 12px/1 var(--font-display); color: var(--muted); }
+  .kd-cols span, .kd-rows span { display: grid; place-items: center; font: var(--fett) 12px/1 var(--font-display); }
   .kd-plan, .kd-pen-plan { grid-column: 2; grid-row: 2; position: relative; aspect-ratio: 1; }
   .kd-planbox { position: absolute; inset: calc(-8% / var(--n)); pointer-events: none; }
   .kd-plan-svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .kd-cells, .kd-tokens, .kd-fx { position: absolute; inset: 0; }
   .kd-tokens, .kd-fx { pointer-events: none; }
-  .kd-label { font-family: var(--font-display); font-weight: 700; letter-spacing: .03em; fill: ${INK};
-    paint-order: stroke; stroke: ${PAPER}; stroke-width: 5px; stroke-linejoin: round; }
-  .kd-door { stroke: ${INK}; stroke-width: 1.8; opacity: .55; }
+  .kd-label { font-family: var(--font-display); font-weight: var(--fett); text-transform: uppercase; fill: ${INK};
+    paint-order: stroke; stroke: ${PAPER}; stroke-width: 9px; stroke-linejoin: round; }
+  .kd-door { stroke: ${INK}; stroke-width: 3; }
   .kd-room { transition: opacity 500ms ease-out 150ms; }
   .kd-room.dim { opacity: .38; }
   .kd-item { transform-box: fill-box; transform-origin: center; }
-  .kd-solved line { stroke: ${C.stempel}; stroke-width: 12; stroke-linecap: square; }
+  .kd-solved line { stroke: ${RED}; stroke-width: 16; stroke-linecap: square; }
 
   .kd-cell { position: absolute; left: calc(var(--x) * 100% / var(--n)); top: calc(var(--y) * 100% / var(--n));
     width: calc(100% / var(--n)); height: calc(100% / var(--n)); margin: 0; padding: 0; border: 0; border-radius: 0;
@@ -2013,7 +1905,7 @@ export const style = `
   .kd-plan.is-picking .kd-cell:not(.blocked):hover { background: rgba(20, 20, 20, .12); }
   .kd-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
   .kd-x { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .kd-x path { fill: none; stroke: ${INK}; stroke-width: 8; stroke-linecap: round; opacity: .8; }
+  .kd-x path { fill: none; stroke: ${INK}; stroke-width: 13; }
   .kd-x.enter path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kd-draw 150ms cubic-bezier(.3,.7,.2,1) forwards; }
   .kd-x.enter path + path { animation-delay: 90ms; }
 
@@ -2026,12 +1918,12 @@ export const style = `
   .kd-token:disabled { cursor: default; }
   .kd-token .kd-pawn { position: absolute; left: 15%; top: 3%; width: 70%; height: 86%; overflow: visible;
     transform-origin: 50% 88%; transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
-  .kd-token::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 3%; height: 22%; border-radius: 50%;
-    border: 3px solid transparent; }
+  .kd-token::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 3%; height: 24%;
+    border: 4px solid transparent; }
   .kd-token.sel .kd-pawn { transform: translateY(-10%); }
-  .kd-token.sel::before { border-color: ${INK}; border-style: dashed; }
+  .kd-token.sel::before { border-color: ${INK}; }
   .kd-token.clash::before { border-color: var(--bad); }
-  .kd-token.held:not(.sel)::before { border-color: var(--hc); border-style: dashed; animation: kd-fade 200ms ease-out; }
+  .kd-token.held:not(.sel)::before { border-color: var(--hc); animation: kd-fade 200ms ease-out; }
   .kd-token:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
   .kd-token:active:not(:disabled) .kd-pawn { transform: scale(.94); }
   .kd-token.drop .kd-pawn { animation: kd-drop 300ms cubic-bezier(.2,.8,.2,1); }
@@ -2040,7 +1932,7 @@ export const style = `
   .kd-plan.is-locked .kd-token { pointer-events: none; }
 
   .kd-token.lifted .kd-pawn, .kd-person.lifted .kd-person-pawn { opacity: .25; }
-  .kd-cell.drop { background: rgba(20, 20, 20, .14); outline: 3px dashed ${INK}; outline-offset: -5px; }
+  .kd-cell.drop { background: rgba(20, 20, 20, .14); outline: 5px solid ${INK}; outline-offset: -7px; }
   .kd-cell.drop.bad { background: none; outline-color: var(--bad); }
   .kd-float { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; }
   .kd-float .kd-pawn { position: absolute; left: 15%; top: 3%; width: 70%; height: 86%; overflow: visible; transform: scale(1.12); transform-origin: 50% 90%; }
@@ -2048,12 +1940,14 @@ export const style = `
   /* Zug der anderen: Ring und Name in ihrer Farbe */
   .kd-ping { position: absolute; left: calc(var(--x) * 100% / var(--n)); top: calc(var(--y) * 100% / var(--n));
     width: calc(100% / var(--n)); height: calc(100% / var(--n)); }
-  .kd-ping i { position: absolute; inset: 8%; border: 3px solid var(--pc); border-radius: 50%;
+  .kd-ping i { position: absolute; inset: 8%; border: 5px solid var(--pc);
     animation: kd-ping 1100ms cubic-bezier(.2,.8,.2,1) 2 both; }
-  .kd-ping span { position: absolute; left: 50%; top: -2px; transform: translate(-50%, -100%); padding: 1px 5px;
-    background: var(--paper); border: 1.5px solid var(--pc); border-radius: var(--radius); font: 700 12px/1.2 var(--font-display);
+  .kd-ping span { position: absolute; left: 50%; top: -2px; transform: translate(-50%, -100%); padding: 0 7px;
+    background: var(--pc); color: #fff; font: var(--fett) 13px/1.6 var(--font-display); text-transform: uppercase;
     white-space: nowrap; animation: kd-fade 200ms ease-out; }
   .kd-ping span { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+  .kd-tv .kd-ping span { font-size: var(--t-base); }
+  .kd-sheet.is-solved .kd-ping span { display: none; }
   .kd-ping.left span { left: 0; transform: translateY(-100%); }
   .kd-ping.right span { left: auto; right: 0; transform: translateY(-100%); }
 
@@ -2063,81 +1957,85 @@ export const style = `
     top: calc(min(var(--y) + .5, var(--n) - .6) * 100% / var(--n)); }
   .kd-stamp { display: block; width: 100%; transform: rotate(-9deg); }
 
-  .kd-hint { margin: 0; min-height: 2.7em; font-size: var(--t-sm); color: var(--muted); }
+  .kd-hint { margin: 0; min-height: 2.7em; font-size: var(--t-sm); }
   .kd-hint:empty { display: none; }
   .kd-sheet.is-solved .kd-token:not(.culprit):not([data-p="0"]) .kd-pawn { opacity: .45; transition: opacity 500ms ease-out 150ms; }
   .kd-hint .link { font-size: inherit; }
 
   /* Leiste mit den Personen */
-  .kd-tray { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .kd-tray { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px; }
   @container (min-width: 440px) and (max-width: 599px) { .kd-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .kd-person { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 54px; margin: 0; padding: 3px 8px 3px 2px;
-    border: 1px solid var(--hairline); border-radius: var(--radius-m); background: var(--paper); color: inherit; font: inherit;
+  .kd-person { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 62px; margin: 0; padding: 4px 8px 4px 5px;
+    border: 0; border-radius: 0; background: var(--pc); color: #fff; font: inherit;
     text-align: left; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent; }
-  .kd-person:hover:not(:disabled) { background: var(--wash); }
+  .kd-person.victim { background: #fff; color: ${INK}; box-shadow: inset 0 0 0 3px ${INK}; }
+  .kd-person:hover:not(:disabled) { background: color-mix(in srgb, var(--pc) 84%, black); }
+  .kd-person.victim:hover:not(:disabled) { background: #f0f0f0; }
   .kd-person:active:not(:disabled) { transform: scale(.97); }
   .kd-person:disabled { cursor: default; }
-  .kd-person.sel { outline: 2px solid var(--ink); outline-offset: -2px; }
-  .kd-person.held:not(.sel) { outline: 2px dashed var(--hc); outline-offset: -2px; }
-  .kd-person-pawn { flex: none; width: 38px; height: 46px; transition: opacity 200ms; }
+  .kd-person.sel { outline: 4px solid ${INK}; outline-offset: -4px; box-shadow: inset 0 0 0 7px #fff; }
+  .kd-person.held:not(.sel) { outline: 4px solid var(--hc); outline-offset: -4px; box-shadow: inset 0 0 0 6px #fff; }
+  .kd-person-pawn { flex: none; width: 40px; height: 48px; transition: opacity 200ms; }
   .kd-person-pawn svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .kd-person.is-placed .kd-person-pawn { opacity: .3; }
+  .kd-person.is-placed .kd-person-pawn { opacity: .35; }
   .kd-person-text { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.15; }
-  .kd-person-text b { font: 700 var(--t-base)/1.1 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .kd-person-text small { font-size: .75rem; line-height: 1.3; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* Unterlängen (p in Opfer) nicht abschneiden */
-  .kd-held { display: none; color: var(--ink); font-weight: 700; }
+  .kd-person-text b { font: var(--fett) var(--t-md)/1.55 var(--font-display); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kd-person-text small { font-size: .75rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* Unterlängen (p in Opfer) nicht abschneiden */
+  .kd-held { display: none; font-weight: 700; }
   .kd-held .marker { margin-right: 4px; }
   .kd-person.held .kd-role { display: none; }
   .kd-person.held .kd-held { display: inline; animation: kd-fade 200ms ease-out; }
-  .kd-at { display: inline-flex; align-items: center; gap: 4px; flex: none; font: 800 var(--t-sm)/1 var(--font-display); }
-  .kd-at .marker { width: 8px; height: 8px; }
+  .kd-at { display: inline-flex; align-items: center; gap: 4px; flex: none; font: var(--fett) var(--t-lg)/1.4 var(--font-display); }
+  @container (min-width: 600px) and (max-width: 1000px) { .kd-person { gap: 4px; padding-inline: 3px 5px; } .kd-person-pawn { width: 28px; height: 40px; } .kd-person-text b { font-size: var(--t-base); line-height: 1.7; } .kd-at { gap: 3px; font-size: var(--t-base); } }
+  @media (max-width: 359px) { .kd-person { gap: 4px; padding-inline: 3px 5px; } .kd-person-pawn { width: 30px; height: 40px; } .kd-person-text b { font-size: var(--t-base); line-height: 1.7; } .kd-at { font-size: var(--t-base); } }
+  .kd-at .marker, .kd-held .marker { width: 9px; height: 9px; outline: 2px solid #fff; }
 
   .kd-tools { display: flex; justify-content: flex-end; }
   .kd-tools:empty { display: none; }
   .kd-reset { font-size: var(--t-sm); }
 
   /* Hinweise */
-  .kd-clues-head { margin: 0 0 6px; font: 700 12px/1 var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-  .kd-clue-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid var(--line); }
+  .kd-clues-head { margin: 0 0 6px; font: var(--fett) var(--t-xl)/1.4 var(--font-display); text-transform: uppercase; }
+  .kd-clue-list { list-style: none; margin: 0; padding: 0; border-top: 3px solid #fff; }
   .kd-clue { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--hairline); line-height: 1.4; }
   .kd-clue-mark { display: grid; place-items: center; flex: none; width: 20px; height: 22px; }
-  .kd-clue-mark i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #b5b5b5; }
+  .kd-clue-mark i { width: 7px; height: 7px; border: 2px solid #8a8a8a; }
   .kd-clue-mark svg { width: 20px; height: 20px; }
-  .kd-check path { fill: none; stroke: var(--ok); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
-  .kd-cross path { fill: none; stroke: var(--bad); stroke-width: 2.8; stroke-linecap: round; }
-  .kd-clue.is-ok .kd-clue-text { color: var(--muted); }
-  .kd-clue.is-bad .kd-clue-text { color: var(--bad); }
+  .kd-check path { fill: none; stroke: #fff; stroke-width: 4; }
+  .kd-cross path { fill: none; stroke: #fff; stroke-width: 4; }
+  .kd-clue.is-ok .kd-clue-text { opacity: .55; }
+  .kd-clue.is-bad { background: ${RED}; box-shadow: -8px 0 0 ${RED}, 8px 0 0 ${RED}; }
   .kd-clue.fresh.is-ok path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kd-draw 240ms cubic-bezier(.3,.7,.2,1) forwards; }
   .kd-clue.fresh.is-bad path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kd-draw 150ms cubic-bezier(.3,.7,.2,1) forwards; }
   .kd-clue.fresh.is-bad path + path { animation-delay: 90ms; }
   .kd-clue.fresh.is-bad .kd-clue-text { animation: kd-shake 260ms ease-out; }
   .kd-ref { display: inline-flex; align-items: baseline; gap: 3px; margin: 0; padding: 0 1px; border: 0; background: none;
-    color: inherit; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline dotted 1.5px; text-underline-offset: 3px; }
+    color: inherit; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline 2px; text-underline-offset: 3px; }
   .kd-ref:hover { background: var(--wash); }
-  .kd-ref i { display: inline-block; width: 8px; height: 8px; border-radius: 1px; background: var(--pc); }
+  .kd-ref i { display: inline-block; width: 8px; height: 8px; background: var(--pc); outline: 1.5px solid #fff; }
 
   /* Notizen auf dem Grundriss: Person wählen, ihre möglichen Felder antippen */
-  .kd-pen-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr)); gap: 6px; } /* auf 320 px zwei pro Zeile, sonst bleibt vom Namen kaum etwas */
+  .kd-pen-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: 3px; } /* auf 320 px zwei pro Zeile, sonst bleibt vom Namen kaum etwas */
   .kd-pen-who { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 40px; margin: 0; padding: 2px 8px 2px 4px;
-    border: 1px solid var(--hairline); border-radius: var(--radius-m); background: var(--paper); color: inherit;
-    font: 700 var(--t-base)/1 var(--font-display); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    border: 0; border-radius: 0; background: #ececec; color: inherit;
+    font: var(--fett) var(--t-base)/1.6 var(--font-display); text-transform: uppercase; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .kd-pen-who:hover:not(:disabled) { background: var(--wash); }
   .kd-pen-who:active:not(:disabled) { transform: scale(.96); }
   .kd-pen-who:disabled { cursor: default; }
-  .kd-pen-who.sel { outline: 2px solid var(--pc); outline-offset: -2px; background: color-mix(in srgb, var(--pc) 12%, white); }
+  .kd-pen-who.sel { background: var(--pc); color: #fff; }
   .kd-notes-pawn { display: block; flex: none; width: 20px; height: 26px; }
   .kd-notes-pawn svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .kd-pen-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .kd-pen-count { flex: none; font: 800 var(--t-sm)/1 var(--font-display); color: var(--muted); }
-  .kd-pen-who.sel .kd-pen-count { color: var(--ink); }
-  .kd-pen-hint { margin: 10px 0 8px; min-height: 2.7em; font-size: var(--t-sm); color: var(--muted); }
+  .kd-pen-count { flex: none; font: var(--fett) var(--t-sm)/1.4 var(--font-display); }
+  .kd-pen-who.sel .kd-pen-count { color: #fff; }
+  .kd-pen-hint { margin: 10px 0 8px; min-height: 2.7em; font-size: var(--t-sm); }
   .kd-pen-hint:empty { display: none; }
   .kd-pen-hint .link { font-size: inherit; }
   .kd-pen-links { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; }
   .kd-pen-board { max-width: 420px; }
   .kd-pen-plan { container-type: inline-size; }
-  .kd-pen-plan .kd-item { opacity: .4; }
+  .kd-pen-plan .kd-item { opacity: .22; }
   .kd-pen-cells { position: absolute; inset: 0; }
   .kd-pen-cell { position: absolute; left: calc(var(--x) * 100% / var(--n)); top: calc(var(--y) * 100% / var(--n));
     width: calc(100% / var(--n)); height: calc(100% / var(--n)); margin: 0; border: 0; border-radius: 0;
@@ -2149,23 +2047,25 @@ export const style = `
   .kd-pen-cell.blocked { cursor: default; }
   .kd-pen-cell:disabled { cursor: default; }
   .kd-pen-plan:not(.is-locked) .kd-pen-cell:not(.blocked):hover { background: rgba(20, 20, 20, .07); }
-  .kd-pen-cell.mine { background: color-mix(in srgb, var(--sc) 16%, transparent); }
-  .kd-pen-plan:not(.is-locked) .kd-pen-cell.mine:hover { background: color-mix(in srgb, var(--sc) 26%, transparent); }
+  .kd-pen-cell.mine { background: color-mix(in srgb, var(--sc) 30%, transparent); }
+  .kd-pen-plan:not(.is-locked) .kd-pen-cell.mine:hover { background: color-mix(in srgb, var(--sc) 42%, transparent); }
   .kd-pen-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
-  .kd-pen-cell i { display: grid; place-items: center; min-width: 0; border-radius: 2px; font-style: normal;
-    font: 800 calc(100cqw / var(--n) / 4.2)/1 var(--font-display); color: var(--pc); background: rgba(255, 253, 248, .9);
+  .kd-pen-cell i { display: grid; place-items: center; min-width: 0; font-style: normal;
+    font: var(--fett) calc(100cqw / var(--n) / 4.2)/1 var(--font-display); color: #fff; background: var(--pc);
     opacity: 0; transform: scale(.5); transition: opacity 140ms ease-out, transform 180ms cubic-bezier(.2,.8,.2,1); }
   .kd-pen-cell i.on { opacity: 1; transform: none; }
-  .kd-pen-cell i.on.mine { background: var(--pc); color: #fff; }
+  .kd-pen-cell i[data-p="0"] { background: #fff; color: ${INK}; box-shadow: inset 0 0 0 2px ${INK}; }
+  .kd-pen-cell i.on.mine { outline: 2px solid ${INK}; }
   .kd-pen-cell:active:not(:disabled) i.on { transform: scale(.9); }
   .kd-pen-plan.sweep .kd-pen-cell i { transition-delay: calc((var(--x) + var(--y)) * 18ms); }
   .kd-notes-foot { margin: 8px 0 0; font-size: var(--t-sm); }
   .kd-notes-foot:empty { display: none; }
 
-  .kd-rules summary { cursor: pointer; font-weight: 700; }
+  .kd-rules { font-size: var(--t-sm); }
+  .kd-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .kd-rules-list { margin: 10px 0 8px; padding-left: 1.3em; max-width: 60ch; }
   .kd-rules-list li { margin-bottom: 6px; }
-  .kd-rules-tip { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+  .kd-rules-tip { margin: 0; }
 
   /* --- Bewegung --- */
   @keyframes kd-draw { to { stroke-dashoffset: 0; } }
