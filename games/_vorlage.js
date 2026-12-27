@@ -107,13 +107,18 @@ export function waitingFor(state) {
 //    sendet { text: '...' }.
 export function render(el, s, game) {
   const myTurn = s.turn === game.me && !game.result;
+  // .status mit .marker = Balken in der Farbe dessen, der dran ist. .buehne = volle schwarze Fläche (auch .rot, .weiss).
   el.innerHTML = `
-    <p class="display bis10-count ${game.prev && game.prev.count !== s.count ? 'bump' : ''}">${s.count}</p>
-    ${game.result ? '' : `<p class="status"><span class="marker" style="color:${game.color(s.turn)}"></span>
-      ${myTurn ? 'Du bist dran.' : `${game.esc(game.name(s.turn))} ist dran.`}</p>`}
-    <div class="row">
-      <button class="btn primary" data-action="zaehlen" data-value="1" ${myTurn ? '' : 'disabled'}>1 weiter</button>
-      <button class="btn" data-action="zaehlen" data-value="2" ${myTurn ? '' : 'disabled'}>2 weiter</button>
+    <div class="bis10">
+      ${game.result ? '' : `<p class="status"><span class="marker" style="color:${game.color(s.turn)}"></span>
+        ${myTurn ? 'Du bist dran.' : `${game.esc(game.name(s.turn))} ist dran.`}</p>`}
+      <div class="buehne">
+        <p class="bis10-count ${game.prev && game.prev.count !== s.count ? 'bump' : ''}">${s.count}</p>
+        <div class="bis10-bar">
+          <button class="btn primary" data-action="zaehlen" data-value="1" ${myTurn ? '' : 'disabled'}>1 weiter</button>
+          <button class="btn" data-action="zaehlen" data-value="2" ${myTurn ? '' : 'disabled'}>2 weiter</button>
+        </div>
+      </div>
     </div>`;
 }
 
@@ -121,8 +126,11 @@ export function render(el, s, game) {
 //    Gestaltungsregeln und vorhandene Klassen stehen in CLAUDE.md.
 //    Die Zahl springt beim Weiterzählen kurz von unten herein (nur wenn sie sich geändert hat).
 export const style = `
-  .bis10-count { font-size: var(--t-4xl); font-variant-numeric: tabular-nums; }
+  .bis10 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 560px; }
+  .bis10-count { font: var(--fett) 12rem / 1.15 var(--font-display); }
   .bis10-count.bump { animation: bis10-bump 320ms cubic-bezier(.2,.8,.2,1); }
+  .bis10-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .bis10-bar .btn { min-height: 60px; font: var(--fett) var(--t-xl) / 1.15 var(--font-display); text-transform: uppercase; }
   @keyframes bis10-bump { from { opacity: 0; transform: translateY(24px) scale(.9); } }
   @media (prefers-reduced-motion: reduce) { .bis10-count.bump { animation: none; } }
 `;
