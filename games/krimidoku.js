@@ -1987,6 +1987,7 @@ export const style = `
   .kd-person.held .kd-role { display: none; }
   .kd-person.held .kd-held { display: inline; animation: kd-fade 200ms ease-out; }
   .kd-at { display: inline-flex; align-items: center; gap: 4px; flex: none; font: var(--fett) var(--t-lg)/1.4 var(--font-display); }
+  @container (min-width: 600px) and (max-width: 1000px) { .kd-person { gap: 4px; padding-inline: 3px 5px; } .kd-person-pawn { width: 28px; height: 40px; } .kd-person-text b { font-size: var(--t-base); line-height: 1.7; } .kd-at { gap: 3px; font-size: var(--t-base); } }
   @media (max-width: 359px) { .kd-person { gap: 4px; padding-inline: 3px 5px; } .kd-person-pawn { width: 30px; height: 40px; } .kd-person-text b { font-size: var(--t-base); line-height: 1.7; } .kd-at { font-size: var(--t-base); } }
   .kd-at .marker, .kd-held .marker { width: 9px; height: 9px; outline: 2px solid #fff; }
 

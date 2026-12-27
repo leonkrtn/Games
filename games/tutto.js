@@ -1407,6 +1407,7 @@ export const style = `
   .tt-turn { display: grid; align-self: stretch; align-content: start; justify-items: end; gap: 0; text-align: right; }
   .tt-turn-label { font-size: var(--t-sm); font-weight: 700; }
   .tt-turn-pts { font: var(--fett) var(--t-4xl) / 1.25 var(--font-display); text-align: right; }
+  @media (max-width: 359px) { .tt-turn-pts { font-size: var(--t-2xl); } }
   .tt-turn-pts.lost { color: #0c0c0c; text-decoration: line-through; text-decoration-thickness: 5px; }
   .tt-turn-sub { min-height: 1.5em; font-size: var(--t-sm); font-weight: 700; white-space: nowrap; }
   .tt-turn-sub b { font: var(--fett) var(--t-lg) / 1 var(--font-display); }
@@ -1480,6 +1481,7 @@ export const style = `
   .tt-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
   .tt-bar.off { visibility: hidden; }
   .tt-bar .btn { min-width: 0; min-height: 56px; padding: 4px 6px; font: var(--fett) var(--t-lg) / 1.15 var(--font-display); text-transform: uppercase; }
+  @media (max-width: 400px) { .tt-bar .btn { padding-inline: 2px; font-size: var(--t-md); } }
   .tt-bar .btn:active:not(:disabled) { transform: scale(.96); }
 
   /* ---------- Regeln ---------- */
@@ -1499,7 +1501,7 @@ export const style = `
   .tt-tv.many .tt-name { font-size: var(--t-lg); line-height: 1.6; }
   .tt-tv .tt-total { font-size: var(--t-2xl); }
   .tt-tv.many .tt-total { font-size: var(--t-xl); }
-  #game .tt-tv .tt-status { min-height: calc(1.15em + 20px); font-size: var(--t-2xl); }
+  #game .tt-tv .tt-status { min-height: calc(1.15em + 1.25rem); font-size: var(--t-2xl); }
   .tt-tv .tt-goal, .tt-tv .tt-log { font-size: var(--t-base); }
   .tt-tv .tt-goal { margin-top: .2rem; }
   .tt-tv .tt-rule { font-size: var(--t-md); }
@@ -1512,12 +1514,11 @@ export const style = `
   .tt-tv .tt-cards { gap: 1.4rem; }
   .tt-tv .tt-timer-num { font-size: var(--t-xl); }
   @media (min-width: 880px) and (orientation: landscape) {
-    .tt-tv .tt-feld { padding: 1rem 1.8rem; gap: .5rem; min-height: calc(100vh - 22.8rem); align-content: space-between; }
+    .tt-tv .tt-feld { padding: .8rem 1.8rem; gap: .4rem; min-height: calc(100vh - 24rem); align-content: space-between; }
     .tt-tv .tt-table { grid-template-columns: 31rem minmax(0, 1fr); grid-template-areas: "cards felt" "rule felt"; gap: 1rem 2.4rem; align-items: start; }
     .tt-tv .tt-cards { grid-area: cards; }
     .tt-tv .tt-rule { grid-area: rule; }
     .tt-tv .tt-felt { grid-area: felt; }
-    .tt-tv .tt-log { min-height: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {

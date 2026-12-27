@@ -225,6 +225,7 @@ Vorbild ist eine **Plakatwand**: riesige schmale Versalien, volle Flächen in Ro
 - Üblicher Aufbau: oben der Stand als Kacheln in Spielerfarbe (am Handy höchstens drei nebeneinander, am Fernseher alle in einer Zeile; wer dran ist, weiß mit Rahmen in seiner Farbe), darunter der Status, darunter die Bühne. Kanten stoßen mit 3 px Fuge aneinander.
 - Spielerfarben auf dunklem Grund nur als volle Fläche mit weißer Schrift, nie als farbige Schrift auf Schwarz. Helle Mischtöne einer Farbe (`color-mix` mit Weiß) nur für Markierungen, nicht als Fläche.
 - Zeichnungen flach in `#0c0c0c`, `#dc1f0f` und Weiß, ohne Kontur, Licht und Schatten. Worauf es ankommt, trägt die Farbe (Krimidoku: rot, worauf jemand gewesen sein kann, schwarz, was versperrt ist). Überlappende weiße Teile trennt ein Ring in der Farbe des Grunds (`box-shadow: 0 0 0 2px`).
+- Maße am Bildschirm in `rem`, nicht in Pixeln: Alles wächst mit der Schrift, feste Pixel sind auf 960 × 540 zu groß und das Bild scrollt. Regeln für alle Bildschirme in `app/globals.css` mit `:where(html.tv-mode)` schreiben, sonst schlagen sie die Regeln der Spiele (`.kd-tv .kd-case`).
 - Ein Element, das leer verschwinden soll (`:empty { display: none }`), braucht mindestens die Spezifität der Regel, die `display: grid` setzt, sonst bleibt ein leerer Farbstreifen stehen (`.sv .sv-dock:empty`).
 
 Überall, auch in Spielen, gilt:

@@ -893,7 +893,7 @@ export const style = `
   .f7-goal.intro { animation: f7-rise 420ms cubic-bezier(.2,.8,.2,1) 180ms both; }
   @keyframes f7-rise { from { opacity: 0; transform: translateY(8px); } }
 
-  #game .f7-status { min-height: calc(2.3em + 20px); padding-block: 10px; }
+  #game .f7-status { min-height: calc(2.3em + 1.25rem); padding-block: 10px; }
 
   /* ---------- Plätze: Kopf als Farbstreifen, weiß, wenn die Person dran ist ---------- */
   .f7-seat { --w: 58px; --h: 84px; position: relative; display: grid; gap: 8px; align-content: start; min-width: 0; }
@@ -948,7 +948,7 @@ export const style = `
   .f7-corner-icon { width: calc(var(--w) * .24); height: calc(var(--w) * .24); }
   .f7-corner-icon svg { display: block; width: 100%; height: 100%; }
   .f7-big { position: absolute; left: 0; right: 0; bottom: calc(var(--w) * .1); display: grid; place-items: center; font: var(--fett) calc(var(--w) * .84) / 1 var(--font-display); }
-  .f7-big-mod { font-size: calc(var(--w) * .5); bottom: calc(var(--w) * .2); }
+  .f7-big-mod { font-size: calc(var(--w) * .46); bottom: calc(var(--w) * .27); }
   .f7-icon { position: absolute; left: 13%; right: 13%; top: 24%; bottom: 22%; }
   .f7-icon svg { display: block; width: 100%; height: 100%; }
   .f7-label { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 700 10.5px / 1.05 var(--font-body); }
@@ -1009,7 +1009,7 @@ export const style = `
   .f7-tv .f7-name { font-size: var(--t-xl); }
   .f7-tv.viele .f7-name { font-size: var(--t-lg); }
   .f7-tv .f7-total { font-size: var(--t-2xl); }
-  #game .f7-tv .f7-status { min-height: 1.2em; font-size: var(--t-2xl); }
+  #game .f7-tv .f7-status { min-height: calc(1.15em + 1.25rem); padding-block: .6rem; font-size: var(--t-2xl); }
   .f7-tv .f7-others, .f7-tv .f7-others.many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4.2vh 2rem; }
   .f7-tv.viele .f7-others.many, .f7-tv .f7-others.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .f7-tv .f7-them, .f7-tv .f7-others.many .f7-them { --w: 4rem; --h: 5.8rem; gap: .7rem; }
@@ -1022,7 +1022,7 @@ export const style = `
   .f7-tv .f7-stack { --w: 4.6rem; --h: 6.6rem; }
   .f7-tv .f7-count { font-size: var(--t-base); }
   @media (min-width: 880px) and (orientation: landscape) {
-    .f7-tv .f7-feld { grid-template-columns: 13rem minmax(0, 1fr); grid-template-areas: "table others"; gap: 2.2rem; padding: 2rem; min-height: calc(100vh - 21rem); }
+    .f7-tv .f7-feld { grid-template-columns: 13rem minmax(0, 1fr); grid-template-areas: "table others"; gap: 2.2rem; padding: 1.7rem 2rem; min-height: calc(100vh - 22rem); }
     .f7-tv .f7-table { grid-area: table; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; border: 0; padding: 0; gap: 1rem; }
     .f7-tv .f7-log { grid-column: 1 / -1; align-items: flex-start; min-height: 5.2em; }
     .f7-tv .f7-others { grid-area: others; align-content: start; }

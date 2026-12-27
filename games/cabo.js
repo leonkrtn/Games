@@ -1687,7 +1687,7 @@ export const style = `
   /* ---------- Bildschirm: oben Punkte und Status, darunter der rote Tisch, links die Stapel, rechts alle Plätze ---------- */
   .cb-tv { max-width: none; gap: 1.4vh; }
   .cb-tv .cb-me, .cb-tv .cb-bar, .cb-tv .cb-rules, .cb-tv .cb-goal { display: none; }
-  #game .cb-tv .cb-status { min-height: calc(1.15em + 20px); font-size: var(--t-xl); }
+  #game .cb-tv .cb-status { min-height: calc(1.15em + 1.25rem); font-size: var(--t-xl); }
   .cb-tv .cb-board:not(:has(.cb-row)) { display: none; }
   .cb-tv .cb-hold .cb-lbl, .cb-tv .cb-lbl { display: none; }
   .cb-tv .cb-rows, .cb-tv .cb-rows.many { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }

@@ -1058,6 +1058,7 @@ export const style = `
   .adn-last .marker { margin-right: 8px; }
   .adn-last.enter { animation: adn-rise 260ms cubic-bezier(.2,.8,.2,1); }
   .adn-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px 3px; min-height: 86px; align-content: start; }
+  @media (max-width: 400px) { .adn .adn-bar .btn { padding-inline: 2px; font-size: var(--t-md); } }
   .adn-bar .btn { min-width: 0; min-height: 56px; padding: 4px 6px; font: var(--fett) var(--t-lg) / 1.15 var(--font-display); text-transform: uppercase; }
   .adn-note { grid-row: 2; grid-column: 1 / -1; font-size: var(--t-sm); }
 
@@ -1130,7 +1131,7 @@ export const style = `
   .adn-tv .adn-rows.many .adn-name { font-size: var(--t-lg); line-height: 1.6; }
   .adn-tv .adn-score, .adn-tv .adn-rows.many .adn-score { font-size: var(--t-2xl); }
   .adn-tv .adn-goal { font-size: var(--t-base); }
-  #game .adn-tv .adn-status { min-height: calc(1.15em + 20px); font-size: var(--t-2xl); }
+  #game .adn-tv .adn-status { min-height: calc(1.15em + 1.25rem); font-size: var(--t-2xl); }
   .adn-tv .adn-last { font-size: var(--t-lg); }
   .adn-tv .adn-die { --s: 7.6rem; }
   .adn-tv .adn-tray { gap: 1.4rem; padding: 0; border: 0; }

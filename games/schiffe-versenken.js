@@ -1120,7 +1120,7 @@ export const style = `
   .sv-dockship.sel { border-color: #fff; }
   .sv-hint { min-height: 2.8em; line-height: 1.4; font-size: var(--t-sm); }
   .sv-dock-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 3px; }
-  .sv-dock-row .btn { min-height: 56px; font: var(--fett) var(--t-xl) / 1.15 var(--font-display); text-transform: uppercase; }
+  .sv-dock-row .btn { min-width: 0; min-height: 56px; padding-inline: 10px; font: var(--fett) var(--t-lg) / 1.15 var(--font-display); text-transform: uppercase; }
   @media (max-width: 359px) { .sv-dock-row .btn { padding-inline: 8px; font-size: var(--t-lg); } }
   .sv-dock-row .muted { grid-column: 1 / -1; font-size: var(--t-sm); }
   .sv-dock-row .link { grid-column: 1 / -1; justify-self: start; color: #fff; }
@@ -1162,7 +1162,7 @@ export const style = `
   .sv-tv .sv-fleet { flex: none; flex-wrap: nowrap; }
   .sv-tv .sv-mini { width: calc(var(--n) * .8rem); height: 1rem; }
   .sv-tv .sv-board.target { box-shadow: inset 0 0 0 6px var(--oc), inset 0 0 0 11px #fff; }
-  #game .sv-tv .sv-status { min-height: calc(1.15em + 20px); font-size: var(--t-2xl); }
+  #game .sv-tv .sv-status { min-height: calc(1.15em + 1.25rem); font-size: var(--t-2xl); }
   .sv-tv .sv-log { font-size: var(--t-md); }
 
   @media (prefers-reduced-motion: reduce) {
