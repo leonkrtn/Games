@@ -121,6 +121,21 @@ ohne Scrollen, und Steuerung von den Handys (Kunstkritik: Zurück und Weiter am 
 dem Fernseher gleich an. Live-Vorschauen (Montagsmaler) mitten in einem langsamen Strich fotografieren:
 `const p = touchPath(A, punkte, { steps: 8 }); await sleep(1600); await tv.screenshot(…); await p;`.
 
+**Kamera und Mikrofon:** `start()` täuscht beides vor (grünes Testbild mit laufender Uhr, Piepton) und erlaubt es ohne
+Nachfrage. `denied: true` startet ohne Geräte und prüft den Ersatzweg: `page.setInputFiles('.cam-none input', bild)` bzw.
+„Ich kann gerade nicht aufnehmen“. `sound: true` erlaubt Ton ohne Tipp (Fernseher spielt selbst ab), ohne die Option sieht
+man den Hinweis für gesperrten Ton. Das Kamerafenster hat `data-state` (`start | live | count | shot | none`), darauf warten:
+`await p.waitForSelector('.cam[data-state="live"]')`. Zeitlimit prüfen: „Dreißig Sekunden“ wählen, Kamera öffnen, nichts tun;
+nach gut dreißig Sekunden muss das Selfie da sein. Echte Geräte (Erlaubnis auf dem iPhone, Lautlos-Schalter, Klang der
+umgedrehten Stimme) lassen sich so nicht prüfen, das dem Nutzer sagen.
+
+**Beleg, dass Fotos gelöscht sind:** ids aus den Anfragen sammeln (`page.on('request')`, `/image\?id=([\w-]+)/`), nach der
+Runde auf jeder Seite `fetch('/api/image?id=…')` aufrufen: vorher 200, danach 404 bei allen (die 404 stehen dann erwartet
+unter den Konsolenfehlern).
+
+Mehrere Browser-Tests dürfen gleichzeitig laufen (die Kontonamen haben eine zufällige Endung): ein Skript pro Fall, mit `&`
+und `wait` starten, das spart Minuten.
+
 ## 3. Prüfstand: seltene Zustände gezielt zeichnen
 
 Manches kommt im echten Spiel selten oder erst spät (Sonderrunde, volle Hände, Endwertung zu sechst,
@@ -173,7 +188,7 @@ das null breit ist, steckt meist mit Prozentbreite in einer Grid-Spalte `auto`.
 Es gibt nur Chromium, kein WebKit: Für das iPhone mit `width: 390, height: 844, scale: 3` (bei `start`)
 testen, Safari-Eigenheiten lassen sich so nicht prüfen.
 
-Die Bilder sind Platzhalter, also Bilder-Layouts zusätzlich
+Die Bilder sind Platzhalter (Töne ein kurzer Testton über `fileUrl`), also Bilder-Layouts zusätzlich
 im echten Spiel ansehen. Den ersten Wurf zeigt `game.first`: Ein Auftakt mit vielen Karten kann beim Foto
 noch laufen (dann `wait` erhöhen, oder es ist ein Hinweis, dass der Auftakt zu lang ist).
 
@@ -242,7 +257,7 @@ Startkarte), zählt nicht.
 
 Spiele, in denen man Karten oder Felder antippt (Cabo: Karten merken, tauschen, ansehen), kommen mit `groessen.cjs` nicht über die erste Phase hinaus. Dann ein eigenes Skript mit `start()` schreiben: in einer Schleife für jede Seite die Phase lesen (`data-phase` am Spiel), die antippbaren Elemente sammeln (`.cb-card.can`) und die freien Knöpfe (`.cb-bar button:not(:disabled)`), passend zur Phase eins wählen, bis `#result` erscheint. Wichtig: auch Phasen bedenken, in denen es keinen freien Knopf gibt, nur antippbare Karten, sonst bleibt das Skript stehen und es sieht aus wie ein hängendes Spiel. Vorbild: `cabo-spielen.cjs` in diesem Ordner (Phase, Karten, Knöpfe, Zufall mit Gewichten, Fotos von Handy und Fernseher).
 
-`series()` mit vielen Schritten, zwölf Größen und zwei Spielerzahlen dauert länger als zwanzig Minuten: nur die Schritte nehmen, die neue Ansichten zeigen, und jede Spielerzahl als eigenen Lauf im Hintergrund starten (Ausgabe direkt in eine Datei, nicht durch `tail`, sonst sieht man bis zum Ende nichts).
+`series()` mit vielen Schritten, zwölf Größen und zwei Spielerzahlen dauert mit Animationen länger als zwanzig Minuten. Für Überlauf und Verschiebungen reicht `reduced: true` mit `wait: 380`: Dann ist ein Lauf mit neun Schritten in unter einer Minute fertig, und sechs Läufe (Spiel, Spielerzahl, `handy`/`tv`/`pc`) gehen gleichzeitig (`xargs -P 6`). Animationen danach im echten Browser ansehen. In einer Abfolge immer echte Übergänge nehmen: Setzt man nur `s.by` um, bleibt die Phase dieselbe, und das Spiel zeichnet die eigene Ansicht nicht neu (die Ansicht „du bist dran“ als eigenen Lauf mit nur diesem Schritt). Sonst nur die Schritte nehmen, die neue Ansichten zeigen, und jede Spielerzahl als eigenen Lauf im Hintergrund starten (Ausgabe direkt in eine Datei, nicht durch `tail`, sonst sieht man bis zum Ende nichts).
 
 Lesen der Befunde: „Bildschirm scrollt: 870 > 720, unten: …“ nennt, was unten herausragt. „verschoben (dx, dy)“ mit
 großem dy bei einem Phasenwechsel (anderer Abschnitt, Kopf blendet aus) ist erlaubt; dasselbe innerhalb einer Phase

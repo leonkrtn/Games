@@ -94,7 +94,8 @@ export function waitingFor(state) {
 //    game.me = eigene id, game.players, game.name(id), game.color(id) (Spielerfarbe),
 //    game.send(type, data), game.esc(text) (für Texte von Spielern!), game.result
 //    Für Animationen: game.prev (Stand vor der Änderung), game.first, game.signal, game.reducedMotion.
-//    Bilder: await game.upload(datei oder canvas) → { id, width, height }, anzeigen mit game.imageUrl(id).
+//    Bilder: await game.upload(datei oder canvas) → { id, width, height }, anzeigen mit game.imageUrl(id). Ton: WAV-Blob
+//    (lib/aufnahme.js), abspielen über game.fileUrl(id). Verschwindet die id aus dem state, wird die Datei gelöscht.
 //    Zeit: game.now() (Serverzeit in ms), game.refresh() (Stand neu laden).
 //    game.screen = { id, name } des Bildschirms im Raum oder null (z.B. für Knöpfe, die ihn steuern).
 //    Live: game.live.send(data) / game.live.on((data, von) => …) für schnelle Vorschauen ohne Speichern

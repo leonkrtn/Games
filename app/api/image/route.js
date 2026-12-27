@@ -4,7 +4,7 @@ import { readRequest, errorResponse } from '@/lib/http';
 import { SESSION_COOKIE, sessionUser } from '@/lib/auth';
 import { getStore } from '@/lib/store';
 
-// Bild aus einem Spiel hochladen: { room, type, data (Base64) } → { id }
+// Bild oder Aufnahme aus einem Spiel hochladen: { room, type, data (Base64) } → { id }
 export async function POST(request) {
   const { msg, user, error } = await readRequest(request);
   if (error) return error;
@@ -25,8 +25,8 @@ export async function GET(request) {
     return new Response(bytes, {
       headers: {
         'Content-Type': type,
-        // Bilder ändern sich nie; nur im eigenen Browser zwischenspeichern
-        'Cache-Control': 'private, max-age=86400, immutable',
+        // Nie zwischenspeichern: Sind die Bilder einer Runde gelöscht, sollen sie auch auf keinem Gerät liegen bleiben
+        'Cache-Control': 'private, no-store',
         'X-Content-Type-Options': 'nosniff',
         'Content-Security-Policy': "default-src 'none'; sandbox",
       },

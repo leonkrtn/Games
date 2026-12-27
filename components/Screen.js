@@ -236,6 +236,9 @@ function TvBoard({ snap }) {
   );
 }
 
+// Punkte mit Durchschnitten (Guck mal) haben eine Nachkommastelle
+const comma = (n) => String(n).replace('.', ',');
+
 // Zahl, die bei einer Änderung hochzählt (ohne Bewegung: springt sofort). Den Text setzt nur der Effekt,
 // nicht React, damit das Hochzählen und React sich nicht in die Quere kommen.
 function CountUp({ value, className, role }) {
@@ -246,21 +249,21 @@ function CountUp({ value, className, role }) {
     const from = shown.current;
     shown.current = value;
     if (from === null || from === value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.textContent = String(value);
+      el.textContent = comma(value);
       return;
     }
     let raf = 0;
     const t0 = performance.now();
     const step = (t) => {
       const k = Math.min(1, (t - t0) / 650);
-      el.textContent = String(Math.round(from + (value - from) * (1 - (1 - k) ** 3)));
+      el.textContent = k < 1 ? String(Math.round(from + (value - from) * (1 - (1 - k) ** 3))) : comma(value);
       if (k < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     el.animate([{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
     return () => {
       cancelAnimationFrame(raf);
-      el.textContent = String(value);
+      el.textContent = comma(value);
     };
   }, [value]);
   return <b className={`num ${className}`} ref={ref} role={role} />;
