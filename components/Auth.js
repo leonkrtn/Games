@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { account } from './api';
+import { Fit } from './Plakatwand';
 
 export default function Auth({ onLogin, showToast }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
@@ -35,9 +36,12 @@ export default function Auth({ onLogin, showToast }) {
 
   const signup = mode === 'signup';
   return (
-    <section className="start">
-      <div>
-        <h1 className="start-title">Spielzimmer</h1>
+    <section className="start breit">
+      <div className="start-plakat">
+        <h1 className="start-title">
+          <Fit max="min(13rem, 24vh)">Spiel</Fit>
+          <Fit max="min(13rem, 24vh)">Zimmer</Fit>
+        </h1>
         <p className="start-intro">
           {inviter
             ? `${inviter} lädt dich zum Spielen ein. Erstelle ein Konto oder melde dich an, dann seid ihr befreundet.`

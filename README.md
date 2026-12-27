@@ -68,7 +68,7 @@ Damit das Handy meldet „Du bist dran“, braucht der Server ein Schlüsselpaar
 
 Ein neues Paar erzeugt `npx web-push generate-vapid-keys`. Danach neu deployen.
 
-Danach lässt sich das auf der Startseite unter **Benachrichtigungen** pro Gerät einschalten. Dort stellt jeder auch ein, worüber und von wem er benachrichtigt wird. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (ab iOS 16.4). Benachrichtigt wird nur, wer die App gerade nicht offen hat.
+Danach lässt sich das auf der Startseite über die Glocke oben pro Gerät einschalten. Dort stellt jeder auch ein, worüber und von wem er benachrichtigt wird. Auf dem iPhone geht das nur in der App vom Home-Bildschirm (ab iOS 16.4). Benachrichtigt wird nur, wer die App gerade nicht offen hat.
 
 Für das Tagesbild (neue Aufgabe um 10 Uhr, Erinnerung um 21 Uhr, Aufdecken um 23 Uhr) ruft Vercel täglich `/api/cron` auf (`crons` in `vercel.json`, geht auch im kostenlosen Tarif, dort irgendwann innerhalb der Stunde). Optional in Vercel `CRON_SECRET` eintragen (eine lange zufällige Zeichenkette): Dann nimmt `/api/cron` nur noch Aufrufe von Vercel an.
 
@@ -97,7 +97,7 @@ Mit echter Datenbank: `.env.example` nach `.env.local` kopieren und die Werte ei
 - **Freund hinzufügen** per Benutzername: Die andere Person bekommt eine Anfrage und nimmt sie an.
 - **Einladungslink teilen**: Wer den Link öffnet und sich anmeldet, ist sofort befreundet.
 - Auf der Startseite steht bei jedem Freund der Punktestand und wer gerade dran ist. Antippen öffnet euer Spielzimmer.
-- **Gruppe gründen** (Menü auf der Startseite): Name und zwei bis fünf Freunde wählen. Die Gruppe hat ein eigenes Spielzimmer für bis zu sechs Leute. Dort kann jedes Mitglied eigene Freunde dazuholen, die Gruppe umbenennen oder sie verlassen.
+- **Neue Gruppe** (unten auf der Startseite): Name und zwei bis fünf Freunde wählen. Die Gruppe hat ein eigenes Spielzimmer für bis zu sechs Leute. Dort kann jedes Mitglied eigene Freunde dazuholen, die Gruppe umbenennen oder sie verlassen.
 
 ## Ein neues Spiel erfinden
 

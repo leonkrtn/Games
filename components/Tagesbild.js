@@ -944,18 +944,3 @@ function End({ data, load, showToast }) {
     </footer>
   );
 }
-
-// ---------- Startseite ----------
-
-export function TagesbildCard({ info, onOpen }) {
-  return (
-    <button className="tb-card" id="tb-card" onClick={onOpen}>
-      <Svg className="tb-card-pic" html={calendarSvg} />
-      <span className="tb-card-text">
-        <span className="tb-card-name">Tagesbild</span>
-        <span className="tb-card-with">Mit {info.partner.name}</span>
-        <span className={`tb-card-status ${info.urgent ? 'urgent' : ''}`}>{info.text}</span>
-      </span>
-    </button>
-  );
-}

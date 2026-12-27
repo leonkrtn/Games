@@ -1888,33 +1888,3 @@ function Postcard({ place: id, neu, name, outfit, onClose, onHai }) {
     </div>
   );
 }
-
-// --- Startseite ---
-
-/** Der eigene Hai auf der Startseite, oder der Weg zum Adoptieren. */
-export function HaiCard({ hai, onOpen }) {
-  return (
-    <button className="hai-card" id="hai-card" onClick={onOpen}>
-      <Svg className="hai-card-pic" html={sharkSvg(hai.mood === 'weg' ? 'traurig' : hai.mood, '', hai.outfit ?? {})} />
-      <span className="hai-card-text">
-        <span className="hai-card-name">{hai.name}</span>
-        <span className="hai-card-with">
-          Mit {hai.partner.name}
-          {hai.level ? (
-            <>
-              , Stufe <span className="num">{hai.level}</span>
-            </>
-          ) : null}
-        </span>
-        <span className={`hai-card-status ${hai.mood === 'traurig' || hai.mood === 'weg' ? 'urgent' : ''}`}>{hai.status}</span>
-      </span>
-      <span className="hai-card-bars" aria-hidden="true">
-        {['essen', 'trinken', 'sauber', 'energie', 'spass'].map((k) => (
-          <span key={k} className={(hai.need[k] ?? 100) < 30 ? 'low' : ''}>
-            <span style={{ transform: `scaleY(${Math.max(0.04, (hai.need[k] ?? 100) / 100)})` }} />
-          </span>
-        ))}
-      </span>
-    </button>
-  );
-}

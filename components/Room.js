@@ -7,6 +7,7 @@ import Reactions, { Mark, ReactionDock, useReactions } from './Reactions';
 import Screen from './Screen';
 import { createLive, relay } from './live';
 import { countWord } from './Home';
+import { Fit, PlakatOffen, Wand, mitPunkten, plakatBreite } from './Plakatwand';
 import { getSupabase } from '@/lib/supabase-browser';
 import { playerColor } from '@/lib/colors';
 
@@ -189,11 +190,14 @@ export default function Room({ code, user, goHome, showToast, onUnauthorized }) 
 
   return (
     <>
-      <div className="room">
+      <div className={`room ${snap.game ? '' : 'room-lobby breit'}`}>
         <aside className="side">
           {back}
-          {snap.group && <h1 className="room-name">{snap.group.name}</h1>}
-          <p className="board-caption">Gewonnene Spiele</p>
+          {snap.group && (
+            <Fit as="h1" className="room-name" max="var(--name-max)">
+              {snap.group.name}
+            </Fit>
+          )}
           <Scoreboard snap={snap} online={online} recent={recent} />
           {snap.screen && snap.game && (
             <p className="board-screen" id="board-screen">
@@ -204,32 +208,30 @@ export default function Room({ code, user, goHome, showToast, onUnauthorized }) 
           <ReactionDock reactions={reactions} />
         </aside>
 
-        <div>
-          {snap.game ? (
-            <div id="game-wrap">
-              <div className="game-head">
-                <h2 className="section-title">{snap.game.name}</h2>
-                <button id="to-lobby" className="link" onClick={() => send({ t: 'lobby' })}>
-                  Anderes Spiel
-                </button>
-              </div>
-              {snap.game.result && <Result result={snap.game.result} players={players} send={send} late={lateResult} />}
-              <GameView
-                game={snap.game}
-                players={players}
-                me={snap.me}
-                room={code}
-                now={now}
-                onAction={onAction}
-                onRefresh={refresh}
-                live={live}
-                screen={snap.screen?.mode === 'spiel' ? snap.screen : null}
-              />
+        {snap.game ? (
+          <div id="game-wrap">
+            <div className="game-head">
+              <h2 className="game-title">{snap.game.name}</h2>
+              <button id="to-lobby" className="link" onClick={() => send({ t: 'lobby' })}>
+                Anderes Spiel
+              </button>
             </div>
-          ) : (
-            <Lobby snap={snap} send={send} unfriend={unfriend} leave={leave} showToast={showToast} />
-          )}
-        </div>
+            {snap.game.result && <Result result={snap.game.result} players={players} send={send} late={lateResult} />}
+            <GameView
+              game={snap.game}
+              players={players}
+              me={snap.me}
+              room={code}
+              now={now}
+              onAction={onAction}
+              onRefresh={refresh}
+              live={live}
+              screen={snap.screen?.mode === 'spiel' ? snap.screen : null}
+            />
+          </div>
+        ) : (
+          <Lobby snap={snap} send={send} unfriend={unfriend} leave={leave} showToast={showToast} />
+        )}
       </div>
       <Reactions reactions={reactions} />
       <ConnectionNote show={!connected} />
@@ -237,29 +239,38 @@ export default function Room({ code, user, goHome, showToast, onUnauthorized }) 
   );
 }
 
-// Anzeigetafel: Namen und Punkte in den Spielerfarben.
+// Anzeigetafel: Namen und gewonnene Spiele in den Spielerfarben, in der Plakatschrift. Zu zweit am Handy eine
+// Zeile über die ganze Breite (ANNA 7:5 BEN), sonst eine Zeile pro Person. Die Größe folgt aus der Länge der
+// Namen (--zeile, --reihe, siehe Fit in Plakatwand.js). Unter jedem Namen eine feste Zeile: du, Reaktion, Abwesenheit.
 function Scoreboard({ snap, online, recent = {} }) {
+  const { players } = snap;
+  const duel = players.length === 2;
+  const breite = players.map((p) => [plakatBreite(p.name), plakatBreite(String(p.score))]);
+  const zeile = breite.reduce((a, [n, s]) => a + n + s, 0) + 1.25;
+  const reihe = Math.max(...breite.map(([n, s]) => n + Math.max(s, 0.9))) + 0.3;
+  const dots = players.some((p) => mitPunkten(p.name));
   return (
-    <div className={`scoreboard ${snap.players.length > 2 ? 'many' : ''}`} aria-label="Punktestand">
-      {snap.players.map((p) => {
-        const away = online && !online.has(p.id);
-        return (
-          <div className="team" key={p.id}>
-            <div>
-              <div className="team-name">
-                <span className="marker" style={{ color: playerColor(snap.players, p.id) }} aria-hidden="true" />
-                <span className="team-label">{p.name}</span>
-                {p.id === snap.me && <small>du</small>}
+    <div className="scoreboard-box">
+      <ul
+        className={`scoreboard ${duel ? 'duel' : 'many'} ${dots ? 'dots' : ''}`}
+        aria-label="Gewonnene Spiele"
+        style={{ '--zeile': zeile.toFixed(2), '--reihe': reihe.toFixed(2) }}
+      >
+        {players.map((p) => {
+          const away = online && !online.has(p.id);
+          return (
+            <li className="team" key={p.id} style={{ '--c': playerColor(players, p.id) }}>
+              <span className="team-name">{p.name}</span>
+              <span className="team-score">{p.score}</span>
+              <span className="team-note">
+                {p.id === snap.me && <span>du</span>}
+                {away && <span>gerade nicht da</span>}
                 {recent[p.id] && <Mark id={recent[p.id].face} key={recent[p.id].key} className="team-react" />}
-              </div>
-              {away && <span className="team-away">gerade nicht da</span>}
-            </div>
-            <div className="team-score" style={{ color: playerColor(snap.players, p.id) }}>
-              {p.score}
-            </div>
-          </div>
-        );
-      })}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -268,8 +279,8 @@ function Scoreboard({ snap, online, recent = {} }) {
 function Result({ result, players, send, late }) {
   const single = result.winners?.length === 1 ? result.winners[0] : null;
   return (
-    <div id="result" className={`result ${late ? 'late' : ''}`}>
-      <p className="result-text" style={{ color: single ? playerColor(players, single) : 'var(--ink)' }}>
+    <div id="result" className={`result ${late ? 'late' : ''}`} style={{ '--c': single ? playerColor(players, single) : 'var(--ink)' }}>
+      <p className="result-text">
         {result.text ?? 'Spiel vorbei.'}
       </p>
       <div className="row result-actions">
@@ -284,78 +295,81 @@ function Result({ result, players, send, late }) {
   );
 }
 
+// Ohne Spiel: die Plakatwand, daneben (am Handy darunter) Verlauf und Einstellungen des Zimmers
 function Lobby({ snap, send, unfriend, leave, showToast }) {
   const n = snap.players.length; // wer mitspielt (ohne Bildschirm)
-  const [open, setOpen] = useState(null); // Spiel mit Optionen, das gerade eingestellt wird
+  const [open, setOpen] = useState(null); // geöffnetes Plakat: { id, from }
   const [edit, setEdit] = useState(null); // Gruppe: 'add' | 'rename' | null
+  const [values, setValues] = useState({});
   const members = snap.players.length + (snap.screen ? 1 : 0);
+  const games = useMemo(
+    () =>
+      snap.games.map((g) => {
+        const [min, max] = g.players;
+        return { ...g, sperre: n < min ? `Braucht ${countWord(min)} Spieler` : n > max ? `Höchstens ${countWord(max)} Spieler` : null };
+      }),
+    [snap.games, n],
+  );
+  const verlauf = (snap.history ?? []).map((r) => r.game_id).join(' ');
+  const recent = useMemo(() => [...new Set(verlauf.split(' '))].filter(Boolean).slice(0, 4), [verlauf]);
+  const game = open && games.find((g) => g.id === open.id && !g.sperre);
+  const last = game && snap.history?.find((r) => r.game_id === game.id);
+
+  const openGame = (id, from) => {
+    const g = games.find((x) => x.id === id);
+    const before = snap.lastOptions?.[id];
+    // Einstellungen (meta.options des Spiels), vorbelegt mit der letzten Wahl in diesem Zimmer
+    setValues(
+      Object.fromEntries((g.options ?? []).map((o) => [o.id, o.choices.some((c) => c.value === before?.[o.id]) ? before[o.id] : o.choices[0].value])),
+    );
+    setOpen({ id, from });
+  };
+
   return (
     <div id="lobby">
-      {snap.group && members >= 3 && <ScreenPick snap={snap} send={send} />}
-      <h2 className="section-title">Spiele</h2>
-      <ul className="game-list">
-        {snap.games.map((g) => {
-          const [min, max] = g.players;
-          const fits = n >= min && n <= max;
-          const count = min === max ? `${countWord(min)} Spieler` : `${countWord(min)} bis ${countWord(max)} Spieler`;
-          const options = g.options?.length > 0;
-          return (
-            <li key={g.id}>
-              <button
-                className="game-row"
-                data-game={g.id}
-                disabled={!fits}
-                aria-expanded={options ? open === g.id : undefined}
-                onClick={() =>
-                  options ? setOpen(open === g.id ? null : g.id) : send({ t: 'choose', game: g.id })
-                }
-              >
-                <span className="game-name">{g.name}</span>
-                <span className="game-desc">{g.description}</span>
-                <span className="game-meta">
-                  {fits ? count : n < min ? `braucht ${countWord(min)} Spieler` : `höchstens ${countWord(max)}`}
-                </span>
-              </button>
-              {options && open === g.id && fits && (
-                <GameOptions
-                  game={g}
-                  initial={snap.lastOptions?.[g.id]}
-                  onStart={(chosen) => send({ t: 'choose', game: g.id, options: chosen })}
-                />
+      <Wand games={games} recent={recent} onOpen={openGame} />
+      {game && (
+        <PlakatOffen
+          game={game}
+          from={open.from}
+          onClose={() => setOpen(null)}
+          onStart={() => send({ t: 'choose', game: game.id, options: values })}
+          fuss={last?.text ? `Zuletzt: ${last.text}` : null}
+        >
+          {game.options?.map((o) => (
+            <Options key={o.id} name={`${game.id}-${o.id}`} option={o} value={values[o.id]} onChange={(v) => setValues((all) => ({ ...all, [o.id]: v }))} />
+          ))}
+        </PlakatOffen>
+      )}
+
+      <div className="lobby-mehr">
+        {snap.history?.length > 0 && <History items={snap.history} />}
+        {snap.group && members >= 3 && <ScreenPick snap={snap} send={send} />}
+
+        {edit === 'add' && <AddMember snap={snap} send={send} close={() => setEdit(null)} showToast={showToast} />}
+        {edit === 'rename' && <RenameGroup snap={snap} send={send} close={() => setEdit(null)} />}
+
+        <div className="room-foot">
+          {snap.group ? (
+            <>
+              {members < GROUP_MAX && (
+                <button className="link" id="group-add" aria-expanded={edit === 'add'} onClick={() => setEdit(edit === 'add' ? null : 'add')}>
+                  Freund dazuholen
+                </button>
               )}
-            </li>
-          );
-        })}
-      </ul>
-
-      {snap.history?.length > 0 && <History items={snap.history} />}
-
-      {edit === 'add' && <AddMember snap={snap} send={send} close={() => setEdit(null)} showToast={showToast} />}
-      {edit === 'rename' && <RenameGroup snap={snap} send={send} close={() => setEdit(null)} />}
-
-      <div className="room-foot">
-        {snap.group ? (
-          <>
-            {members < GROUP_MAX && (
-              <button className="link" id="group-add" aria-expanded={edit === 'add'} onClick={() => setEdit(edit === 'add' ? null : 'add')}>
-                Freund dazuholen
+              <button className="link" id="group-rename" aria-expanded={edit === 'rename'} onClick={() => setEdit(edit === 'rename' ? null : 'rename')}>
+                Umbenennen
               </button>
-            )}
-            <button className="link" id="group-rename" aria-expanded={edit === 'rename'} onClick={() => setEdit(edit === 'rename' ? null : 'rename')}>
-              Umbenennen
+              <button className="link" id="group-leave" onClick={leave}>
+                Gruppe verlassen
+              </button>
+            </>
+          ) : (
+            <button className="link" id="unfriend" onClick={unfriend}>
+              Freundschaft beenden
             </button>
-            <button className="link" id="group-leave" onClick={leave}>
-              Gruppe verlassen
-            </button>
-          </>
-        ) : (
-          <button className="link" id="unfriend" onClick={unfriend}>
-            Freundschaft beenden
-          </button>
-        )}
-        <span>
-          Neue Spiele kommen als Datei in den Ordner <code>games/</code>.
-        </span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -488,46 +502,20 @@ function RenameGroup({ snap, send, close }) {
   );
 }
 
-// Einstellungen vor dem Start (meta.options des Spiels), vorbelegt mit der letzten Wahl in diesem Zimmer.
-function GameOptions({ game, initial, onStart }) {
-  const [values, setValues] = useState(() =>
-    Object.fromEntries(
-      game.options.map((o) => [
-        o.id,
-        o.choices.some((c) => c.value === initial?.[o.id]) ? initial[o.id] : o.choices[0].value,
-      ]),
-    ),
-  );
+// Eine Einstellung vor dem Start als Reihe von Feldern, eins ist gewählt
+function Options({ name, option, value, onChange }) {
   return (
-    <form
-      className="game-options"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onStart(values);
-      }}
-    >
-      {game.options.map((o) => (
-        <fieldset key={o.id}>
-          <legend className="label">{o.label}</legend>
-          <div className="choices">
-            {o.choices.map((c) => (
-              <label key={String(c.value)} className="choice">
-                <input
-                  type="radio"
-                  name={`${game.id}-${o.id}`}
-                  checked={values[o.id] === c.value}
-                  onChange={() => setValues((v) => ({ ...v, [o.id]: c.value }))}
-                />
-                <span>{c.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-      <button className="btn primary" type="submit" data-start={game.id}>
-        Starten
-      </button>
-    </form>
+    <fieldset>
+      <legend className="label">{option.label}</legend>
+      <div className={`choices ${option.choices.length === 4 ? 'vier' : ''}`}>
+        {option.choices.map((c) => (
+          <label key={String(c.value)} className="choice">
+            <input type="radio" name={name} checked={value === c.value} onChange={() => onChange(c.value)} />
+            <span>{c.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
