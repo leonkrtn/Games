@@ -455,186 +455,105 @@ function word(n) {
 
 // ---------- Anzeige (nur im Browser) ----------
 
-const INK = '#141414';
-const PAL = {
-  ocker: '#b8801a', ockerTief: '#7a5a12',
-  rost: '#c0622b',
-  rot: '#b03a3a',
-  blau: '#3a6b98', blauTief: '#284c6e',
-  gruen: '#2e7d4f', gruenTief: '#1f5a38',
-  grau: '#6b6b66',
-};
+const INK = '#0c0c0c';
+const RED = '#dc1f0f';
+const PAPER = '#fff';
 const k2 = (n) => +n.toFixed(2);
 
-// --- Kartenbilder (viewBox 40 × 40) ---
+// --- Kartenbilder (viewBox 40 × 40), flach, ohne Kontur ---
 
-// Rosette mit zwei Bändern (Bonus)
+// Stern mit Zacken und langem Schweif (Bonus)
 function rosette() {
-  const pts = Array.from({ length: 24 }, (_, i) => {
-    const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
-    const r = i % 2 ? 11.2 : 13.4;
-    return `${k2(20 + Math.cos(a) * r)},${k2(17 + Math.sin(a) * r)}`;
+  const pts = Array.from({ length: 28 }, (_, i) => {
+    const a = (i / 28) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 ? 12.4 : 16.5;
+    return `${k2(20 + Math.cos(a) * r)},${k2(18 + Math.sin(a) * r)}`;
   }).join(' ');
-  return `<g stroke="${INK}" stroke-width="1.5" stroke-linejoin="round">
-      <path d="M13 24 L9.5 37 L13.6 34.6 L16.2 38.4 L19 26 Z" fill="${PAL.rost}"/>
-      <path d="M27 24 L30.5 37 L26.4 34.6 L23.8 38.4 L21 26 Z" fill="${PAL.rost}"/>
-    </g>
-    <polygon points="${pts}" fill="${PAL.ocker}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-    <circle cx="20" cy="17" r="8" fill="#fff" stroke="${INK}" stroke-width="1.2"/>
-    <circle cx="20" cy="17" r="6.2" fill="none" stroke="${PAL.ocker}" stroke-width=".9" stroke-dasharray="1.2 1.2"/>
-    <path d="M20 12.4 L21.4 15.6 L24.8 15.9 L22.2 18.1 L23 21.4 L20 19.6 L17 21.4 L17.8 18.1 L15.2 15.9 L18.6 15.6 Z" fill="${PAL.ocker}" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>`;
+  return `<polygon points="${pts}" fill="${RED}"/>
+    <path d="M20 8.5 L22.8 14.4 L29 15.2 L24.5 19.6 L25.6 26 L20 22.9 L14.4 26 L15.5 19.6 L11 15.2 L17.2 14.4 Z" fill="${PAPER}"/>`;
 }
 
-// Zwei Würfel übereinander, schräg (×2)
+// Zwei Würfel, schräg übereinander (×2)
 function twoDice() {
-  const face = (x, y, rot, fill) => `<g transform="rotate(${rot} ${x + 8} ${y + 8})">
-      <rect x="${x}" y="${y}" width="16" height="16" rx="3.4" fill="${fill}" stroke="${INK}" stroke-width="1.6"/>
-      <circle cx="${x + 4.5}" cy="${y + 4.5}" r="1.6" fill="${fill === '#fff' ? INK : '#fff'}"/>
-      <circle cx="${x + 11.5}" cy="${y + 11.5}" r="1.6" fill="${fill === '#fff' ? INK : '#fff'}"/>
+  const face = (x, y, rot, fill, dot) => `<g transform="rotate(${rot} ${x + 9} ${y + 9})">
+      <path d="M${x} ${y} h18 v18 h-18 Z" fill="${fill}"/>
+      ${[4.5, 9, 13.5].map((d) => `<circle cx="${x + d}" cy="${y + d}" r="2" fill="${dot}"/>`).join('')}
     </g>`;
-  return `${face(6, 15, -14, '#fff')}${face(17, 8, 12, PAL.blau)}`;
+  return `${face(3, 17, -14, PAPER, INK)}${face(18, 5, 12, RED, PAPER)}`;
 }
 
-// Stoppschild an der Stange
+// Stoppschild
 function stopSign() {
   const oct = (r) => Array.from({ length: 8 }, (_, i) => {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    return `${k2(20 + Math.cos(a) * r)},${k2(16 + Math.sin(a) * r)}`;
+    return `${k2(20 + Math.cos(a) * r)},${k2(20 + Math.sin(a) * r)}`;
   }).join(' ');
-  return `<rect x="18.6" y="27" width="2.8" height="12" fill="${PAL.grau}" stroke="${INK}" stroke-width="1.2"/>
-    <polygon points="${oct(15)}" fill="${PAL.rot}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-    <polygon points="${oct(12.7)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>
-    <text x="20" y="19" text-anchor="middle" fill="#fff" style="font:800 7.2px var(--font-display);letter-spacing:.3px">STOP</text>`;
+  return `<polygon points="${oct(20)}" fill="${PAPER}"/><path d="M8 15 H32 V25 H8 Z" fill="${RED}"/>`;
 }
 
-// Feuerwerk: großer Stern, kleiner Stern, Leuchtspur von unten
-function burst(cx, cy, n, r0, r1, r2, colors, w) {
+// Feuerwerk: ein großer und ein kleiner Stern aus Keilen
+function burst(cx, cy, n, r0, r1, r2, colors) {
   return Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2 - Math.PI / 2;
     const r = i % 2 ? r2 : r1;
-    const c = colors[i % colors.length];
-    const p = (rr) => `${k2(cx + Math.cos(a) * rr)} ${k2(cy + Math.sin(a) * rr)}`;
-    return `<path d="M${p(r0)} L${p(r)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><circle cx="${k2(cx + Math.cos(a) * (r + w * 1.4))}" cy="${k2(cy + Math.sin(a) * (r + w * 1.4))}" r="${k2(w * (i % 2 ? 0.5 : 0.75))}" fill="${c}"/>`;
+    const p = (rr, da) => `${k2(cx + Math.cos(a + da) * rr)} ${k2(cy + Math.sin(a + da) * rr)}`;
+    return `<path d="M${p(r0, 0)} L${p(r, -0.13)} L${p(r, 0.13)} Z" fill="${colors[i % colors.length]}"/>`;
   }).join('');
 }
 function firework() {
-  return `<path d="M12 39 C13 33 13 26 17.5 19" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>
-    <circle cx="12.6" cy="34" r=".8" fill="${PAL.ocker}"/><circle cx="14.6" cy="28" r=".7" fill="${PAL.rost}"/>
-    <g class="tt-art-burst">${burst(19, 15, 14, 3.6, 13, 9.5, [PAL.rost, PAL.ocker], 1.9)}</g>
-    <circle cx="19" cy="15" r="3.2" fill="${PAL.rost}" stroke="${INK}" stroke-width="1.3"/>
-    <g class="tt-art-burst2">${burst(32.5, 30.5, 10, 1.8, 5.6, 4, [PAL.ocker], 1.2)}</g>
-    <circle cx="32.5" cy="30.5" r="1.6" fill="${PAL.ocker}" stroke="${INK}" stroke-width="1"/>`;
+  return `<g class="tt-art-burst">${burst(18, 16, 16, 3, 18, 12, [RED, PAPER])}</g>
+    <g class="tt-art-burst2">${burst(33, 33, 10, 1.5, 8, 5.5, [PAPER, RED])}</g>`;
 }
 
-// Straße: Weg, der sich nach hinten verengt, mit Mittelstreifen und sechs Meilensteinen
+// Straße: schwarze Bahn, die sich nach hinten verengt, mit Mittelstreifen
 function street() {
-  const stones = [[6.5, 31.5], [33.5, 31.5], [11.5, 22.5], [32, 21], [12.5, 12], [26.5, 11]];
-  return `<path d="M5 38 C10 30 23 30 21.5 22 C20.5 16 14 15 17.5 6 L22.5 6 C20 15 27.5 16 28.5 22 C30.5 31 22 31 35 38 Z" fill="${PAL.grau}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M20 37 C21 31 25 30 25 22 C25 16 19.5 15 20 6.6" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2.2 2" stroke-linecap="round"/>
-    ${stones.map(([x, y]) => `<g transform="translate(${x} ${y})">
-      <rect x="-2.3" y="-2.3" width="4.6" height="4.6" rx="1" fill="#fff" stroke="${INK}" stroke-width="1"/>
-      <circle r=".75" fill="${PAL.gruen}"/>
-    </g>`).join('')}`;
+  return `<path d="M2 40 L15 2 H25 L38 40 Z" fill="${INK}"/>
+    <path d="M18.4 40 L18.8 31 H21.2 L21.6 40 Z M18.9 26 L19.1 19 H20.9 L21.1 26 Z M19.2 15 L19.3 10 H20.7 L20.8 15 Z" fill="${PAPER}"/>`;
 }
 
-// Plus/Minus: Waage, die zur Plus-Seite kippt (die Schalen hängen senkrecht an den Balkenenden)
+// Plus und Minus als Block
 function balance() {
-  const tilt = (-12 * Math.PI) / 180;
-  const end = (dx) => [20 + dx * Math.cos(tilt), 11 + dx * Math.sin(tilt)];
-  const pan = ([x, y], fill, sign) => {
-    const b = y + 10;
-    return `<path d="M${k2(x)} ${k2(y)} L${k2(x - 4.6)} ${k2(b)} M${k2(x)} ${k2(y)} L${k2(x + 4.6)} ${k2(b)}" stroke="${INK}" stroke-width=".9"/>
-      ${sign}
-      <path d="M${k2(x - 6)} ${k2(b)} Q${k2(x)} ${k2(b + 6.4)} ${k2(x + 6)} ${k2(b)} Z" fill="${fill}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;
-  };
-  const L = end(-13);
-  const R = end(13);
-  const plus = `<path d="M${k2(L[0])} ${k2(L[1] + 4.6)} L${k2(L[0])} ${k2(L[1] + 10.4)} M${k2(L[0] - 2.9)} ${k2(L[1] + 7.5)} L${k2(L[0] + 2.9)} ${k2(L[1] + 7.5)}" stroke="${PAL.ockerTief}" stroke-width="2" stroke-linecap="round"/>`;
-  const minus = `<path d="M${k2(R[0] - 2.7)} ${k2(R[1] + 8.4)} L${k2(R[0] + 2.7)} ${k2(R[1] + 8.4)}" stroke="${PAL.blauTief}" stroke-width="2" stroke-linecap="round"/>`;
-  return `<path d="M13.5 38.5 L26.5 38.5 L23.5 35 L16.5 35 Z" fill="${PAL.grau}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>
-    <rect x="18.8" y="11" width="2.4" height="24" fill="${PAL.grau}" stroke="${INK}" stroke-width="1.2"/>
-    ${pan(L, PAL.ocker, plus)}${pan(R, PAL.blau, minus)}
-    <path d="M${k2(end(-14.5)[0])} ${k2(end(-14.5)[1])} L${k2(end(14.5)[0])} ${k2(end(14.5)[1])}" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="20" cy="11" r="2.1" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
+  return `<path d="M8 4 H15 V10.5 H21.5 V17.5 H15 V24 H8 V17.5 H1.5 V10.5 H8 Z" fill="${INK}"/><path d="M19 27 H38 V34 H19 Z" fill="${RED}"/>`;
 }
 
-// Vierblättriges Kleeblatt
+// Vierblättriges Kleeblatt, eckig
 function clover() {
-  const leaf = (rot) => `<g transform="rotate(${rot} 20 18)"><path d="M20 18 C16.5 15 12 11.5 13.4 7.6 C14.6 4.4 18.6 4.6 20 7.8 C21.4 4.6 25.4 4.4 26.6 7.6 C28 11.5 23.5 15 20 18 Z" fill="${PAL.gruen}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M20 17 L20 9.5" stroke="${PAL.gruenTief}" stroke-width=".9" stroke-linecap="round"/></g>`;
-  return `<path d="M20 19 C21 26 24 31 29 36.5" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>
-    <path d="M20 19 C21 26 24 31 29 36.5" fill="none" stroke="${PAL.gruen}" stroke-width="1.8" stroke-linecap="round"/>
-    ${[0, 90, 180, 270].map((r) => leaf(r + 8)).join('')}
-    <circle cx="20" cy="18" r="1.4" fill="${PAL.gruenTief}"/>`;
+  const leaf = (rot) => `<path transform="rotate(${rot} 20 17)" d="M20 16.5 L11.5 8 V2.5 H17 L20 5.5 L23 2.5 H28.5 V8 Z" fill="${PAPER}"/>`;
+  return `<path d="M20 17 L23 16 L32 38 H27 Z" fill="${INK}"/>${[45, 135, 225, 315].map(leaf).join('')}<path d="M17 14 H23 V20 H17 Z" fill="${INK}"/>`;
 }
 
 const ART = { bonus: rosette, x2: twoDice, stop: stopSign, feuer: firework, strasse: street, pm: balance, klee: clover };
 const kindOf = (c) => (c in BONUS ? 'bonus' : c);
+// Grund, Schrift, Name
 const LOOK = {
-  bonus: [PAL.ocker, 'BONUS'],
-  x2: [PAL.blau, 'MAL ZWEI'],
-  stop: [PAL.rot, 'STOP'],
-  feuer: [PAL.rost, 'FEUERWERK'],
-  strasse: [PAL.gruen, 'STRASSE'],
-  pm: [PAL.ocker, 'PLUS/MINUS'],
-  klee: [PAL.gruen, 'KLEEBLATT'],
+  bonus: [PAPER, INK, 'BONUS'],
+  x2: [INK, PAPER, 'MAL ZWEI'],
+  stop: [RED, PAPER, 'STOP'],
+  feuer: [INK, PAPER, 'FEUERWERK'],
+  strasse: [PAPER, INK, 'STRASSE'],
+  pm: [PAPER, INK, 'PLUS/MINUS'],
+  klee: [RED, PAPER, 'KLEEBLATT'],
 };
 
-// Vorderseite 60 × 90: Rahmen, Farbfläche, Bild, große Zahl, Name unten
+// Vorderseite 60 × 90: volle Fläche im weißen Rand, Bild, große Zahl, Name unten
 function faceSVG(card) {
   const kind = kindOf(card);
-  const [color, label] = LOOK[kind];
-  const big = kind === 'bonus' ? card.slice(1) : kind === 'x2' ? '×2' : kind === 'pm' ? '±1000' : '';
-  const art = `<g class="tt-art" transform="translate(${big ? 15 : 10} ${big ? 9 : 17}) scale(${big ? 0.75 : 1})">${ART[kind]()}</g>`;
-  const long = label.length > 8;
+  const [ground, ink, label] = LOOK[kind];
+  const big = kind === 'bonus' ? card.slice(1) : kind === 'x2' ? '×2' : kind === 'pm' ? '1000' : '';
+  const art = `<g class="tt-art" transform="translate(${big ? 14 : 9} ${big ? 8 : 13}) scale(${big ? 0.8 : 1.05})">${ART[kind]()}</g>`;
   return `<svg viewBox="0 0 60 90" aria-hidden="true">
-    <rect x=".8" y=".8" width="58.4" height="88.4" rx="4" fill="#fff" stroke="${INK}" stroke-width="1.6"/>
-    <rect x="4" y="4" width="52" height="82" rx="2" fill="${color}" fill-opacity=".1" stroke="${color}" stroke-width=".8"/>
+    <path d="M0 0 H60 V90 H0 Z" fill="${PAPER}"/><path d="M3 3 H57 V87 H3 Z" fill="${ground}"/>
     ${art}
-    ${big ? `<text x="30" y="${kind === 'pm' ? 57 : 59}" text-anchor="middle" fill="${INK}" style="font:800 ${kind === 'pm' ? 15 : 20}px var(--font-display)">${big}</text>` : ''}
-    <path d="M10 70.5 L50 70.5" stroke="${color}" stroke-width=".8"/>
-    <text x="30" y="79.5" text-anchor="middle" fill="${INK}" style="font:800 ${long ? 6.6 : 7.4}px var(--font-display);letter-spacing:${long ? 0.2 : 0.6}px">${label}</text>
+    ${big ? `<text x="30" y="67" text-anchor="middle" fill="${ink}" style="font:400 26px var(--font-display)">${big}</text>` : ''}
+    <text x="30" y="${big ? 81 : 79}" text-anchor="middle" fill="${ink}" style="font:400 ${big ? 9 : 11}px var(--font-display)">${label}</text>
   </svg>`;
 }
 
-// Linie auf ein Rechteck zuschneiden (Liang-Barsky), statt clipPath mit id
-function clipLine(x0, y0, x1, y1, [l, tp, r, b]) {
-  let t0 = 0;
-  let t1 = 1;
-  const dx = x1 - x0;
-  const dy = y1 - y0;
-  for (const [p, q] of [[-dx, x0 - l], [dx, r - x0], [-dy, y0 - tp], [dy, b - y0]]) {
-    if (p === 0) {
-      if (q < 0) return null;
-      continue;
-    }
-    const u = q / p;
-    if (p < 0) {
-      if (u > t1) return null;
-      if (u > t0) t0 = u;
-    } else {
-      if (u < t0) return null;
-      if (u < t1) t1 = u;
-    }
-  }
-  return `M${k2(x0 + t0 * dx)} ${k2(y0 + t0 * dy)} L${k2(x0 + t1 * dx)} ${k2(y0 + t1 * dy)}`;
-}
-
-// Rückseite: Rauten, in der Mitte ein Würfel mit fünf Augen im Kreis
+// Rückseite: schwarzer Block im weißen Rand mit rotem T
 function backSVG() {
-  const box = [4, 4, 56, 86];
-  const lines = [];
-  for (let i = -90; i <= 150; i += 7) lines.push(clipLine(i, 4, i + 82, 86, box), clipLine(i + 82, 4, i, 86, box));
   return `<svg viewBox="0 0 60 90" aria-hidden="true">
-    <rect x=".8" y=".8" width="58.4" height="88.4" rx="4" fill="#fff" stroke="${INK}" stroke-width="1.6"/>
-    <rect x="4" y="4" width="52" height="82" rx="2" fill="${PAL.rost}"/>
-    <path d="${lines.filter(Boolean).join(' ')}" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
-    <circle cx="30" cy="45" r="15" fill="#fff" stroke="${INK}" stroke-width="1.6"/>
-    <circle cx="30" cy="45" r="12.6" fill="none" stroke="${PAL.rost}" stroke-width=".8"/>
-    <g transform="rotate(-10 30 45)">
-      <rect x="22.5" y="37.5" width="15" height="15" rx="3.2" fill="#fff" stroke="${INK}" stroke-width="1.5"/>
-      ${[[26, 41], [34, 41], [30, 45], [26, 49], [34, 49]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${INK}"/>`).join('')}
-    </g>
+    <path d="M0 0 H60 V90 H0 Z" fill="${PAPER}"/><path d="M4 4 H56 V86 H4 Z" fill="${INK}"/>
+    <path d="M10 26 H50 V38 H37 V76 H23 V38 H10 Z" fill="${RED}"/>
   </svg>`;
 }
 
@@ -655,8 +574,8 @@ const SHOW = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: 
 const CUBE = `<i class="tt-core"></i><i class="tt-core tt-core-x"></i><i class="tt-core tt-core-y"></i>${Object.keys(PIPS)
   .map((n) => `<span class="tt-pipface" style="transform:${FACE3D[n]} translateZ(var(--h))"><svg viewBox="0 0 30 30" aria-hidden="true">${PIPS[n]
     .map((p) => (n === '1'
-      ? `<circle cx="15" cy="15" r="4.1" fill="${PAL.rost}"/>`
-      : `<circle cx="${8 + (p % 3) * 7}" cy="${8 + Math.floor(p / 3) * 7}" r="2.75"/>`))
+      ? `<circle cx="15" cy="15" r="5" fill="${RED}"/>`
+      : `<circle cx="${8 + (p % 3) * 7}" cy="${8 + Math.floor(p / 3) * 7}" r="3.1"/>`))
     .join('')}</svg></span>`)
   .join('')}`;
 
@@ -819,7 +738,7 @@ function build(el, s, game) {
   const tv = Boolean(game.tv);
   const rows = s.players
     .map((p) => `<div class="tt-row" data-id="${game.esc(p.id)}" style="--pc:${game.color(p.id)}">
-        <span class="tt-name">${marker(game, p.id)}<span class="tt-name-text">${nm(game, p.id)}</span></span>
+        <span class="tt-name"><span class="tt-name-text">${nm(game, p.id)}</span></span>
         <b class="tt-total num">0</b>
         <span class="tt-track" aria-hidden="true"><i class="tt-pend"></i><i class="tt-fill"></i></span>
       </div>`)
@@ -837,7 +756,7 @@ function build(el, s, game) {
         <p class="status tt-status"></p>
       </div>
     </div>
-    <div class="tt-table">
+    <div class="tt-feld buehne rot"><div class="tt-table">
       <div class="tt-cards">
         <div class="tt-pile tt-piles">
           <button type="button" class="tt-deck" data-action="karte" aria-label="Karte aufdecken" disabled>
@@ -867,7 +786,7 @@ function build(el, s, game) {
     <div class="tt-bar">
       <button type="button" class="btn primary tt-main"></button>
       <button type="button" class="btn tt-alt"></button>
-    </div>
+    </div></div>
     ${tv ? '' : rulesHTML(s)}
   </div>`;
   return el.firstElementChild;
@@ -1431,67 +1350,67 @@ function rulesHTML(s) {
 }
 
 export const style = `
-  .tt { position: relative; display: grid; gap: 14px; width: 100%; max-width: 560px; --d: 44px; --cw: 70px; --pw: 32px; }
+  .tt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; max-width: 560px; --d: 46px; --cw: 74px; --pw: 36px; }
+  .tt-feld { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
-  /* ---------- Punkte auf dem Weg zum Ziel ---------- */
+  /* ---------- Punkte: ein Feld pro Person; der weiße Streifen läuft zum Ziel, blass die Punkte im Zug ---------- */
   .tt-left { display: contents; }
-  .tt-board { display: grid; gap: 8px 16px; padding-top: 12px; border-top: 2px solid var(--line); }
-  .tt.many .tt-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tt-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 3px 10px; padding: 4px 6px 6px; margin: 0 -6px; border-radius: var(--radius); transition: background-color 260ms ease-out; }
-  .tt-row.is-turn { background: color-mix(in srgb, var(--pc) 10%, white); }
-  .tt-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-weight: 700; }
-  .tt-name-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .tt-total { min-width: 2.6em; color: var(--pc); font: 800 var(--t-xl) / .9 var(--font-display); text-align: right; }
+  .tt-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  .tt.many .tt-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tt-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; padding: 2px 10px 12px; background: var(--pc); color: #fff; transition: opacity 300ms; }
+  .tt-name { flex: 1; min-width: 0; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  .tt-name-text { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tt-total { flex: none; min-width: 1em; font: var(--fett) var(--t-2xl) / 1.3 var(--font-display); text-align: right; }
+  .tt.many .tt-row { padding-inline: 7px; gap: 4px; }
+  .tt.many .tt-name { font-size: var(--t-base); line-height: 1.8; }
   .tt.many .tt-total { font-size: var(--t-lg); }
-  .tt.many .tt-name { font-size: var(--t-sm); }
-  .tt-track { grid-column: 1 / -1; position: relative; height: 6px; overflow: hidden; border-radius: var(--radius); background: var(--hairline); }
+  .tt-track { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 5px; overflow: hidden; background: rgba(255, 255, 255, .22); }
+  .tt.many .tt-track { left: 7px; right: 7px; }
   .tt-track i { position: absolute; inset: 0; transform-origin: left; transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
-  .tt-fill { background: var(--pc); }
-  .tt-pend { background: color-mix(in srgb, var(--pc) 35%, white); }
+  .tt-fill { background: #fff; }
+  .tt-pend { background: rgba(255, 255, 255, .45); }
   .tt-row.plus .tt-total { animation: tt-bump 420ms cubic-bezier(.2,.8,.2,1); }
-  .tt-row.minus .tt-total { color: var(--bad); animation: tt-shake 420ms ease-in-out; }
+  .tt-row.minus .tt-total { animation: tt-shake 420ms ease-in-out; }
   @keyframes tt-bump { 40% { transform: scale(1.18); } }
   @keyframes tt-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-  .tt-row.lose { opacity: .45; }
-  .tt-row.win .tt-name-text { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--pc); }
-  .tt-goal { grid-column: 1 / -1; color: var(--muted); font-size: var(--t-sm); }
+  .tt-row.lose { opacity: .4; }
+  .tt-goal { grid-column: 1 / -1; margin-top: 5px; font-size: var(--t-sm); font-weight: 700; }
 
   /* ---------- Status und Zeit ---------- */
-  .tt-head { display: grid; gap: 6px; }
-  .tt-status { min-height: 2.6em; line-height: 1.3; }
+  .tt-head { display: grid; gap: 8px; }
+  #game .tt .tt-status { min-height: calc(3.45em + 20px); padding-block: 10px; }
   .tt-timer { display: flex; align-items: center; gap: 12px; }
   .tt-timer.off { visibility: hidden; }
-  .tt-timer-num { min-width: 2.2em; font-size: var(--t-md); line-height: 1; text-align: right; }
-  .tt-timer-bar { flex: 1; height: 3px; overflow: hidden; background: var(--hairline); }
+  .tt-timer-num { min-width: 2.2em; padding: 0 .3em; background: #0c0c0c; color: #fff; font-size: var(--t-lg); line-height: 1.5; text-align: center; }
+  .tt-timer-bar { flex: 1; height: 10px; overflow: hidden; background: var(--hairline); }
   .tt-timer-bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 250ms linear; }
-  .tt-timer.late .tt-timer-num { color: var(--bad); }
-  .tt-timer.late .tt-timer-bar i { background: var(--bad); }
+  .tt-timer.late .tt-timer-num, .tt-timer.late .tt-timer-bar i { background: var(--p1); }
 
   /* ---------- Tisch: Stapel, Karte, Punkte im Zug ---------- */
-  .tt-table { display: grid; gap: 10px; padding: 12px 0 10px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
-  .tt-cards { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: end; gap: 10px; }
-  .tt-pile { display: grid; justify-items: center; gap: 4px; }
-  .tt-deck { appearance: none; -webkit-appearance: none; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: default; border-radius: var(--radius-m); }
+  .tt-table { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tt-cards { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: end; gap: 12px; }
+  .tt-pile { display: grid; justify-items: center; gap: 5px; }
+  .tt-deck { appearance: none; -webkit-appearance: none; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: default; }
   .tt-deck.ready { cursor: pointer; }
   .tt-deck.ready:active .tt-stack { transform: scale(.96); }
   .tt-deck.ready .tt-stack > .tt-card:last-child { animation: tt-nudge 1400ms ease-in-out 600ms infinite; }
-  @keyframes tt-nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-4px) rotate(-3deg); } }
+  @keyframes tt-nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-5px) rotate(-3deg); } }
   .tt-stack { --w: var(--pw); position: relative; display: block; width: var(--pw); height: calc(var(--pw) * 1.5); transition: transform 120ms ease-out; }
   .tt-stack > .tt-card { position: absolute; left: 0; top: 0; }
-  .tt-deck .tt-stack > .tt-card:nth-child(1) { transform: translate(-3px, 3px); }
-  .tt-deck .tt-stack > .tt-card:nth-child(2) { transform: translate(-1.5px, 1.5px); }
-  .tt-count { color: var(--muted); font-size: 12px; white-space: nowrap; }
-  .tt-count b { color: var(--ink); font: 800 var(--t-sm) / 1 var(--font-display); }
-  .tt-empty { display: block; width: 100%; height: 100%; border: 1.5px dashed var(--hairline); border-radius: var(--radius-m); }
+  .tt-deck .tt-stack > .tt-card:nth-child(1) { transform: translate(-4px, 4px); }
+  .tt-deck .tt-stack > .tt-card:nth-child(2) { transform: translate(-2px, 2px); }
+  .tt-count { font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tt-count b { font: var(--fett) var(--t-sm) / 1 var(--font-display); }
+  .tt-empty { display: block; width: 100%; height: 100%; border: 3px solid rgba(255, 255, 255, .4); }
   .tt-slot { --w: var(--cw); width: var(--cw); height: calc(var(--cw) * 1.5); }
-  .tt-turn { display: grid; align-self: stretch; align-content: start; justify-items: end; gap: 2px; text-align: right; }
-  .tt-turn-label { color: var(--muted); font-size: var(--t-sm); }
-  .tt-turn-pts { color: var(--pc, var(--ink)); font: 800 var(--t-3xl) / .9 var(--font-display); text-align: right; }
-  .tt-turn-pts.lost { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 3px; }
-  .tt-turn-sub { min-height: 1.3em; color: var(--muted); font-size: var(--t-sm); white-space: nowrap; }
-  .tt-turn-sub b { color: var(--ink); font: 800 var(--t-md) / 1 var(--font-display); }
-  .tt-rule { min-height: 2.6em; line-height: 1.3; font-size: var(--t-sm); }
-  .tt-rule-name { font: 800 var(--t-base) / 1 var(--font-display); letter-spacing: .02em; }
+  .tt-turn { display: grid; align-self: stretch; align-content: start; justify-items: end; gap: 0; text-align: right; }
+  .tt-turn-label { font-size: var(--t-sm); font-weight: 700; }
+  .tt-turn-pts { font: var(--fett) var(--t-4xl) / 1.25 var(--font-display); text-align: right; }
+  .tt-turn-pts.lost { color: #0c0c0c; text-decoration: line-through; text-decoration-thickness: 5px; }
+  .tt-turn-sub { min-height: 1.5em; font-size: var(--t-sm); font-weight: 700; white-space: nowrap; }
+  .tt-turn-sub b { font: var(--fett) var(--t-lg) / 1 var(--font-display); }
+  .tt-rule { min-height: 3.9em; line-height: 1.3; font-size: var(--t-sm); }
+  .tt-rule-name { font: var(--fett) var(--t-md) / 1 var(--font-display); text-transform: uppercase; }
 
   /* ---------- Karten ---------- */
   .tt-card { position: relative; width: var(--w); height: calc(var(--w) * 1.5); perspective: 600px; }
@@ -1504,49 +1423,42 @@ export const style = `
 
   /* ---------- Würfeltisch: oben die herausgelegten, unten der Wurf ---------- */
   .tt-felt {
-    --lane: calc(var(--d) * .78 + 10px);
-    --table-y: calc(var(--lane) + var(--d) * .42);
+    --lane: calc(var(--d) * .78 + 12px);
+    --table-y: calc(var(--lane) + var(--d) * .46);
     position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-    height: calc(var(--table-y) + var(--d) * 1.18);
+    height: calc(var(--table-y) + var(--d) * 1.24);
   }
-  .tt-felt::before {
-    content: ''; position: absolute; left: 0; right: 0; top: var(--lane);
-    border-top: 1px dashed var(--hairline);
-  }
+  .tt-felt::before { content: ''; position: absolute; left: 0; right: 0; top: var(--lane); border-top: 3px solid #fff; }
   .tt-place, .tt-die { grid-row: 1; grid-column: var(--c); justify-self: center; align-self: start; }
-  .tt-place { width: calc(var(--d) * .78); height: calc(var(--d) * .78); margin-top: 3px; border: 1.5px dashed var(--hairline); border-radius: 22%; }
+  .tt-place { width: calc(var(--d) * .78); height: calc(var(--d) * .78); margin-top: 3px; background: rgba(0, 0, 0, .16); }
   .tt-die {
     --h: calc(var(--d) / 2); --ty: var(--table-y); --sc: 1; --jx: var(--hx, 0); --jy: var(--hy, 0); --rz: var(--hr, 0deg);
     appearance: none; -webkit-appearance: none; position: relative; z-index: 1;
-    width: var(--d); height: var(--d); margin: 0; padding: 0; border: 0; background: none; border-radius: 22%;
+    width: var(--d); height: var(--d); margin: 0; padding: 0; border: 0; background: none;
     perspective: 340px; cursor: default; color: inherit;
     transform: translate(calc(var(--jx) * var(--d)), calc(var(--ty) + var(--jy) * var(--d))) rotate(var(--rz)) scale(var(--sc));
     transform-origin: 50% 50%;
     transition: transform 440ms cubic-bezier(.6,0,.2,1), opacity 220ms ease-out;
   }
   .tt-die.kept { --ty: calc(var(--d) * -.11 + 3px); --sc: .78; --jx: 0; --jy: 0; --rz: 0deg; }
-  .tt-die.idle { opacity: .45; }
-  .tt-die.no { opacity: .4; }
+  .tt-die.idle { opacity: .5; }
+  .tt-die.no { opacity: .45; }
   .tt-die.can { cursor: pointer; }
-  .tt-die.can::after { content: ''; position: absolute; inset: -4px; border: 2px solid var(--ink); border-radius: 26%; opacity: .0; transition: opacity 160ms ease-out; }
-  .tt-die.can::after { opacity: .35; }
-  @media (hover: hover) { .tt-die.can:hover::after { opacity: .8; } }
+  .tt-die.can::after { content: ''; position: absolute; inset: -5px; border: 3px solid #fff; opacity: .55; transition: opacity 160ms ease-out; }
+  @media (hover: hover) { .tt-die.can:hover::after { opacity: 1; } }
   .tt-die.sel { --ty: calc(var(--table-y) - var(--d) * .26); }
-  .tt-die.sel::after { opacity: 1; border-color: var(--pc); border-width: 3px; }
+  .tt-die.sel::after { opacity: 1; border-color: #0c0c0c; border-width: 5px; }
   .tt-die.can:active .tt-lift { transform: scale(.94); }
   .tt-lift { display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 140ms ease-out; }
   .tt-cube { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
-  .tt-pipface {
-    position: absolute; inset: 0; display: block;
-    border: max(1.5px, calc(var(--d) * .034)) solid var(--ink); border-radius: 22%; background: #fffdf6;
-    backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  }
-  .tt-pipface svg { display: block; width: 100%; height: 100%; fill: var(--ink); }
-  .tt-core { position: absolute; inset: 2px; border-radius: 22%; background: var(--ink); visibility: hidden; }
+  .tt-pipface { position: absolute; inset: 0; display: block; background: #fff; box-shadow: inset 0 0 0 1px #d8d8d8, 0 0 0 2px var(--p1); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .tt-pipface svg { display: block; width: 100%; height: 100%; fill: #0c0c0c; }
+  .tt-core { position: absolute; inset: 1px; background: #d8d8d8; visibility: hidden; }
   .tt-die.rolling .tt-core { visibility: visible; }
   .tt-core-x { transform: rotateX(90deg); }
   .tt-core-y { transform: rotateY(90deg); }
-  .tt-die.dud .tt-pipface { border-color: var(--bad); }
+  .tt-die.dud .tt-pipface { background: #0c0c0c; box-shadow: none; }
+  .tt-die.dud .tt-pipface svg { fill: #fff; }
   .tt-die.dud .tt-lift { animation: tt-dud 420ms ease-in-out 60ms both; }
   @keyframes tt-dud { 25% { transform: translateX(-12%) rotate(-6deg); } 60% { transform: translateX(9%) rotate(5deg); } 100% { transform: none; } }
   .tt-felt.shaking .tt-die:not(.kept) .tt-lift { animation: tt-rattle 130ms ease-in-out infinite alternate; }
@@ -1555,52 +1467,55 @@ export const style = `
 
   /* Großer Schriftzug: TUTTO, Niete, Stop */
   .tt-banner { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; opacity: 0; pointer-events: none; }
-  .tt-banner-in { display: flex; padding: 0 .2em; background: var(--paper); color: var(--bc); font: 900 calc(var(--d) * 1.5) / 1 var(--font-display); letter-spacing: .04em; }
+  .tt-banner-in { display: flex; padding: 0 .16em; background: #fff; color: #0c0c0c; font: var(--fett) calc(var(--d) * 2.1) / 1.35 var(--font-display); text-transform: uppercase; }
   .tt-banner-in > span { display: inline-block; }
-  .tt-banner.niete .tt-banner-in { border: 4px solid var(--bc); border-radius: var(--radius-m); padding: .06em .3em 0; font-size: calc(var(--d) * 1.05); text-transform: uppercase; rotate: -6deg; }
-  .tt-banner.zeit .tt-banner-in { font-size: calc(var(--d) * .8); }
+  .tt-banner.niete .tt-banner-in { background: #0c0c0c; color: #fff; outline: 5px solid #fff; padding: 0 .25em; font-size: calc(var(--d) * 1.6); rotate: -6deg; }
+  .tt-banner.zeit .tt-banner-in { font-size: calc(var(--d) * 1); }
 
   /* ---------- Letzter Zug und Knöpfe ---------- */
-  .tt-log { min-height: 1.3em; font-size: var(--t-sm); }
-  .tt-log .num { font-size: 1.15em; line-height: 1; }
-  .tt-log-cap { color: var(--muted); margin-right: 4px; }
-  .tt-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 26rem; }
+  .tt-log { min-height: 2.8em; font-size: var(--t-sm); font-weight: 700; padding-top: 10px; border-top: 3px solid #fff; }
+  .tt-log .num { font-size: 1.2em; line-height: 1; }
+  .tt-log-cap { font-weight: 400; margin-right: 4px; }
+  .tt-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
   .tt-bar.off { visibility: hidden; }
-  .tt-bar .btn { min-width: 0; padding-left: 8px; padding-right: 8px; }
+  .tt-bar .btn { min-width: 0; min-height: 56px; padding: 4px 6px; font: var(--fett) var(--t-lg) / 1.15 var(--font-display); text-transform: uppercase; }
   .tt-bar .btn:active:not(:disabled) { transform: scale(.96); }
 
   /* ---------- Regeln ---------- */
-  .tt-rules { padding-top: 10px; border-top: 1px solid var(--hairline); font-size: var(--t-sm); }
+  .tt-rules { font-size: var(--t-sm); }
   .tt-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .tt-rules ol { display: grid; gap: 4px; max-width: 60ch; margin-top: 8px; padding-left: 1.4em; list-style: decimal; }
 
   @media (min-width: 600px) {
-    .tt { --d: 54px; --cw: 92px; --pw: 44px; }
+    .tt { --d: 58px; --cw: 96px; --pw: 48px; }
   }
 
-  /* ---------- Bildschirm: links die Punkte, rechts der Tisch groß ---------- */
-  .tt-tv { max-width: none; --d: 5.2rem; --cw: 9.4rem; --pw: 4.4rem; gap: 2vh 4vw; }
+  /* ---------- Bildschirm: oben Punkte und Status, darunter der rote Tisch, links Karten, rechts Würfel ---------- */
+  .tt-tv { max-width: none; --d: 5rem; --cw: 9.4rem; --pw: 4.4rem; gap: 1.4vh; }
   .tt-tv .tt-bar, .tt-tv .tt-rules { display: none; }
-  .tt-tv .tt-board, .tt-tv.many .tt-board { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
-  .tt-tv .tt-name, .tt-tv.many .tt-name { font: 800 var(--t-lg) / 1.1 var(--font-display); }
-  .tt-tv .tt-total, .tt-tv.many .tt-total { font-size: var(--t-2xl); }
-  .tt-tv .tt-track { height: .5rem; }
-  .tt-tv .tt-status { font-size: var(--t-lg); }
-  .tt-tv .tt-log, .tt-tv .tt-goal { font-size: var(--t-base); }
-  .tt-tv .tt-rule { font-size: var(--t-base); }
-  .tt-tv .tt-rule-name { font-size: var(--t-md); }
+  .tt-tv .tt-board, .tt-tv.many .tt-board { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .tt-tv .tt-name { font-size: var(--t-xl); }
+  .tt-tv.many .tt-name { font-size: var(--t-lg); line-height: 1.6; }
+  .tt-tv .tt-total { font-size: var(--t-2xl); }
+  .tt-tv.many .tt-total { font-size: var(--t-xl); }
+  #game .tt-tv .tt-status { min-height: calc(1.15em + 20px); font-size: var(--t-2xl); }
+  .tt-tv .tt-goal, .tt-tv .tt-log { font-size: var(--t-base); }
+  .tt-tv .tt-goal { margin-top: .2rem; }
+  .tt-tv .tt-rule { font-size: var(--t-md); }
+  .tt-tv .tt-rule-name { font-size: var(--t-xl); }
   .tt-tv .tt-count { font-size: var(--t-sm); }
   .tt-tv .tt-count b { font-size: var(--t-base); }
-  .tt-tv .tt-turn-label, .tt-tv .tt-turn-sub { font-size: var(--t-base); }
-  .tt-tv .tt-turn-pts { font-size: var(--t-4xl); }
-  .tt-tv .tt-cards { gap: 1.6rem; }
+  .tt-tv .tt-turn-label, .tt-tv .tt-turn-sub { font-size: var(--t-md); }
+  .tt-tv .tt-turn-pts { font-size: 6rem; line-height: 1.15; }
+  .tt-tv .tt-cards { gap: 1.4rem; }
   .tt-tv .tt-timer-num { font-size: var(--t-xl); }
   @media (min-width: 880px) and (orientation: landscape) {
-    .tt-tv { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); grid-template-areas: "left table" "left log"; grid-template-rows: auto 1fr; align-items: start; }
-    .tt-tv .tt-left { grid-area: left; display: grid; gap: 2vh; align-content: start; }
-    .tt-tv .tt-log { grid-area: log; }
-    .tt-tv .tt-table { grid-area: table; max-width: 50rem; }
-    .tt-tv .tt-log { max-width: 50rem; }
+    .tt-tv .tt-feld { padding: 1.6rem 1.8rem; gap: 1rem; min-height: calc(100vh - 21rem); align-content: space-between; }
+    .tt-tv .tt-table { grid-template-columns: 31rem minmax(0, 1fr); grid-template-areas: "cards felt" "rule felt"; gap: 1rem 2.4rem; align-items: start; }
+    .tt-tv .tt-cards { grid-area: cards; }
+    .tt-tv .tt-rule { grid-area: rule; }
+    .tt-tv .tt-felt { grid-area: felt; }
+    .tt-tv .tt-log { min-height: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {

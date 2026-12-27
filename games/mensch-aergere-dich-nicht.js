@@ -353,18 +353,9 @@ const SHOW = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: 
 const DIE_MS = 760; // so lange rollt der Würfel, danach laufen die Figuren
 const FIELD_R = 0.4;
 
-// Spielfigur von der Seite: Kugelkopf, Kragen, Glockenkörper, Fuß mit Kante. Farbe über --pc.
+// Spielfigur von der Seite: Kugelkopf und Kegel als eine flache Form in der Farbe der Person (--pc), weiß umrandet.
 const PAWN = `<svg class="mae-pawn" viewBox="0 0 40 56" aria-hidden="true">
-  <path class="b k" d="M6 44.5 L6 47.2 A14 4.8 0 0 0 34 47.2 L34 44.5"/>
-  <ellipse class="b k" cx="20" cy="44.5" rx="14" ry="4.8"/>
-  <path class="d" d="M24 49.6 A14 4.8 0 0 0 33 46.8 L33 45.6 A14 4.8 0 0 1 24 48.6 Z"/>
-  <path class="b k" d="M16.4 21.5 C15.6 30, 9 35, 8.6 43.4 Q20 49.4, 31.4 43.4 C31 35, 24.4 30, 23.6 21.5 Z"/>
-  <path class="d" d="M22 23 C23 31, 28.8 35, 29.6 43 Q26.4 45.4, 22.6 45.9 C25 39, 22.6 30, 22 23 Z"/>
-  <path class="l" d="M17.3 24.5 C16.5 31, 12.2 35, 11.3 41.4 L13.2 42.4 C14 36.4, 18.1 31.4, 18.3 24.5 Z"/>
-  <ellipse class="b k" cx="20" cy="21.8" rx="6.4" ry="2.3"/>
-  <circle class="b k" cx="20" cy="12" r="8"/>
-  <path class="d" d="M24.1 5.1 A8 8 0 0 1 20.4 20 A9.2 9.2 0 0 0 24.1 5.1 Z"/>
-  <ellipse class="l" cx="16.9" cy="8.9" rx="2.5" ry="1.8" transform="rotate(-30 16.9 8.9)"/>
+  <path class="b" d="M20 3 A9.5 9.5 0 0 1 25.6 20.2 L25.6 23 C26.6 31, 33.6 35.5, 34.4 44 L34.4 51 L5.6 51 L5.6 44 C6.4 35.5, 13.4 31, 14.4 23 L14.4 20.2 A9.5 9.5 0 0 1 20 3 Z"/>
 </svg>`;
 // Kleine Figur für die Liste der Spieler
 const MINI = `<svg viewBox="0 0 12 16" aria-hidden="true"><circle cx="6" cy="3.6" r="2.7"/><path d="M4.5 6.6 C4.4 9.4 2.6 11 2.3 13.2 Q6 14.9 9.7 13.2 C9.4 11 7.6 9.4 7.5 6.6 Z"/></svg>`;
@@ -595,7 +586,6 @@ function shell(s, game, geo, rot, tv) {
   const H = maxY - minY;
   const f = (v) => +v.toFixed(3);
   const owner = Object.fromEntries(Object.entries(s.seat).map(([id, arm]) => [arm, id]));
-  const tint = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, white)`;
   const L = geo.L;
   const stepMs = 560 / L; // Auftakt: die Laufbahn in gut einer halben Sekunde
 
@@ -610,17 +600,17 @@ function shell(s, game, geo, rot, tv) {
     const tip = track[arm * SPAN + 4];
     const end = P(geo.house[arm][HOUSE - 1]);
     lanes += `<path class="mae-lane ${id ? '' : 'free'}" data-arm="${arm}" pathLength="1" d="M${f(tip[0])} ${f(tip[1])} L${f(end[0])} ${f(end[1])}"
-      style="${c ? `stroke:${c}` : ''}"/>`;
+      style="${c ? `stroke:color-mix(in srgb, ${c} 72%, white)` : ''}"/>`;
     houses += geo.house[arm]
       .map(P)
       .map(([x, y], h) => `<circle class="mae-f mae-house ${id ? '' : 'free'}" data-f="h${arm}-${h}" cx="${f(x)}" cy="${f(y)}" r="${FIELD_R}"
-        style="--d:${Math.round(560 + h * 70)}ms;${c ? `fill:${tint(c, 24)};stroke:${c}` : ''}"/>`)
+        style="--d:${Math.round(560 + h * 70)}ms;${c ? `fill:${c}` : ''}"/>`)
       .join('');
     if (id) {
       yards += geo.yard[arm]
         .map(P)
         .map(([x, y], i) => `<circle class="mae-f mae-yard" data-f="y${arm}-${i}" cx="${f(x)}" cy="${f(y)}" r="${FIELD_R - 0.03}"
-          style="--d:${Math.round(420 + i * 60)}ms;fill:${tint(c, 12)};stroke:${c}"/>`)
+          style="--d:${Math.round(420 + i * 60)}ms;stroke:color-mix(in srgb, ${c} 72%, white)"/>`)
         .join('');
     }
   }
@@ -655,7 +645,7 @@ function shell(s, game, geo, rot, tv) {
       const start = i % SPAN === 5 && owner[arm];
       const c = start ? game.color(owner[arm]) : null;
       return `<circle class="mae-f mae-t ${start ? 'start' : ''}" data-f="t${i}" cx="${f(x)}" cy="${f(y)}" r="${FIELD_R}"
-        style="--d:${Math.round(i * stepMs)}ms;${c ? `fill:${c};stroke:${c}` : ''}"/>${
+        style="--d:${Math.round(i * stepMs)}ms;${c ? `fill:${c}` : ''}"/>${
         start ? `<circle class="mae-start-ring" cx="${f(x)}" cy="${f(y)}" r="${FIELD_R - 0.1}" style="--d:${Math.round(i * stepMs)}ms"/>` : ''
       }`;
     })
@@ -680,16 +670,16 @@ function shell(s, game, geo, rot, tv) {
 
   return `<div class="mae ${tv ? 'mae-tv' : ''} mae-arms-${geo.arms}" data-w="${f(W)}" data-h="${f(H)}" data-x="${f(minX)}" data-y="${f(minY)}">
     <div class="mae-stage">
-      <div class="mae-board" style="aspect-ratio:${f(W)} / ${f(H)};--u:${f(100 / W)};--ar:${f(W / H)}">
+      <div class="mae-brett buehne"><div class="mae-board" style="aspect-ratio:${f(W)} / ${f(H)};--u:${f(100 / W)};--ar:${f(W / H)}">
         <svg class="mae-svg" viewBox="${f(minX)} ${f(minY)} ${f(W)} ${f(H)}" aria-hidden="true">
           ${road}${chutes}${lanes}${trackFields}${houses}${yards}${trails}${symbols}
         </svg>
         <div class="mae-targets"></div>
         <div class="mae-pieces">${pieces}</div>
         <div class="mae-fx" aria-hidden="true"></div>
-      </div>
+      </div></div>
       <div class="mae-side">
-        <div class="mae-tray">
+        <div class="mae-tray buehne">
           <button class="mae-die idle" type="button" disabled aria-label="Würfel">
             <span class="mae-lift"><span class="mae-cube"><i class="mae-core"></i><i class="mae-core mae-core-x"></i><i class="mae-core mae-core-y"></i>${faces}</span></span>
           </button>
@@ -1134,7 +1124,7 @@ function paintSeats(root, s, game, me, prev, delay) {
         .map((_, k) => `<i class="${k < home ? 'in' : ''} ${k >= before && k < home ? 'gain' : ''}">${MINI}</i>`)
         .join('');
       return `<li class="${turn ? 'is-turn' : ''} ${won ? 'won' : ''}" style="--pc:${game.color(p.id)}">
-        <span class="mae-who"><span class="marker" style="color:${game.color(p.id)}"></span><span class="mae-name">${p.id === me ? 'Du' : game.esc(p.name)}</span></span>
+        <span class="mae-who"><span class="mae-name">${p.id === me ? 'Du' : game.esc(p.name)}</span></span>
         <span class="mae-home" role="img" aria-label="${WORD[home]} von ${WORD[s.figures]} im Haus">${pips}</span>
       </li>`;
     })
@@ -1180,31 +1170,33 @@ function rulesHTML(s) {
 }
 
 export const style = `
-  .mae { display: grid; gap: 18px; container-type: inline-size; --mae-h: calc(100svh - 150px); }
-  .mae-stage { display: grid; gap: 14px; align-items: start; }
+  .mae { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; container-type: inline-size; --mae-h: calc(100svh - 190px); }
+  .mae-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; align-items: start; }
   @container (min-width: 640px) {
-    .mae-stage { grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem); gap: 24px; }
+    .mae-stage { grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem); }
     .mae-side { position: sticky; top: 12px; }
   }
 
-  /* ---------- Brett ---------- */
+  /* ---------- Brett: weiße Felder auf Schwarz ---------- */
+  .mae-brett { display: grid; justify-items: center; }
+  @media (max-width: 699px) { .mae .mae-brett { padding: 10px 8px; } }
   .mae-board {
-    position: relative; justify-self: center;
+    position: relative;
     width: min(100%, calc(var(--mae-h) * var(--ar)));
     container-type: inline-size;
     user-select: none; -webkit-user-select: none;
   }
   .mae-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .mae-road { fill: none; stroke: var(--ink); stroke-width: .055; stroke-linejoin: round; }
-  .mae-lane { fill: none; stroke-width: .09; stroke-linecap: round; }
-  .mae-lane.free { stroke: var(--hairline); stroke-width: .05; }
-  .mae-lane.won { stroke-width: .2; }
-  .mae-f { fill: var(--paper); stroke: var(--ink); stroke-width: .055; transition: fill 160ms ease-out; }
-  .mae-f.free { fill: var(--paper); stroke: var(--hairline); }
-  .mae-yard { stroke-width: .045; }
-  .mae-start-ring { fill: none; stroke: var(--paper); stroke-width: .05; }
-  .mae-t.trail { fill: color-mix(in srgb, var(--pc, var(--ink)) 16%, white); }
-  .mae-house.trail { stroke-width: .1; }
+  .mae-road { fill: none; stroke: #fff; stroke-width: .07; }
+  .mae-lane { fill: none; stroke-width: .12; }
+  .mae-lane.free { stroke: #4a4a4a; stroke-width: .05; }
+  .mae-lane.won { stroke-width: .3; }
+  .mae-f { fill: #fff; stroke: #fff; stroke-width: .06; transition: fill 160ms ease-out; }
+  .mae-f.free { fill: #0c0c0c; stroke: #4a4a4a; }
+  .mae-yard { fill: #0c0c0c; stroke-width: .07; }
+  .mae-start-ring { fill: none; stroke: #fff; stroke-width: .07; }
+  .mae-t.trail { fill: color-mix(in srgb, var(--pc, #0c0c0c) 45%, white); }
+  .mae-house.trail { stroke-width: .16; }
 
   /* Ebenen über dem Brett: Ziele, Figuren, Effekte. Lage über --x/--y in Prozent der Brettbreite. */
   .mae-targets, .mae-pieces, .mae-fx { position: absolute; inset: 0; pointer-events: none; }
@@ -1222,14 +1214,8 @@ export const style = `
   .mae-piece.moving { z-index: 1000 !important; }
   .mae-fig { position: absolute; left: 9%; top: -44.3%; width: 82%; height: 114.8%; display: block; transform-origin: 50% 82%; }
   .mae-pawn { display: block; width: 100%; height: 100%; overflow: visible; }
-  .mae-pawn .b { fill: color-mix(in srgb, var(--pc) 86%, #fff); }
-  .mae-pawn .d { fill: color-mix(in srgb, var(--pc) 62%, #000); }
-  .mae-pawn .l { fill: color-mix(in srgb, var(--pc) 48%, #fff); }
-  .mae-pawn .k { stroke: var(--ink); stroke-width: 1.9; stroke-linejoin: round; }
-  .mae-ring {
-    position: absolute; inset: 6%; border-radius: 50%;
-    border: 2px solid var(--pc); opacity: 0; pointer-events: none;
-  }
+  .mae-pawn .b { fill: var(--pc); stroke: #fff; stroke-width: 3; paint-order: stroke; }
+  .mae-ring { position: absolute; inset: -8%; border-radius: 50%; border: 3px solid #fff; opacity: 0; pointer-events: none; }
 
   /* Figuren, die ich ziehen darf: angehoben, mit Ring, größere Trefferfläche */
   .mae-piece.can { pointer-events: auto; cursor: pointer; }
@@ -1238,74 +1224,72 @@ export const style = `
   .mae-piece.can .mae-ring { opacity: 1; animation: mae-pulse 1400ms ease-in-out infinite; }
   .mae-piece.can:hover .mae-fig, .mae-piece.can:focus-visible .mae-fig { transform: translateY(-16%) scale(1.06); }
   .mae-piece.can:active .mae-fig { transform: translateY(-6%) scale(.96); transition-duration: 90ms; }
-  .mae-piece:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  @keyframes mae-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: .45; } }
+  .mae-piece:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  @keyframes mae-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.14); opacity: .5; } }
 
+  /* Ziel: Zielscheibe in der eigenen Farbe */
   .mae-target {
     margin: 0; padding: 0; border: 0; background: none; -webkit-appearance: none; appearance: none;
     pointer-events: auto; cursor: pointer; border-radius: 50%;
     -webkit-tap-highlight-color: transparent;
   }
-  .mae-target::after {
-    content: ''; position: absolute; inset: -4%; border-radius: 50%;
-    border: 2px dashed var(--pc);
+  .mae-target::before {
+    content: ''; position: absolute; inset: 5%; border-radius: 50%;
+    background: #fff; border: max(3px, .9cqw) solid var(--pc); box-shadow: 0 0 0 2px #fff;
     animation: mae-target 260ms cubic-bezier(.2,.8,.2,1) backwards;
   }
-  .mae-ghost { position: absolute; left: 9%; top: -44.3%; width: 82%; height: 114.8%; opacity: .22; transition: opacity 160ms ease-out; }
-  .mae-target.hot .mae-ghost, .mae-target:hover .mae-ghost { opacity: .5; }
-  .mae-target:active .mae-ghost { opacity: .7; transform: scale(.96); }
+  .mae-ghost { position: absolute; left: 9%; top: -44.3%; width: 82%; height: 114.8%; opacity: .3; transition: opacity 160ms ease-out; }
+  .mae-target.hot .mae-ghost, .mae-target:hover .mae-ghost { opacity: .6; }
+  .mae-target:active .mae-ghost { opacity: .8; transform: scale(.96); }
   @keyframes mae-target { from { opacity: 0; transform: scale(.6); } }
 
-  .mae-burst { border-radius: 50%; border: 3px solid var(--pc); opacity: 0; }
+  .mae-burst { border-radius: 50%; border: 5px solid color-mix(in srgb, var(--pc) 72%, white); opacity: 0; }
 
   /* Ende: die anderen treten zurück */
   .mae-piece { transition: opacity 500ms ease-out var(--dim-delay, 0ms); }
-  .mae-piece.dim { opacity: .32; }
+  .mae-piece.dim { opacity: .35; }
   .mae.is-over .mae-lane:not(.won) { opacity: .5; }
 
   /* ---------- Sonderfelder ---------- */
   /* Rutsche: eine Rinne um die vier Felder, Pfeile in den Lücken */
-  .mae-chute-rim { fill: none; stroke: var(--ink); stroke-width: .99; stroke-linecap: round; }
-  .mae-chute { fill: none; stroke: var(--wash); stroke-width: .89; stroke-linecap: round; }
-  .mae-chevron { fill: none; stroke: var(--ink); stroke-width: .05; stroke-linecap: round; stroke-linejoin: round; }
+  .mae-chute-rim { fill: none; stroke: #fff; stroke-width: 1.02; stroke-linecap: round; }
+  .mae-chute { fill: none; stroke: #0c0c0c; stroke-width: .9; stroke-linecap: round; }
+  .mae-chevron { fill: none; stroke: #fff; stroke-width: .08; }
   .mae-chute-trail { fill: none; stroke-width: .56; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
   .mae-sym { transform-box: fill-box; transform-origin: center; }
-  .mae-sym .i, .mae-legend .i { fill: var(--ink); }
-  .mae-sym .k, .mae-legend .k { stroke: var(--ink); }
-  .mae-sym .p, .mae-legend .p { fill: var(--paper); }
-  .mae-sym .s, .mae-legend .s { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+  .mae-sym .i, .mae-legend .i { fill: #0c0c0c; }
+  .mae-sym .p, .mae-legend .p { fill: #fff; }
+  .mae-sym .s, .mae-legend .s { fill: none; stroke: #0c0c0c; }
   .mae-wall { position: absolute; left: 6%; top: 38%; width: 88%; height: 30%; opacity: 0; pointer-events: none; transform-origin: 50% 100%; }
   .mae-piece.safe .mae-wall { opacity: 1; }
   .mae-wall svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .mae-wall .w { fill: var(--paper); stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
-  .mae-wall .j { fill: none; stroke: var(--ink); stroke-width: .8; }
-  .mae-piece.swap-hint .mae-ring { opacity: 1; border: 3px dashed var(--mine, var(--ink)); animation: mae-pulse 1400ms ease-in-out infinite; }
+  .mae-wall .w { fill: #0c0c0c; stroke: #fff; stroke-width: 2; }
+  .mae-wall .j { fill: none; stroke: #fff; stroke-width: .9; }
+  .mae-piece.swap-hint .mae-ring { opacity: 1; border-width: 4px; animation: mae-pulse 1400ms ease-in-out infinite; }
   .mae-spark { position: absolute; left: 0; top: 0; width: calc(var(--u) * .5cqw); height: calc(var(--u) * .5cqw); opacity: 0; pointer-events: none; }
-  .mae-spark svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--pc); stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
-  .mae-legend { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .mae-legend li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); align-items: start; gap: 8px; }
-  .mae-legend svg { display: block; width: 1.6rem; height: 1.6rem; overflow: visible; }
-  .mae-legend .f { fill: var(--paper); stroke: var(--ink); stroke-width: 2.2; }
-  .mae-legend p { margin: 0; font-size: var(--t-sm); line-height: 1.35; color: var(--muted); }
-  .mae-legend strong { color: var(--ink); }
+  .mae-spark svg { display: block; width: 100%; height: 100%; overflow: visible; fill: #fff; }
+  .mae-legend { display: grid; gap: 6px; margin: 11px 0 0; padding: 0; list-style: none; }
+  .mae-legend li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: start; gap: 10px; }
+  .mae-legend svg { display: block; width: 2rem; height: 2rem; background: #0c0c0c; }
+  .mae-legend .f { fill: #fff; }
+  .mae-legend p { margin: 0; font-size: var(--t-sm); line-height: 1.35; }
+  .mae-legend strong { font: var(--fett) var(--t-base) / 1.3 var(--font-display); text-transform: uppercase; margin-right: .3em; }
 
-  /* ---------- Würfeltisch ---------- */
-  .mae-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
-  .mae-tray {
-    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px;
-    padding: 12px 0; border-top: 2px solid var(--pc, var(--line)); border-bottom: 1px solid var(--hairline);
-    transition: border-color 300ms ease-out;
-  }
+  /* ---------- Würfeltisch: trägt die Farbe dessen, der dran ist ---------- */
+  .mae-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; align-content: start; min-width: 0; }
+  .mae .mae-tray { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 14px; padding: 14px 16px; background: var(--pc); transition: background-color 300ms ease-out; }
   /* Texte wechseln bei jedem Zug: zwei Zeilen sind immer reserviert, damit nichts darunter rutscht */
-  .mae-text { display: grid; gap: 4px; min-width: 0; align-content: start; }
-  .mae-log { margin: 0; color: var(--muted); font-size: var(--t-sm); line-height: 1.35; min-height: 2.7em; }
-  .mae-status { margin: 0; line-height: 1.3; min-height: 2.6em; }
-  .mae-bar { display: flex; margin-top: 4px; }
-  .mae-roll { min-width: 9rem; }
+  .mae-text { display: grid; gap: 6px; min-width: 0; align-content: start; }
+  .mae-log { margin: 0; font-size: var(--t-sm); line-height: 1.35; min-height: 2.7em; }
+  .mae-log .marker { display: none; }
+  #game .mae .mae-tray .mae-text .mae-status { margin: 0; padding: 0; outline: 0; color: #fff; min-height: 3.45em; align-content: start; }
+  #game .mae .mae-tray .mae-text .mae-status .marker { display: none; }
+  .mae-bar { display: flex; }
+  .mae-roll { flex: 1; min-height: 52px; font: var(--fett) var(--t-xl) / 1.1 var(--font-display); text-transform: uppercase; }
 
   .mae-die {
-    --s: 52px; --h: calc(var(--s) / 2);
-    position: relative; width: var(--s); height: var(--s); margin: 4px;
+    --s: 68px; --h: calc(var(--s) / 2);
+    position: relative; width: var(--s); height: var(--s); margin: 6px;
     padding: 0; border: 0; background: none; -webkit-appearance: none; appearance: none; color: inherit;
     perspective: 360px; transform: rotate(var(--rz, 0deg));
     transition: opacity 220ms ease-out;
@@ -1313,16 +1297,12 @@ export const style = `
   }
   .mae-die:disabled { cursor: default; }
   .mae-die.ready { cursor: pointer; }
-  .mae-die.idle, .mae-die.stale { opacity: .45; }
+  .mae-die.idle, .mae-die.stale { opacity: .5; }
   .mae-lift { display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
   .mae-cube { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
-  .mae-face {
-    position: absolute; inset: 0; display: block;
-    border: 2px solid var(--ink); border-radius: 22%; background: var(--paper);
-    backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  }
-  .mae-face svg { display: block; width: 100%; height: 100%; fill: var(--ink); }
-  .mae-core { position: absolute; inset: 2px; border-radius: 22%; background: var(--ink); visibility: hidden; }
+  .mae-face { position: absolute; inset: 0; display: block; background: #fff; box-shadow: inset 0 0 0 1px #d8d8d8; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .mae-face svg { display: block; width: 100%; height: 100%; fill: #0c0c0c; }
+  .mae-core { position: absolute; inset: 1px; background: #d8d8d8; visibility: hidden; }
   .mae-die.rolling .mae-core { visibility: visible; }
   .mae-core-x { transform: rotateX(90deg); }
   .mae-core-y { transform: rotateY(90deg); }
@@ -1330,34 +1310,28 @@ export const style = `
   .mae-die.ready .mae-lift { animation: mae-invite 2600ms cubic-bezier(.4,0,.2,1) 600ms infinite; }
   @keyframes mae-invite { 0%, 78%, 100% { transform: none; } 84% { transform: translateY(-5px) rotate(-6deg); } 90% { transform: translateY(0) rotate(4deg); } }
   .mae-die.ready:active .mae-lift { transform: scale(.94); animation: none; }
-  .mae-die.ready:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .mae-die.ready:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
   .mae-tray.shaking .mae-lift { animation: mae-shake 130ms ease-in-out infinite alternate; }
   @keyframes mae-shake { from { transform: translateY(-2px) rotate(-8deg); } to { transform: translateY(1px) rotate(8deg); } }
 
-  /* ---------- Spieler ---------- */
-  .mae-seats { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-  .mae-seats.many { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); column-gap: 12px; }
-  .mae-seats li {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
-    padding: 7px 8px; border-bottom: 1px solid var(--hairline);
-    transition: background-color 300ms ease-out;
-  }
-  .mae-seats li.is-turn { background: color-mix(in srgb, var(--pc) 10%, white); }
-  .mae-seats li.won { background: color-mix(in srgb, var(--pc) 14%, white); }
-  .mae-who { display: flex; align-items: center; gap: 6px; min-width: 0; font: 800 var(--t-md) / 1.1 var(--font-display); }
-  .mae-who .marker { flex: none; }
-  .mae-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
-  .mae-seats li.is-turn .mae-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--pc); }
-  .mae-home { display: flex; gap: 2px; flex: none; }
-  .mae-home i { display: block; width: 11px; height: 15px; }
-  .mae-home svg { display: block; width: 100%; height: 100%; fill: var(--paper); stroke: var(--hairline); stroke-width: 1.2; }
-  .mae-home i.in svg { fill: var(--pc); stroke: var(--ink); stroke-width: 1; }
+  /* ---------- Spieler: eine Farbfläche pro Person, die Figuren im Haus in Weiß ---------- */
+  .mae-seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
+  .mae-seats li { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; padding: 3px 10px; background: var(--pc); color: #fff; box-shadow: inset 0 0 0 2px var(--pc); }
+  .mae-seats li.is-turn { background: #fff; color: var(--pc); box-shadow: inset 0 0 0 3px var(--pc); }
+  .mae.is-over .mae-seats li:not(.won) { opacity: .4; transition: opacity 400ms ease-out var(--gain-delay, 0ms); }
+  .mae-who { min-width: 0; }
+  .mae-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  .mae-home { display: flex; gap: 3px; flex: none; }
+  .mae-home i { display: block; width: 12px; height: 17px; }
+  .mae-home svg { display: block; width: 100%; height: 100%; fill: currentColor; opacity: .3; }
+  .mae-home i.in svg { opacity: 1; }
   .mae-home i.gain { animation: mae-gain 420ms cubic-bezier(.2,.8,.2,1) var(--gain-delay, 0ms) backwards; }
   @keyframes mae-gain { from { transform: translateY(-8px) scale(1.5); opacity: 0; } }
 
   /* ---------- Regeln ---------- */
-  .mae-rules summary { cursor: pointer; font-weight: 700; }
-  .mae-rules ol { margin: 10px 0 0; padding-left: 1.3em; display: grid; gap: 6px; color: var(--muted); font-size: var(--t-sm); }
+  .mae-rules { font-size: var(--t-sm); }
+  .mae-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .mae-rules ol { margin: 10px 0 0; padding-left: 1.3em; display: grid; gap: 6px; }
 
   /* ---------- Auftakt ---------- */
   .mae.intro .mae-road { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mae-draw 700ms cubic-bezier(.3,.7,.2,1) forwards; }
@@ -1371,20 +1345,24 @@ export const style = `
   @keyframes mae-pop { from { opacity: 0; transform: scale(.3); } }
 
   /* ---------- Bildschirm ---------- */
-  .mae-tv { --mae-h: calc(100vh - 9rem); }
-  .mae-tv .mae-stage { grid-template-columns: minmax(0, 1fr) minmax(18rem, 28rem); gap: 4vw; align-items: start; }
-  .mae-tv .mae-side { gap: 3vh; }
-  .mae-tv .mae-die { --s: 5.5rem; margin: .5rem; }
-  .mae-tv .mae-tray { align-items: start; gap: 1.2rem; }
+  .mae-tv { --mae-h: calc(100vh - 10.5rem); }
+  .mae-tv .mae-stage { grid-template-columns: minmax(0, 1fr) minmax(18rem, 27rem); align-items: stretch; }
+  .mae-tv .mae-brett { padding: .8rem; }
+  .mae-tv .mae-side { grid-template-rows: auto 1fr; }
+  .mae-tv .mae-die { --s: 6rem; margin: .5rem; }
+  .mae-tv .mae-tray { gap: 1.2rem; }
   .mae-tv .mae-log { font-size: var(--t-base); }
-  .mae-tv .mae-status { font-size: var(--t-md); }
+  #game .mae-tv .mae-tray .mae-text .mae-status { font-size: var(--t-xl); min-height: 3.45em; }
   .mae-tv .mae-seats, .mae-tv .mae-seats.many { grid-template-columns: minmax(0, 1fr); }
-  .mae-tv .mae-seats li { padding: 1.2vh .8vw; }
-  .mae-tv .mae-who { font-size: var(--t-xl); }
-  .mae-tv .mae-home i { width: 1.1rem; height: 1.5rem; }
-  .mae-tv .mae-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8vh 1.2rem; }
+  .mae-tv .mae-seats li { padding: .1rem 1rem; }
+  .mae-tv .mae-name { font-size: var(--t-xl); }
+  .mae-tv .mae-seats:has(> :nth-child(5)) .mae-name { font-size: var(--t-lg); }
+  .mae-tv .mae-home { gap: .4rem; }
+  .mae-tv .mae-home i { width: 1.3rem; height: 1.8rem; }
+  .mae-tv .mae-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem; margin-top: .5rem; }
   .mae-tv .mae-legend li { align-items: center; }
-  .mae-tv .mae-legend p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mae-tv .mae-legend p { line-height: 1.2; }
+  .mae-tv .mae-legend strong { display: block; line-height: 1.2; }
 
   @media (prefers-reduced-motion: reduce) {
     .mae *, .mae.intro * { animation: none !important; transition: none !important; }
