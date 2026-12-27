@@ -272,97 +272,42 @@ function word(n) {
 
 // ---------- Anzeige (nur im Browser) ----------
 
-// Eigene Illustrationen (Skill „zeichnen“): Schiffe von oben, Bug nach links, ein Feld = 100 Einheiten.
-const INK = '#141414';
-const C = {
-  hull: '#6f7c86', deck: '#c2ad86', plank: '#9c8a66', turret: '#56616a', barrel: '#2f363b', top: '#8c979f',
-  bridge: '#d9d6cc', funnel: '#3a4248', rim: '#8a949b', sub: '#4f5a62', tower: '#3d464d', water: '#3a6b98', fire: '#e0b24a',
-};
+// Eigene Illustrationen (Skill „zeichnen“): Schiffe von oben, Bug nach links, ein Feld = 100 Einheiten. Flach in zwei
+// Tönen: .h Rumpf (weiß), .d Aufbauten (schwarz), .dl Rohre. Ein versenktes Schiff tauscht die Töne (CSS .sunk).
 
 // Rumpf mit spitzem Bug links, beam = halbe Breite (Schlachtschiff breit, Zerstörer schlank)
 const hull = (L, beam) => {
   const t = 50 - beam;
   const b = 50 + beam;
-  return `<path class="rumpf" d="M4 50 C18 ${t + 8} 52 ${t} 92 ${t} L${L - 22} ${t} C${L - 10} ${t} ${L - 5} ${t + 8} ${L - 5} ${t + 18} L${L - 5} ${b - 18} C${L - 5} ${b - 8} ${L - 10} ${b} ${L - 22} ${b} L92 ${b} C52 ${b} 18 ${b - 8} 4 50 Z" fill="${C.hull}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
-};
-const deck = (L, beam) => {
-  const t = 59 - beam;
-  const b = 41 + beam;
-  return `<path d="M17 50 C29 ${t + 6} 56 ${t} 92 ${t} L${L - 25} ${t} C${L - 16} ${t} ${L - 13} ${t + 5} ${L - 13} ${t + 13} L${L - 13} ${b - 13} C${L - 13} ${b - 5} ${L - 16} ${b} ${L - 25} ${b} L92 ${b} C56 ${b} 29 ${b - 6} 17 50 Z" fill="${C.deck}"/>
-  <path d="M44 ${50 - beam * 0.36} H${L - 16} M38 50 H${L - 14} M44 ${50 + beam * 0.36} H${L - 16}" stroke="${C.plank}" stroke-width="1.6"/>
-  <g class="anker" fill="${INK}"><circle cx="30" cy="${50 - beam * 0.32}" r="2.6"/><circle cx="30" cy="${50 + beam * 0.32}" r="2.6"/></g>
-  <path class="flaggenstock" d="M${L - 13} 50 H${L - 2}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+  return `<path class="h" d="M4 50 C18 ${t + 8} 52 ${t} 92 ${t} L${L - 22} ${t} C${L - 10} ${t} ${L - 5} ${t + 8} ${L - 5} ${t + 18} L${L - 5} ${b - 18} C${L - 5} ${b - 8} ${L - 10} ${b} ${L - 22} ${b} L92 ${b} C52 ${b} 18 ${b - 8} 4 50 Z"/>
+  <g class="d"><circle cx="34" cy="${50 - beam * 0.3}" r="3.4"/><circle cx="34" cy="${50 + beam * 0.3}" r="3.4"/></g>`;
 };
 // Geschützturm: Rohre zeigen zum Bug (dir -1) oder nach achtern (dir 1); überhöhte Türme haben kurze Rohre
-const turret = (x, dir = -1, r = 15, len = 28) => `<g class="turm">
-  <path d="M${x} 44.5 h${dir * (r + len)} M${x} 55.5 h${dir * (r + len)}" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
-  <path d="M${x} 44.5 h${dir * (r + len)} M${x} 55.5 h${dir * (r + len)}" stroke="${C.barrel}" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="${x}" cy="50" r="${r}" fill="${C.turret}" stroke="${INK}" stroke-width="3.5"/>
-  <circle cx="${x - dir * 4}" cy="45" r="${r * 0.35}" fill="${C.top}"/>
+const turret = (x, dir = -1, r = 15, len = 26) => `<g class="turm">
+  <path class="dl" d="M${x} 44 h${dir * (r + len)} M${x} 56 h${dir * (r + len)}" stroke-width="7"/>
+  <circle class="d" cx="${x}" cy="50" r="${r}"/>
 </g>`;
 const bridge = (x, w) => `<g class="bruecke">
-  <rect x="${x}" y="31" width="${w}" height="38" rx="8" fill="${C.bridge}" stroke="${INK}" stroke-width="3.5"/>
-  <rect x="${x + 7}" y="38" width="${w - 14}" height="24" rx="4" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".5"/>
-  ${Array.from({ length: 4 }, (_, k) => `<rect x="${x + 2.5}" y="${36 + k * 7.5}" width="4" height="4" fill="${INK}"/>`).join('')}
+  <rect class="d" x="${x}" y="29" width="${w}" height="42"/>
+  <rect class="h" x="${x + 7}" y="36" width="8" height="28"/>
 </g>`;
-const funnel = (x) => `<g class="schornstein">
-  <ellipse cx="${x}" cy="50" rx="12" ry="15" fill="${C.funnel}" stroke="${INK}" stroke-width="3.5"/>
-  <ellipse cx="${x}" cy="50" rx="7" ry="9.5" fill="${INK}"/>
-  <path d="M${x - 9} 42 C${x - 6} 37 ${x + 1} 36 ${x + 5} 38" fill="none" stroke="${C.rim}" stroke-width="2" stroke-linecap="round"/>
-</g>`;
+const funnel = (x) => `<g class="schornstein"><circle class="d" cx="${x}" cy="50" r="14"/><circle class="h" cx="${x}" cy="50" r="6"/></g>`;
 const art = (L, inner) => `<svg viewBox="0 0 ${L} 100" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
 
 const ART = {
-  schlachtschiff: art(500, `${hull(500, 34)}${deck(500, 34)}
-    ${turret(112)}${turret(172, -1, 17, 6)}
-    ${bridge(208, 76)}${funnel(316)}
-    <g class="flak" fill="${C.turret}" stroke="${INK}" stroke-width="2.5">${[[352, 36], [352, 64], [376, 36], [376, 64]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5"/>`).join('')}</g>
-    ${turret(418, 1)}`),
-  kreuzer: art(400, `${hull(400, 30)}${deck(400, 30)}
-    ${turret(110)}
-    ${bridge(150, 62)}${funnel(240)}${funnel(276)}
-    ${turret(330, 1, 14)}`),
-  zerstoerer: art(300, `${hull(300, 26)}${deck(300, 26)}
-    ${turret(100, -1, 13)}
-    ${bridge(134, 50)}${funnel(208)}
-    <g class="torpedo">
-      <rect x="232" y="40" width="40" height="20" rx="5" fill="${C.turret}" stroke="${INK}" stroke-width="3"/>
-      <path d="M238 46 H266 M238 54 H266" stroke="${INK}" stroke-width="1.6" opacity=".6"/>
-    </g>`),
+  schlachtschiff: art(500, `${hull(500, 36)}${turret(112)}${turret(170, -1, 17, 4)}${bridge(208, 78)}${funnel(318)}${funnel(354)}${turret(414, 1)}`),
+  kreuzer: art(400, `${hull(400, 32)}${turret(110)}${bridge(148, 64)}${funnel(240)}${funnel(276)}${turret(330, 1, 14)}`),
+  zerstoerer: art(300, `${hull(300, 28)}${turret(100, -1, 13)}${bridge(132, 52)}${funnel(212)}<rect class="d" x="238" y="38" width="36" height="24"/>`),
   uboot: art(200, `
-    <g class="ruder" fill="${C.tower}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round">
-      <path d="M170 28 L186 16 L190 22 L180 33 Z"/><path d="M170 72 L186 84 L190 78 L180 67 Z"/>
-      <path d="M30 31 L20 24 L16 29 L26 36 Z"/><path d="M30 69 L20 76 L16 71 L26 64 Z"/>
-    </g>
-    <path class="rumpf" d="M6 50 C6 31 36 23 70 23 L150 23 C178 23 195 35 195 50 C195 65 178 77 150 77 L70 77 C36 77 6 69 6 50 Z" fill="${C.sub}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-    <rect x="28" y="43" width="146" height="14" rx="7" fill="${C.top}" stroke="${INK}" stroke-width="2"/>
-    <path d="${Array.from({ length: 9 }, (_, k) => `M${44 + k * 14} 44.5 V55.5`).join(' ')}" stroke="${INK}" stroke-width="1.2" opacity=".35"/>
-    <g class="turm">
-      <path d="M86 50 C86 40 98 35 116 36 C130 37 140 43 140 50 C140 57 130 63 116 64 C98 65 86 60 86 50 Z" fill="${C.tower}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
-      <circle cx="104" cy="50" r="4.5" fill="${C.rim}" stroke="${INK}" stroke-width="1.8"/>
-      <path d="M104 50 L88 41" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="124" cy="50" r="3" fill="${INK}"/>
-    </g>
-    <path d="M40 32 C54 28 70 27.5 84 27.5" fill="none" stroke="${C.rim}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`),
+    <path class="h" d="M6 50 C6 31 36 23 70 23 L150 23 C178 23 195 35 195 50 C195 65 178 77 150 77 L70 77 C36 77 6 69 6 50 Z"/>
+    <path class="d" d="M80 50 C80 38 98 34 116 35 C134 36 146 42 146 50 C146 58 134 64 116 65 C98 66 80 62 80 50 Z"/>
+    <circle class="h" cx="108" cy="50" r="6"/><path class="dl" d="M150 50 H186" stroke-width="5"/>`),
 };
 
-// Treffer: Explosionsstern in der Farbe des Schützen. Wasser: Spritzring mit Tropfen.
-const star = (n, R, r, rot) =>
-  `${Array.from({ length: n * 2 }, (_, k) => {
-    const a = (Math.PI / n) * k + rot;
-    const rad = k % 2 ? r : R * (k % 4 === 0 ? 1 : 0.86);
-    return `${k ? 'L' : 'M'}${(50 + rad * Math.cos(a)).toFixed(1)} ${(50 + rad * Math.sin(a)).toFixed(1)}`;
-  }).join(' ')} Z`;
-const HIT = `<svg viewBox="0 0 100 100" aria-hidden="true">
-  <path d="${star(10, 44, 24, -Math.PI / 2)}" style="fill:var(--sc)" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="${star(7, 24, 13, -Math.PI / 2 + 0.3)}" fill="${C.fire}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="50" cy="50" r="5.5" fill="#fff" stroke="${INK}" stroke-width="2"/>
-</svg>`;
-const SPLASH = `<svg viewBox="0 0 100 100" aria-hidden="true">
-  <circle cx="50" cy="50" r="24" fill="none" stroke="${C.water}" stroke-width="7"/>
-  <circle cx="50" cy="50" r="10" fill="${C.water}"/>
-  <g class="tropfen" fill="${C.water}">${[[50, 11], [83, 31], [81, 74], [19, 76], [16, 32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5"/>`).join('')}</g>
-</svg>`;
+// Treffer: weißes Feld mit Kreuz in der Farbe des Meeres, so wächst aus Treffern das weiße Schiff. Auf einem
+// versenkten Schiff nur noch das Kreuz (CSS .down). Wasser: ein weißer Punkt.
+const HIT = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect class="f" width="100" height="100"/><path class="x" d="M24 24 L76 76 M76 24 L24 76"/></svg>`;
+const SPLASH = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="17" fill="#fff"/></svg>`;
 
 const marker = (game, id) => `<span class="marker" style="color:${game.color(id)}"></span>`;
 const num = (t) => `<span class="num">${t}</span>`;
@@ -402,9 +347,8 @@ export function present(el, s, game) {
 
   for (const id of ids) {
     const b = board(id);
-    b.querySelector('.sv-title').innerHTML = `${marker(game, id)} Flotte von ${name(id)}`;
-    b.style.setProperty('--sc', game.color(other(id))); // Schüsse des anderen
-    b.style.setProperty('--pc', game.color(other(id)));
+    b.querySelector('.sv-title').innerHTML = `Flotte von ${name(id)}`;
+    b.style.setProperty('--oc', game.color(id));
     b.classList.toggle('target', target === id);
     drawSea(b, s, game, s.seas[id], { fresh: fresh && fresh.by !== id ? fresh : null });
     fleetStatus(b, s.seas[id].sunk, !placing, game);
@@ -453,8 +397,8 @@ export function render(el, s, game) {
       <div class="sv-stage">
         ${boardShell('attack')}
         ${boardShell('defense')}
+        <div class="sv-dock buehne"></div>
       </div>
-      <div class="sv-dock"></div>
       <p class="sv-log"></p>
       ${RULES}
     </div>`;
@@ -478,10 +422,11 @@ export function render(el, s, game) {
   root.classList.toggle('placing', placing);
   root.classList.toggle('editing', placing && !s.ready[me]);
   q('.sv-status').innerHTML = statusHTML(s, game);
-  attack.querySelector('.sv-title').innerHTML = `${marker(game, them)} Meer von ${game.esc(game.name(them))}`;
-  defense.querySelector('.sv-title').innerHTML = `${marker(game, me)} Deine Flotte`;
-  attack.style.setProperty('--sc', game.color(me)); // Schüsse, die ich abgebe
-  defense.style.setProperty('--sc', game.color(them)); // Schüsse auf mich
+  attack.querySelector('.sv-title').innerHTML = `Meer von ${game.esc(game.name(them))}`;
+  defense.querySelector('.sv-title').innerHTML = 'Deine Flotte';
+  attack.style.setProperty('--oc', game.color(them)); // jedes Meer trägt die Farbe seines Besitzers
+  defense.style.setProperty('--oc', game.color(me));
+  q('.sv-dock').style.setProperty('--oc', game.color(me));
 
   const paint = () => {
     drawSea(attack, s, game, s.attack, { shoot: s.phase === 'schiessen' && s.turn === me && !s.result, fresh: fresh?.by === me ? fresh : null });
@@ -559,7 +504,7 @@ export function render(el, s, game) {
 
 function boardShell(kind) {
   const letters = 'ABCDEFGHIJ'.split('');
-  return `<section class="sv-board" data-board="${kind}">
+  return `<section class="sv-board buehne" data-board="${kind}">
     <header class="sv-head"><span class="sv-title"></span><span class="sv-fleet"></span></header>
     <div class="sv-grid">
       <span></span>${letters.map((l) => `<span class="sv-lab">${l}</span>`).join('')}
@@ -627,10 +572,11 @@ function drawSea(board, s, game, info, o) {
   }
   layer.querySelectorAll('.sv-ship').forEach((n) => keep.has(n.dataset.ship) || n.remove());
 
+  const down = new Set(ships.filter((sh) => sh.sunk || info.sunk?.includes(sh.id)).flatMap((sh) => cellsOf(sh.id, sh)));
   board.querySelector('.sv-marks').innerHTML = info.marks
     .map((m) => {
       const isNew = o.fresh && m.i === o.fresh.i;
-      return `<span class="sv-mark ${m.hit ? 'hit' : 'miss'} ${isNew ? 'new' : ''}" style="--x:${m.i % N};--y:${Math.floor(m.i / N)}">${m.hit ? HIT : SPLASH}</span>`;
+      return `<span class="sv-mark ${m.hit ? 'hit' : 'miss'} ${down.has(m.i) ? 'down' : ''} ${isNew ? 'new' : ''}" style="--x:${m.i % N};--y:${Math.floor(m.i / N)}">${m.hit ? HIT : SPLASH}</span>`;
     })
     .join('');
   const wasCalm = new Set(board.dataset.calm ? board.dataset.calm.split(',').map(Number) : []);
@@ -955,8 +901,9 @@ function ghost(board, u) {
 // Meere anordnen; wechselt das große, gleiten beide an ihren neuen Platz (FLIP).
 function arrange(root, big, u, game) {
   const boards = [...root.querySelectorAll('.sv-board')];
+  const grid = (b) => b.querySelector('.sv-grid');
   if (u.big === big) return;
-  const before = boards.map((b) => b.getBoundingClientRect());
+  const before = boards.map((b) => grid(b).getBoundingClientRect());
   for (const b of boards) b.classList.toggle('big', b.dataset.board === big);
   const first = u.big === null;
   u.big = big;
@@ -964,9 +911,9 @@ function arrange(root, big, u, game) {
   boards.forEach((b, k) => {
     if (b.offsetParent === null) return;
     const a = before[k];
-    const r = b.getBoundingClientRect();
+    const r = grid(b).getBoundingClientRect();
     if (!a.width || !r.width) return;
-    b.animate(
+    grid(b).animate(
       [{ transformOrigin: 'top left', transform: `translate(${a.left - r.left}px, ${a.top - r.top}px) scale(${a.width / r.width})` }, { transformOrigin: 'top left', transform: 'none' }],
       { duration: 460, easing: 'cubic-bezier(.6,0,.2,1)' },
     );
@@ -1039,58 +986,52 @@ const RULES = `<details class="sv-rules">
 </details>`;
 
 export const style = `
-  .sv { --line-sea: color-mix(in srgb, ${C.water} 22%, white); container-type: inline-size; display: grid; gap: 14px; width: 100%; max-width: 720px; }
-  .sv-stage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 24px; }
-  /* Bildschirm: beide Meere gleich groß; das Meer, auf das gerade geschossen wird, ist umrandet */
-  .sv-tv { max-width: none; gap: 3vh; }
-  .sv-tv .sv-stage { justify-content: center; gap: 3vh 5vw; }
-  /* so breit wie das Raster: Ein langer Name macht die Kopfzeile sonst breiter, und die Meere rutschen untereinander */
-  .sv-tv .sv-board, .sv-tv .sv-board.big { --cell: min(4.8vh, calc((50cqw - 4rem) / 11)); order: 0; width: calc(11 * var(--cell) + 2vw); padding: 1vh 1vw; border-top: 3px solid transparent; transition: border-color 300ms ease-out; }
-  .sv-tv .sv-head { flex-wrap: nowrap; }
-  .sv-tv .sv-title { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .sv-tv .sv-fleet { flex: none; }
-  .sv-tv .sv-board.target { border-top-color: var(--pc); }
-  .sv-tv .sv-board:not(.big) .sv-title, .sv-tv .sv-title { font-size: var(--t-lg); }
-  .sv-tv .sv-status { font-size: var(--t-lg); }
-  .sv-tv .sv-log { font-size: var(--t-md); }
+  .sv { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; max-width: 760px; }
+  .sv-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; align-items: stretch; }
+  .sv svg .h { fill: #fff; }
+  .sv svg .d { fill: #0c0c0c; }
+  .sv svg .dl { fill: none; stroke: #0c0c0c; }
 
-  /* ---------- Meere ---------- */
-  .sv-board { --cell: min(20px, calc(56cqw / 11)); order: 2; display: grid; gap: 6px; }
-  .sv-board.big { --cell: min(40px, calc((100cqw - 2px) / 11)); order: 1; }
+  /* ---------- Meere: volle Farbe des Besitzers, Linien und Schiffe in Weiß ---------- */
+  .sv .sv-board, .sv .sv-dock { --paper: var(--oc); --muted: #fff; --wash: rgba(0, 0, 0, .28); }
+  .sv .sv-board { --cell: min(20px, calc(52cqw / 11)); order: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; align-content: start; padding-block: 14px; }
+  .sv .sv-board.big { --cell: min(42px, calc((100cqw - 2px) / 11)); order: 1; grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .sv.placing [data-board="attack"] { display: none; }
-  .sv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 24px; }
-  .sv-title { display: flex; align-items: baseline; gap: 8px; font-size: var(--t-md); font-weight: 700; }
-  .sv-board:not(.big) .sv-title { font-size: var(--t-sm); }
-  .sv-fleet { display: flex; align-items: center; gap: 4px; }
-  .sv-mini { display: block; width: calc(var(--n) * 9px); height: 9px; }
+  .sv.placing .sv-stage { gap: 0; }
+  .sv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; min-height: 34px; min-width: 0; justify-self: stretch; }
+  .sv-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fett) var(--t-lg) / 1.6 var(--font-display); text-transform: uppercase; }
+  .sv-board:not(.big) .sv-head { order: 2; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 8px; }
+  .sv-board:not(.big) .sv-title { max-width: 100%; white-space: normal; line-height: 1.25; overflow: visible; overflow-wrap: anywhere; }
+  .sv-fleet { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .sv-mini { display: block; width: calc(var(--n) * 10px); height: 11px; }
   .sv-mini svg { display: block; width: 100%; height: 100%; }
   .sv-mini.gone { opacity: .3; }
   .sv-mini.now { animation: sv-gone 500ms ease-out 900ms backwards; }
   @keyframes sv-gone { from { opacity: 1; } }
 
   .sv-grid { display: grid; grid-template-columns: repeat(11, var(--cell)); grid-template-rows: repeat(11, var(--cell)); }
-  .sv-lab { display: grid; place-items: center; color: var(--muted); font: 800 max(11px, calc(var(--cell) * .42)) / 1 var(--font-display); }
+  .sv-lab { display: grid; place-items: center; font: var(--fett) max(11px, calc(var(--cell) * .42)) / 1 var(--font-display); }
   .sv-sea {
     position: relative; grid-row: 2 / 12; grid-column: 2 / 12;
     --c: calc(var(--cell) - .4px); /* der Rand nimmt zweimal 2px von zehn Feldern */
-    border: 2px solid var(--line); border-radius: var(--radius);
+    border: 2px solid #fff;
   }
   .sv-cells { display: grid; grid-template-columns: repeat(10, 1fr); width: 100%; height: 100%; }
   .sv-cell {
     appearance: none; -webkit-appearance: none; position: relative; margin: 0; padding: 0;
-    border: 0; border-right: 1px solid var(--line-sea); border-bottom: 1px solid var(--line-sea); border-radius: 0;
-    background: var(--paper); cursor: default;
+    border: 0; border-right: 1px solid rgba(255, 255, 255, .34); border-bottom: 1px solid rgba(255, 255, 255, .34); border-radius: 0;
+    background: none; cursor: default;
   }
   .sv-cell:nth-child(10n) { border-right: 0; }
   .sv-cell:nth-child(n + 91) { border-bottom: 0; }
   .sv-cell.aim, .sv-cell.place { cursor: pointer; }
-  .sv-cell.aim:hover, .sv-cell.place:hover { background: var(--wash); }
-  .sv-cell.aim:active { transform: scale(.92); }
+  .sv-cell.aim:hover, .sv-cell.place:hover { background: rgba(255, 255, 255, .22); }
+  .sv-cell.aim:active { transform: scale(.92); background: rgba(255, 255, 255, .4); }
   /* Fadenkreuz beim Zielen */
   .sv-cell.aim::before, .sv-cell.aim::after { content: ''; position: absolute; opacity: 0; transition: opacity 140ms ease-out; pointer-events: none; }
-  .sv-cell.aim::before { inset: 18%; border: 2px solid var(--sc); border-radius: 50%; }
-  .sv-cell.aim::after { left: 50%; top: 50%; width: 16%; height: 16%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--sc); }
-  @media (hover: hover) { .sv-cell.aim:hover::before, .sv-cell.aim:hover::after { opacity: .85; } }
+  .sv-cell.aim::before { left: 47%; top: 8%; width: 3px; height: 84%; margin-left: -.5px; background: #fff; }
+  .sv-cell.aim::after { top: 47%; left: 8%; height: 3px; width: 84%; margin-top: -.5px; background: #fff; }
+  @media (hover: hover) { .sv-cell.aim:hover::before, .sv-cell.aim:hover::after { opacity: 1; } }
 
   /* Ebenen über den Feldern: alles an Feldern ausgerichtet */
   .sv-calm, .sv-ships, .sv-marks, .sv-fx { position: absolute; inset: 0; pointer-events: none; }
@@ -1116,74 +1057,112 @@ export const style = `
   .sv-target { position: absolute; left: 0; top: 0; width: calc(var(--n) * var(--c)); height: var(--c);
     transform-origin: calc(var(--c) / 2) calc(var(--c) / 2);
     transform: translate(calc(var(--x) * var(--c)), calc(var(--y) * var(--c))) rotate(var(--r));
-    border: 2px solid var(--ink); border-radius: var(--radius); background: color-mix(in srgb, var(--ink) 8%, white); }
-  .sv-target.bad { border: 2px dashed var(--bad); background: color-mix(in srgb, var(--bad) 10%, white); }
+    border: 3px solid #fff; background: rgba(255, 255, 255, .35); }
+  .sv-target.bad { border-color: #0c0c0c; background: rgba(12, 12, 12, .55); outline: 1px solid #fff; }
   .sv-ship svg { display: block; width: 100%; height: 100%; }
-  .sv-ship.sel { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: var(--radius); }
-  .sv-ship.sunk { opacity: .55; }
+  .sv-ship.sel { outline: 3px solid #fff; outline-offset: 2px; }
+  /* Versenkt: das Schiff wird schwarz, die Kreuze stehen weiß darauf */
+  .sv .sv-ship svg .h, .sv .sv-ship svg .d { transition: fill 300ms ease-out; }
+  .sv .sv-ship.sunk svg .h { fill: #0c0c0c; stroke: #fff; stroke-width: 5; }
+  .sv .sv-ship.sunk svg .d, .sv .sv-ship.sunk svg g .h { fill: none; stroke: none; }
+  .sv .sv-ship.sunk svg .dl { stroke: none; }
   .sv-ship.sinking { animation: sv-sink 900ms cubic-bezier(.6,0,.2,1) 450ms backwards; }
   .sv-ship.sinking svg { animation: sv-list 900ms cubic-bezier(.6,0,.2,1) 450ms; }
-  @keyframes sv-sink { from { opacity: 1; } }
+  @keyframes sv-sink { 40% { opacity: .3; } }
   @keyframes sv-list { 45% { transform: scale(.9) rotate(-3deg); } }
   .sv-ship.drop svg { animation: sv-place 280ms cubic-bezier(.2,.8,.2,1) backwards; }
   @keyframes sv-place { from { opacity: 0; transform: scale(1.15); } }
   .sv-ship.surfacing { animation: sv-surface 520ms cubic-bezier(.2,.8,.2,1) 480ms backwards; }
   .sv-ship.reveal { animation: sv-surface 520ms cubic-bezier(.2,.8,.2,1) backwards; }
   @keyframes sv-surface { from { opacity: 0; } }
-  .sv-ghost { opacity: .4; transition: none; }
-  .sv-ghost.bad { opacity: .3; }
-  .sv-ghost.bad::after { content: ''; position: absolute; inset: 2px; border: 2px dashed var(--bad); border-radius: var(--radius); }
+  .sv-ghost { opacity: .5; transition: none; }
+  .sv-ghost.bad { opacity: .35; }
+  .sv-ghost.bad::after { content: ''; position: absolute; inset: 0; background: rgba(12, 12, 12, .6); }
 
-  .sv-mark svg { position: absolute; inset: 10%; width: 80%; height: 80%; }
-  .sv-mark.miss svg { inset: 13%; width: 74%; height: 74%; }
+  .sv-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sv-mark .f { fill: #fff; }
+  .sv-mark .x { fill: none; stroke: var(--oc); stroke-width: 19; }
+  .sv-mark.down .f { fill: none; }
+  .sv-mark.down .x { stroke: #fff; stroke-width: 15; }
   .sv-mark.new.hit svg { animation: sv-burst 420ms cubic-bezier(.2,.8,.2,1) 380ms backwards; }
   .sv-mark.new.miss svg { animation: sv-drop 360ms cubic-bezier(.2,.8,.2,1) 380ms backwards; }
-  @keyframes sv-burst { from { opacity: 0; transform: scale(.3) rotate(-30deg); } }
+  @keyframes sv-burst { from { opacity: 0; transform: scale(2.2) rotate(-20deg); } }
   @keyframes sv-drop { from { opacity: 0; transform: scale(.4); } }
-  .sv-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14%; height: 14%; transform: translate(-50%, -50%); border-radius: 50%; background: color-mix(in srgb, ${C.water} 35%, white); }
+  .sv-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 13%; height: 13%; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(255, 255, 255, .7); }
   .sv-dot.new::after { animation: sv-dot 300ms ease-out backwards; animation-delay: calc(900ms + var(--d)); }
   @keyframes sv-dot { from { opacity: 0; transform: translate(-50%, -50%) scale(2.4); } }
 
   /* Schuss: Fadenkreuz, fallende Granate, Wellen */
-  .sv-cross::before { content: ''; position: absolute; inset: 8%; border: 2px solid var(--sc); border-radius: 50%; animation: sv-lock 260ms cubic-bezier(.2,.8,.2,1) backwards, sv-out 200ms ease-in 520ms forwards; }
+  .sv-cross::before { content: ''; position: absolute; inset: 0; border: 3px solid #fff; animation: sv-lock 260ms cubic-bezier(.2,.8,.2,1) backwards, sv-out 200ms ease-in 520ms forwards; }
   .sv-cross.pending::before { animation: sv-lock 200ms cubic-bezier(.2,.8,.2,1) backwards; }
   .sv-cross.done::before { animation: sv-out 200ms ease-in 300ms forwards; }
   @keyframes sv-lock { from { opacity: 0; transform: scale(1.8); } }
   @keyframes sv-out { to { opacity: 0; } }
-  .sv-shell::before { content: ''; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%) scale(.6); opacity: 0; animation: sv-fall 300ms cubic-bezier(.6,0,.2,1) 120ms; }
+  .sv-shell::before { content: ''; position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; border-radius: 50%; background: #fff; transform: translate(-50%, -50%) scale(.6); opacity: 0; animation: sv-fall 300ms cubic-bezier(.6,0,.2,1) 120ms; }
   @keyframes sv-fall { from { opacity: .25; transform: translate(-50%, -50%) scale(3); } to { opacity: 1; transform: translate(-50%, -50%) scale(.6); } }
-  .sv-ripple::before { content: ''; position: absolute; inset: 20%; border: 2px solid ${C.water}; border-radius: 50%; opacity: 0; animation: sv-ripple 640ms ease-out 400ms; }
+  .sv-ripple::before { content: ''; position: absolute; inset: 20%; border: 3px solid #fff; border-radius: 50%; opacity: 0; animation: sv-ripple 640ms ease-out 400ms; }
   .sv-ripple.two::before { animation-delay: 560ms; }
   @keyframes sv-ripple { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(2.2); } }
-  .sv-nope::before { content: ''; position: absolute; inset: 6%; border: 2px dashed var(--bad); border-radius: var(--radius); animation: sv-out 500ms ease-in forwards; }
+  .sv-nope::before { content: ''; position: absolute; inset: 0; background: rgba(12, 12, 12, .6); animation: sv-out 500ms ease-in forwards; }
 
-  /* ---------- Hafen ---------- */
-  .sv-harbor { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-height: 30px; }
+  /* ---------- Hafen: hängt am eigenen Meer, dieselbe Farbe ---------- */
+  .sv .sv-dock { order: 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; padding-top: 4px; }
+  .sv .sv-dock:empty { display: none; }
+  .sv-harbor { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
   .sv-dockship {
-    appearance: none; -webkit-appearance: none; margin: 0; padding: 3px; border: 2px solid transparent; border-radius: var(--radius);
-    width: calc(var(--n) * 24px + 10px); height: 34px; background: none; cursor: pointer;
+    appearance: none; -webkit-appearance: none; margin: 0; padding: 4px; border: 3px solid transparent; border-radius: 0;
+    width: calc(var(--n) * 25px + 14px); height: 40px; background: none; cursor: pointer;
     transition: background-color 120ms ease-out;
   }
   .sv-dockship svg { display: block; width: 100%; height: 100%; }
-  .sv-dockship:hover { background: var(--wash); }
+  .sv-dockship:hover { background: rgba(255, 255, 255, .2); }
   .sv-dockship:active { transform: scale(.96); }
-  .sv-dockship.sel { border-color: var(--ink); }
-  .sv-hint { color: var(--muted); font-size: var(--t-sm); }
-  .sv-dock-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-  .sv-dock:empty { display: none; }
-  .sv-dock { display: grid; gap: 10px; }
+  .sv-dockship.sel { border-color: #fff; }
+  .sv-hint { min-height: 2.8em; line-height: 1.4; font-size: var(--t-sm); }
+  .sv-dock-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 3px; }
+  .sv-dock-row .btn { min-height: 56px; font: var(--fett) var(--t-xl) / 1.15 var(--font-display); text-transform: uppercase; }
+  .sv-dock-row .muted { grid-column: 1 / -1; font-size: var(--t-sm); }
+  .sv-dock-row .link { grid-column: 1 / -1; justify-self: start; color: #fff; }
 
   /* Spielende: das eigene Meer tritt zurück */
   .sv.over [data-board="defense"] .sv-grid { opacity: .5; transition: opacity 600ms ease-out 1100ms; }
-  .sv-log { font-size: var(--t-sm); }
-  .sv-log .num { font-size: 1.2em; letter-spacing: .05em; }
-  .sv-log:empty { display: none; }
-  .sv-status { line-height: 1.3; min-height: 2.6em; } /* zwei Zeilen frei: wechselnde Texte schieben die Meere sonst hin und her */
+  .sv-log { min-height: 1.5em; font-weight: 700; font-size: var(--t-sm); }
+  .sv-log .marker { margin-right: 8px; }
+  .sv-log .num { font-size: 1.1em; }
+  .sv.placing .sv-log { display: none; }
+  #game .sv .sv-status { min-height: calc(2.3em + 20px); padding-block: 10px; } /* zwei Zeilen frei: wechselnde Texte schieben die Meere sonst hin und her */
 
   /* ---------- Regeln ---------- */
-  .sv-rules { padding-top: 10px; border-top: 1px solid var(--hairline); font-size: var(--t-sm); }
+  .sv-rules { font-size: var(--t-sm); }
   .sv-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .sv-rules ol { display: grid; gap: 4px; max-width: 60ch; margin-top: 8px; padding-left: 1.4em; list-style: decimal; }
+
+  @media (min-width: 700px) {
+    .sv .sv-board, .sv .sv-dock { padding: 18px 20px; }
+    .sv .sv-dock { padding-top: 0; }
+    .sv .sv-board.big { --cell: min(40px, calc((100cqw - 42px) / 11)); }
+  }
+  @container (min-width: 700px) {
+    .sv:not(.sv-tv):not(.placing) .sv-stage { grid-template-columns: auto minmax(0, 1fr); }
+    .sv:not(.sv-tv):not(.placing) .sv-board.big { --cell: 38px; }
+    .sv:not(.sv-tv) .sv-board:not(.big) { --cell: min(20px, calc((100cqw - 38px * 11 - 83px) / 11)); grid-template-columns: minmax(0, 1fr); }
+    .sv:not(.sv-tv) .sv-board:not(.big) .sv-head { order: 0; }
+    .sv.placing .sv-stage { grid-template-columns: auto minmax(0, 1fr); }
+    .sv.placing .sv-board.big { --cell: 36px; }
+    .sv.placing .sv-dock { padding: 18px 20px; }
+  }
+
+  /* ---------- Bildschirm: zwei Meere gleich groß; das beschossene steht in voller Farbe, umrandet ---------- */
+  .sv-tv { max-width: none; gap: 1.4vh; }
+  .sv-tv .sv-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sv-tv .sv-board, .sv-tv .sv-board.big { --cell: min(5vh, calc((50cqw - 5rem) / 11)); order: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1vh; padding: 1.4vh 1.6rem 2vh; box-shadow: inset 0 0 0 0 #fff; transition: box-shadow 300ms ease-out; }
+  .sv-tv .sv-board .sv-head { order: 0; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
+  .sv-tv .sv-board .sv-title { font-size: var(--t-xl); line-height: 1.6; white-space: nowrap; }
+  .sv-tv .sv-fleet { flex: none; flex-wrap: nowrap; }
+  .sv-tv .sv-mini { width: calc(var(--n) * .8rem); height: 1rem; }
+  .sv-tv .sv-board.target { box-shadow: inset 0 0 0 6px var(--oc), inset 0 0 0 11px #fff; }
+  #game .sv-tv .sv-status { min-height: calc(1.15em + 20px); font-size: var(--t-2xl); }
+  .sv-tv .sv-log { font-size: var(--t-md); }
 
   @media (prefers-reduced-motion: reduce) {
     .sv *, .sv *::before, .sv *::after { animation: none !important; transition: none !important; }
