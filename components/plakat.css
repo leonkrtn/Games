@@ -1,0 +1,855 @@
+/* Plakate: Wand in der Lobby, geöffnetes Plakat, Kacheln der Startseite. Zeichnungen: plakate.js */
+
+/* ---------- Schrift, die ihre Breite füllt (Fit in Plakatwand.js) ---------- */
+
+.fit {
+  display: block;
+  container-type: inline-size;
+}
+.fit-t {
+  display: block;
+  /* 0,86 ist die Höhe der Großbuchstaben: Der Kasten endet genau mit der Schrift */
+  font: 400 min(var(--max), calc(100cqw / var(--w))) / 0.86 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-left: -0.03em;
+}
+.fit.dots > .fit-t {
+  padding-top: 0.24em;
+}
+.pfeil {
+  display: block;
+  flex: none;
+  width: 1.45em;
+  height: auto;
+}
+
+.plakat {
+  display: block;
+}
+.plakat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.plakat text {
+  font-family: 'Archivo Variable', Arial, sans-serif;
+}
+
+/* ---------- Wand ---------- */
+
+.wand {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+.wand > li {
+  position: relative;
+  overflow: hidden;
+  /* sonst blitzt zwischen zwei Plakaten eine Haarlinie durch */
+  margin-bottom: -0.5px;
+}
+.wand button {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.wand .plakat {
+  height: 100%;
+  transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wand button:hover:not(:disabled) .plakat {
+  transform: scale(1.025);
+}
+.wand button:active:not(:disabled) .plakat {
+  transform: scale(0.97);
+}
+/* Fokus auf jedem Grund sichtbar: weiß in schwarz */
+.wand button:focus-visible,
+.kachel:focus-visible {
+  box-shadow: none;
+  outline: 4px solid #fff;
+  outline-offset: -8px;
+}
+.wand button:focus-visible::after,
+.kachel:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid #0c0c0c;
+  pointer-events: none;
+}
+.wand .zu .plakat {
+  filter: grayscale(1);
+  opacity: 0.28;
+}
+.wand .zu {
+  background: #fff !important;
+}
+.wand .zu button {
+  cursor: default;
+}
+.wand-sperre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  padding: 6px 12px;
+  background: #0c0c0c;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+}
+
+/* ---------- Lobby ---------- */
+
+.room-lobby {
+  margin-top: 0;
+  gap: 0;
+  padding-bottom: 72px;
+}
+.room-lobby .side {
+  padding: 10px 16px 8px;
+}
+.room-lobby .back {
+  margin: 0 0 6px;
+}
+.lobby-mehr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  padding: 32px 16px;
+}
+.lobby-mehr > * {
+  margin: 0;
+  max-width: none;
+}
+@media (min-width: 880px) {
+  .room-lobby {
+    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    padding-bottom: 0;
+    min-height: 100vh;
+  }
+  .room-lobby .side {
+    position: static;
+    grid-area: 1 / 1;
+    padding: 18px 24px 0;
+  }
+  .room-lobby #lobby {
+    display: contents;
+  }
+  .room-lobby .wand {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .room-lobby .lobby-mehr {
+    grid-area: 2 / 1;
+    align-content: start;
+    padding: 32px 24px;
+  }
+}
+
+/* ---------- Geöffnetes Plakat ---------- */
+
+.offen {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--fuss);
+}
+.offen:focus {
+  outline: none;
+  box-shadow: none;
+}
+.offen-bild {
+  position: relative;
+  flex: 1 0 min(62vw, 300px);
+  overflow: hidden;
+  background: var(--grund);
+  color: var(--oben);
+}
+.offen-zu {
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  top: calc(4px + env(safe-area-inset-top));
+  left: calc(4px + env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 1rem / 1 var(--font-body);
+  cursor: pointer;
+}
+.offen-zu .pfeil {
+  width: 24px;
+  transform: scaleX(-1);
+}
+.offen-zu:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.offen-art {
+  position: absolute;
+  inset: calc(48px + env(safe-area-inset-top)) 0 14px;
+}
+.offen-art .plakat {
+  height: 100%;
+}
+.offen-art svg {
+  overflow: visible;
+}
+.offen .game-options {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 0;
+  background: var(--fuss);
+  color: var(--ton);
+}
+.offen-text {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.offen-zuletzt {
+  padding-top: 10px;
+  border-top: 3px solid;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.offen fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.offen .label {
+  padding: 0;
+  font-size: 0.9375rem;
+  margin-bottom: 5px;
+}
+/* Einstellungen als Felder in einem Rahmen. Die Trennlinien sind die Lücken über dem Grund in Schriftfarbe. */
+.offen .choices {
+  gap: 3px;
+  padding: 3px;
+  background: var(--ton);
+}
+.offen .choice {
+  flex: 1 1 30%;
+  display: flex;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+.offen .choices.vier .choice {
+  flex-basis: 45%;
+}
+.offen .choice span {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+  padding: 5px 6px;
+  border: 0;
+  background: var(--fuss);
+  color: var(--ton);
+  font-weight: 700;
+  text-align: center;
+}
+.offen .choice:hover span {
+  background: color-mix(in srgb, var(--fuss) 82%, var(--ton));
+}
+.offen .choice input:checked + span {
+  background: var(--ton);
+  color: var(--fuss);
+}
+.offen .choice:active span {
+  transform: none;
+}
+.offen .choice input:focus-visible + span {
+  box-shadow: none;
+  outline: 3px solid currentColor;
+  outline-offset: -6px;
+}
+.offen-start {
+  appearance: none;
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 4px -16px 0;
+  padding: 15px 16px calc(15px + env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--start);
+  color: var(--start-ton);
+  font: 400 clamp(3rem, 17vw, 4.4rem) / 0.86 var(--font-display);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.offen-start > * {
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.offen-start .pfeil {
+  width: 1.3em;
+}
+.offen-start:hover:not(:disabled) .pfeil {
+  transform: translateX(8px);
+}
+.offen-start:active:not(:disabled) > span {
+  transform: scale(0.97);
+}
+.offen-start:disabled {
+  cursor: default;
+}
+.offen :is(.offen-start, .offen-zu):focus-visible {
+  box-shadow: none;
+  outline: 4px solid currentColor;
+  outline-offset: -8px;
+}
+@media (max-width: 879px) and (max-height: 700px) {
+  .offen-text {
+    font-size: 1rem;
+  }
+  .offen-start {
+    font-size: 3rem;
+    padding-block: 12px calc(12px + env(safe-area-inset-bottom));
+  }
+}
+/* PC: links das Bild, rechts alles andere, die Startleiste unten rechts */
+@media (min-width: 880px) {
+  .offen {
+    flex-direction: row;
+    overflow: hidden;
+  }
+  .offen-bild {
+    flex: 1 1 0;
+  }
+  .offen-art {
+    inset: 64px clamp(16px, 4vw, 72px) clamp(20px, 5vh, 56px);
+  }
+  .offen .game-options {
+    width: clamp(380px, 34vw, 640px);
+    align-content: safe end;
+    grid-auto-rows: max-content;
+    gap: 20px;
+    padding: 24px 28px 0;
+    overflow-y: auto;
+  }
+  .offen-text {
+    font-size: clamp(1.375rem, 1.5vw, 1.75rem);
+  }
+  .offen-start {
+    margin: 8px -28px 0;
+    padding: 24px 28px;
+    font-size: 4.6rem;
+  }
+}
+
+/* ---------- Auftakt der geöffneten Plakate (Klassen aus plakate.js) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .offen-art [class^='pk-'] {
+    animation: 460ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d) + 90ms) backwards;
+  }
+  .offen-art .pk-drop {
+    animation-name: pk-drop;
+  }
+  .offen-art .pk-up {
+    animation-name: pk-up;
+  }
+  .offen-art .pk-left {
+    animation-name: pk-left;
+  }
+  .offen-art .pk-right {
+    animation-name: pk-right;
+  }
+  .offen-art .pk-pop {
+    animation-name: pk-pop;
+    animation-duration: 260ms;
+  }
+  .offen-art .pk-stamp {
+    animation-name: pk-stamp;
+    animation-duration: 300ms;
+  }
+  .offen-art .pk-turn {
+    animation-name: pk-turn;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+    animation-duration: 550ms;
+  }
+  .offen-art .pk-kick {
+    animation-name: pk-kick;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+    animation-duration: 380ms;
+  }
+  .offen-art .pk-sink {
+    animation-name: pk-sink;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+    animation-duration: 900ms;
+  }
+  .offen-art .pk-bob {
+    animation-name: pk-bob;
+  }
+  .offen-art .pk-cross {
+    animation-name: pk-pop;
+    animation-duration: 220ms;
+  }
+  .offen-art .pk-swing {
+    animation-name: pk-swing;
+    animation-duration: 700ms;
+  }
+  .offen-art .pk-zoom {
+    animation-name: pk-zoom;
+  }
+  .offen-art .pk-flash {
+    animation-name: pk-flash;
+    animation-duration: 300ms;
+  }
+  .offen-art .pk-slip {
+    animation-name: pk-slip;
+    animation-duration: 300ms;
+  }
+  .offen-art .pk-slash {
+    animation-name: pk-slash;
+    animation-duration: 340ms;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .offen-art .pk-lens {
+    animation-name: pk-lens;
+    animation-duration: 600ms;
+  }
+  .offen-art .pk-up2 {
+    animation-name: pk-up2;
+  }
+  .offen-art .pk-down2 {
+    animation-name: pk-down2;
+  }
+  .offen-art .pk-draw {
+    stroke-dasharray: 1;
+    animation-name: pk-draw;
+    animation-duration: 320ms;
+  }
+  .offen-art .pk-scribble {
+    stroke-dasharray: 1;
+    animation: pk-draw 1s cubic-bezier(0.4, 0, 0.6, 1) 220ms backwards;
+  }
+}
+@keyframes pk-drop { from { transform: translateY(-900px); } }
+@keyframes pk-up { from { transform: translateY(900px); } }
+@keyframes pk-left { from { transform: translateX(-900px); } }
+@keyframes pk-right { from { transform: translateX(900px); } }
+@keyframes pk-pop { from { transform: scale(0); } }
+@keyframes pk-stamp { from { transform: scale(1.9); opacity: 0; } }
+@keyframes pk-turn { from { transform: rotate(180deg); } }
+@keyframes pk-kick { from { transform: rotate(-9deg); } }
+@keyframes pk-sink { from { transform: translateY(-150px) rotate(18deg); } }
+@keyframes pk-bob { from { transform: translateY(-26px); opacity: 0; } }
+@keyframes pk-swing { from { transform: rotate(-9deg); } 45% { transform: rotate(5deg); } }
+@keyframes pk-zoom { from { transform: scale(1.6); } }
+@keyframes pk-flash { from { opacity: 0; } }
+@keyframes pk-slip { from { transform: translate(-14px, -5px); } }
+@keyframes pk-slash { from { transform: translateX(-3400px); } }
+@keyframes pk-lens { from { transform: translate(-330px, -300px); } }
+@keyframes pk-up2 { from { transform: translateY(60px); opacity: 0; } }
+@keyframes pk-down2 { from { transform: translateY(-60px); opacity: 0; } }
+@keyframes pk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- Startseite ---------- */
+
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+  padding: 0 6px 0 16px;
+}
+.home-head h1 {
+  flex: 1;
+  font-size: inherit;
+  font-weight: 400;
+}
+.bell {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.bell svg {
+  width: 27px;
+  height: 27px;
+}
+.bell:active svg {
+  transform: scale(0.94);
+}
+.home-load {
+  min-height: 60vh;
+  padding: 24px 16px;
+}
+.request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: 4px;
+  padding: 16px;
+  background: #0c0c0c;
+  color: #fff;
+}
+.request > p {
+  flex: 1 1 12em;
+  min-width: 0;
+  font-weight: 600;
+}
+.request .fit {
+  margin-bottom: 8px;
+}
+.request-acts {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.request .btn.primary,
+.request .btn.primary:hover:not(:disabled) {
+  background: #fff;
+  color: #0c0c0c;
+}
+
+.kacheln {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.kachel-rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.kachel {
+  --name: 3.7rem;
+  appearance: none;
+  position: relative;
+  flex: 1 1 calc(50% - 2px);
+  width: calc(50% - 2px);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: 12px;
+  min-height: 146px;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  font: 600 0.9375rem / 1.2 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease-out;
+}
+.kachel > * {
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.kachel:active > * {
+  transform: scale(0.98);
+}
+.kachel.rot {
+  --akzent: #0c0c0c;
+  background: #dc1f0f;
+}
+.kachel.schwarz {
+  --akzent: #ff4a38;
+  background: #0c0c0c;
+}
+.kachel.weiss {
+  --akzent: #dc1f0f;
+  background: #fff;
+  color: #0c0c0c;
+}
+@media (hover: hover) {
+  .kachel.rot:hover {
+    background: #c81a0b;
+  }
+  .kachel.schwarz:hover {
+    background: #2a2a2a;
+  }
+  .kachel.weiss:hover {
+    background: #f1f1f1;
+  }
+}
+.kachel.voll {
+  --name: 5.2rem;
+  flex-basis: 100%;
+}
+.kachel-unten {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: end;
+}
+/* was los ist (über die ganze Breite), darunter links das Spiel und rechts der Stand */
+.kachel-was {
+  grid-column: 1 / -1;
+}
+.kachel-was,
+.kachel-spiel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kachel-stand {
+  font: 400 2.1rem / 0.86 'Anton', Impact, sans-serif;
+  color: var(--akzent);
+}
+.kachel-leute {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.kachel-leute b {
+  margin-left: 2px;
+  font: 400 1.0625rem / 1 'Anton', Impact, sans-serif;
+  color: var(--akzent);
+}
+.kachel-leute small {
+  font-size: inherit;
+  opacity: 0.75;
+}
+/* Oben: wo es weitergeht */
+.kachel.gross {
+  --name: min(17rem, 34vh);
+  width: 100%;
+  gap: 22px;
+  padding: 18px 16px;
+}
+.gross .kachel-unten {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 18px;
+  /* Platz für drei Zeilen: Wechselt der Satz, rückt nichts */
+  min-height: 4.8rem;
+  align-content: center;
+  font-size: 1.3125rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.gross .kachel-stand {
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: center;
+  font-size: clamp(3.4rem, 18vw, 4.6rem);
+}
+.gross .kachel-was,
+.gross .kachel-spiel {
+  grid-column: 2;
+  white-space: normal;
+  text-wrap: balance;
+}
+.gross .kachel-spiel {
+  align-self: start;
+}
+.gross .pfeil {
+  grid-area: 1 / 3 / 3 / 4;
+  align-self: center;
+  width: 46px;
+}
+@media (max-width: 374px) {
+  .gross .pfeil {
+    display: none;
+  }
+}
+.gross .kachel-leute {
+  font-size: 1.0625rem;
+}
+.kachel.leer {
+  gap: 24px;
+  cursor: default;
+}
+.kachel.leer .fit + .fit {
+  margin-top: 14px;
+  color: #0c0c0c;
+}
+.kachel.leer > p {
+  max-width: 34ch;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+.kachel.leer .btn {
+  justify-self: start;
+}
+/* Tagesbild und Hai */
+.kachel-text {
+  /* drei Zeilen haben immer Platz: Ändert sich der Satz, rückt nichts */
+  min-height: 3.6em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+.hai-kachel {
+  overflow: hidden;
+}
+.hai-kachel svg {
+  display: block;
+  width: 100%;
+  max-height: 84px;
+  overflow: visible;
+}
+.hai-kachel .kachel-text {
+  position: relative;
+  color: #fff;
+}
+.home-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+}
+.home-nav button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 1.0625rem / 1.2 var(--font-body);
+  cursor: pointer;
+}
+.home-nav button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.home-nav small {
+  padding: 3px 8px;
+  background: #dc1f0f;
+  color: #fff;
+  font-size: 0.875rem;
+}
+.home .install-hint {
+  margin: 0 16px 16px;
+}
+.home-foot {
+  display: grid;
+  gap: 10px;
+  padding: 0 16px 24px;
+  font-size: var(--t-sm);
+}
+.home-foot .dev-note {
+  margin: 0;
+}
+@media (min-width: 880px) {
+  .home {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: start;
+  }
+  .home-head {
+    padding: 0 18px 0 24px;
+  }
+  .kacheln {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: stretch;
+    min-height: calc(100vh - 190px);
+  }
+  .kachel.gross {
+    --name: min(24rem, 50vh);
+    width: auto;
+    padding: 28px 24px;
+  }
+  .gross .kachel-stand {
+    font-size: 6.4rem;
+  }
+  .gross .kachel-unten {
+    font-size: 1.75rem;
+    gap: 0 28px;
+  }
+  .gross .pfeil {
+    width: 72px;
+  }
+  .kachel {
+    --name: 5.4rem;
+    min-height: 190px;
+    padding: 20px;
+  }
+  .kachel.voll {
+    --name: 6.4rem;
+  }
+  .home-nav {
+    justify-content: flex-start;
+    gap: 40px;
+    padding: 10px 24px;
+  }
+  .home-foot {
+    padding: 0 24px 24px;
+  }
+  .kachel.leer {
+    grid-column: 1 / -1;
+    min-height: calc(100vh - 190px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wand button:hover:not(:disabled) .plakat,
+  .wand button:active:not(:disabled) .plakat,
+  .kachel:active > * {
+    transform: none;
+  }
+}
+/* Flache Fenster: alles enger, damit Einstellungen und Startleiste ohne Scrollen passen */
+@media (min-width: 880px) and (max-height: 640px) {
+  .offen .game-options {
+    gap: 12px;
+    padding-top: 16px;
+  }
+  .offen-text {
+    font-size: 1.125rem;
+  }
+  .offen-start {
+    margin-top: 2px;
+    padding-block: 16px;
+    font-size: 3.4rem;
+  }
+}
+@media (min-width: 880px) and (max-width: 1099px) {
+  .gross .kachel-unten {
+    gap: 0 18px;
+    font-size: 1.4375rem;
+  }
+}

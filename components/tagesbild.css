@@ -863,56 +863,6 @@
   border-top: 1px solid var(--hairline);
 }
 
-/* ---------- Startseite ---------- */
-
-.tb-card {
-  appearance: none;
-  display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  width: calc(100% + 16px);
-  margin: 0 -8px;
-  padding: 12px 8px;
-  border: 0;
-  border-top: 2px solid var(--line);
-  border-bottom: 1px solid var(--hairline);
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 120ms ease-out;
-}
-.tb-card:hover {
-  background: var(--wash);
-}
-.tb-card-pic svg {
-  display: block;
-  width: 80px;
-  height: auto;
-}
-.tb-card-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.tb-card-name {
-  font: 800 var(--t-lg) / 1.05 var(--font-display);
-}
-.tb-card-with {
-  color: var(--muted);
-  font-size: var(--t-sm);
-}
-.tb-card-status {
-  font-size: var(--t-sm);
-  font-weight: 700;
-}
-.tb-card-status.urgent {
-  color: var(--p1);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tb-taskhead .tb-task,
   .tb-paper,

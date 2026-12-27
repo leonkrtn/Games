@@ -1,13 +1,19 @@
 /*
   Spielzimmer: Gestaltung
 
-  Vorbild: ein gedruckter Spielblock. Weißes Papier, schwarze Schrift, Linien statt
-  Kästen, eine einzige Farbe (Signalrot). Die beiden Spieler sind Rot und Schwarz
-  wie bei Dame, in Gruppen kommen Blau, Ocker, Grün und Rostbraun dazu. Namen und Zahlen stehen in einer schmalen Anzeigetafel-Schrift
-  (Big Shoulders), Fließtext in einer gut lesbaren Schrift (Atkinson Hyperlegible Next).
+  Zwei Welten, getrennt über die CSS-Variablen:
+  - Die Plattform (.shell und .offen: Startseite, Spielzimmer, Unterseiten) ist eine Plakatwand. Rot, Schwarz, Weiß,
+    riesige Wörter in Anton, Text in Archivo, keine runden Ecken. Die Plakate selbst: components/plakate.js,
+    Wand, geöffnetes Plakat und Kacheln: components/plakat.css.
+  - Die Spiele (#game), der Hai und das Tagesbild behalten ihren gedruckten Spielblock: Big Shoulders für Namen und
+    Zahlen, Atkinson Hyperlegible Next für Text, feine Linien, kleine Ecken. Diese Werte gelten auch für alles, was
+    ein Spiel an den body hängt (:root).
 */
 
-:root {
+:root,
+#game,
+.hai-page > :not(header),
+.tb-page > :not(header) {
   --paper: #ffffff;
   --ink: #141414;
   --muted: #5c5c5c; /* 6,6:1 auf Weiß */
@@ -42,7 +48,38 @@
   --t-3xl: 3.1875rem;
   --t-4xl: 4rem;
 
+  --rand: 2px; /* Stärke der Rahmen um Knöpfe und Felder */
+  --fett: 800; /* Schnitt der Anzeigeschrift */
+}
+:root {
   color-scheme: light;
+}
+#game,
+.hai-page > :not(header),
+.tb-page > :not(header) {
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-synthesis: weight style small-caps;
+}
+
+/* Die Plattform. Anton gibt es nur in einem Schnitt: nicht künstlich fetter machen. */
+.shell,
+.offen,
+.toast {
+  --ink: #0c0c0c;
+  --line: #0c0c0c;
+  --muted: #595959;
+  --p1: #dc1f0f; /* Plakatrot, 4,9:1 auf Weiß */
+  --p2: #0c0c0c;
+  --radius: 0px;
+  --radius-m: 0px;
+  --rand: 3px;
+  --fett: 400;
+  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --font-body: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-synthesis: none;
 }
 
 *,
@@ -113,14 +150,14 @@ code {
 
 .display {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   line-height: 0.95;
   letter-spacing: 0;
 }
 
 .num {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-variant-numeric: tabular-nums;
 }
 
@@ -189,7 +226,7 @@ code {
   gap: 8px;
   min-height: 48px;
   padding: 10px 20px;
-  border: 2px solid var(--ink);
+  border: var(--rand) solid var(--ink);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
@@ -254,7 +291,7 @@ select {
   min-width: 0;
   min-height: 48px;
   padding: 10px 12px;
-  border: 2px solid var(--ink);
+  border: var(--rand) solid var(--ink);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
@@ -296,68 +333,56 @@ textarea:focus {
     calc(64px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 
-.wordmark {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-md);
-  line-height: 1;
-}
-.wordmark .mark {
-  width: 24px;
-  height: 24px;
-  flex: none;
+/* Plakatseiten (Startseite, Lobby, Anmelden) gehen bis an den Rand, ihre Teile bringen den Abstand selbst mit */
+.shell:has(> .breit) {
+  max-width: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-/* ---------- Startseite ---------- */
+/* ---------- Anmelden ---------- */
 
 .start {
+  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
-  gap: 40px;
-  padding-top: 32px;
+  grid-template-rows: auto 1fr;
 }
-.start-title {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(3.5rem, 17vw, 7.5rem);
-  line-height: 0.9;
-  margin: 20px 0 36px;
+.start-plakat {
+  display: grid;
+  align-content: end;
+  gap: 18px;
+  padding: 24px 16px 20px;
+  background: var(--p1);
+  color: var(--paper);
+}
+.start-title .fit + .fit {
+  margin-top: 0.12em;
+}
+.start-title .fit:last-child {
+  color: var(--ink);
 }
 .start-intro {
-  max-width: 34ch;
-  font-size: var(--t-md);
-  line-height: 1.4;
+  max-width: 40ch;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 .start-form {
   display: grid;
-  gap: 28px;
-  max-width: 420px;
+  align-content: start;
+  gap: 20px;
+  padding: 20px 16px 32px;
 }
-.start-form .join {
-  border-top: 1px solid var(--hairline);
-  padding-top: 24px;
-}
-.start-form .join-row {
-  display: flex;
-  gap: 8px;
-}
-.start-form .join-row input {
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-weight: 700;
-}
-
 @media (min-width: 880px) {
   .start {
-    grid-template-columns: 1.3fr 1fr;
-    align-items: end;
-    gap: 64px;
-    padding-top: 12vh;
+    grid-template: 1fr / minmax(0, 1.35fr) minmax(380px, 1fr);
+  }
+  .start-plakat {
+    padding: 40px;
   }
   .start-form {
-    padding-bottom: 12px;
+    align-content: center;
+    padding: 40px clamp(40px, 5vw, 96px);
   }
 }
 
@@ -373,7 +398,7 @@ textarea:focus {
 
 @media (min-width: 880px) {
   .room {
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: 300px minmax(0, 1fr);
     gap: 64px;
     align-items: start;
   }
@@ -383,124 +408,149 @@ textarea:focus {
   }
 }
 
-/* Anzeigetafel: das Erkennungszeichen der Seite */
-.board-caption {
-  font-size: var(--t-sm);
-  color: var(--muted);
-  margin-bottom: 6px;
+/* Anzeigetafel: Namen und gewonnene Spiele in der Plakatschrift. --zeile und --reihe sind die Breiten in
+   Vielfachen der Schriftgröße (Scoreboard in Room.js), --cap die größte erlaubte Größe. */
+.scoreboard-box {
+  container-type: inline-size;
 }
 .scoreboard {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  border-top: 3px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  --cap: 2.6rem;
+  font-family: var(--font-display);
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+.room-lobby .scoreboard {
+  --cap: 5.2rem;
+}
+.scoreboard.dots {
+  padding-top: 6px;
 }
 .team {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px 8px 0;
-  min-width: 0;
-}
-.team > div {
-  min-width: 0;
-}
-/* Der Namensblock nimmt die ganze Breite: Kommt „gerade nicht da“ darunter, rückt „du“ nicht zur Seite */
-.team > div:first-child {
-  flex: 1 1 auto;
-}
-.team + .team {
-  border-left: 1px solid var(--hairline);
-  padding-left: 12px;
+  color: var(--c);
 }
 .team-name {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.team-name small {
-  flex: none;
-  font-weight: 400;
-  color: var(--muted);
-  font-size: var(--t-sm);
-}
-/* Der Name wird gekürzt, „du“ und eine Reaktion daneben bleiben sichtbar */
-.team-label {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .team-score {
-  /* feste Breite: Big Shoulders hat keine gleich breiten Ziffern, sonst rückt der Name, wenn ein Punkt dazukommt */
-  min-width: 1.2em;
   text-align: right;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-2xl);
-  line-height: 0.9;
 }
-@media (min-width: 880px) {
-  .team {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    padding: 10px 12px 12px 0;
+.team-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* feste Höhe: „gerade nicht da“ und Reaktionen kommen und gehen, ohne etwas zu verschieben */
+  height: 24px;
+  margin-top: 5px;
+  color: var(--muted);
+  font: 500 var(--t-sm) / 1.2 var(--font-body);
+  text-transform: none;
+  white-space: nowrap;
+}
+/* Zu zweit am Handy eine Zeile: ANNA 7:5 BEN */
+@media (max-width: 879px) {
+  .scoreboard.duel {
+    display: grid;
+    /* ANNA 7 links, 5 BEN rechts, der Doppelpunkt in der Mitte */
+    grid-template-columns: auto auto minmax(0.3em, 1fr) auto auto;
+    font-size: min(var(--cap), calc(100cqw / var(--zeile)));
   }
-  .team-score {
-    order: 1;
-    font-size: var(--t-4xl);
-    margin-top: 2px;
-    text-align: left;
+  .duel .team {
+    display: contents;
+  }
+  .duel .team > * {
+    color: var(--c);
+    grid-row: 1;
+  }
+  .duel .team > .team-note {
+    grid-row: 2;
+    grid-column: 1 / 4;
+    contain: inline-size;
+    color: var(--muted);
+  }
+  .duel .team:first-child .team-name,
+  .duel .team:last-child .team-score {
+    padding-right: 0.22em;
+  }
+  .scoreboard.duel::before {
+    content: ':';
+    grid-area: 1 / 3;
+    justify-self: center;
+    transform: translateY(-0.04em);
+  }
+  .duel .team:last-child .team-name {
+    grid-column: 5;
+  }
+  .duel .team:last-child .team-score {
+    grid-column: 4;
+  }
+  .duel .team:last-child .team-note {
+    grid-column: 3 / 6;
+    flex-direction: row-reverse;
   }
 }
-/* Gruppen: mehr als zwei Spieler. Am Handy zwei Spalten, in der Seitenleiste eine Zeile pro Spieler */
+/* Gruppen am Handy: zwei Spalten */
 .scoreboard.many {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 16px;
+  column-gap: 20px;
+  font-size: 1.5rem;
 }
-.scoreboard.many .team {
-  padding: 8px 0;
-  border-left: 0;
-  border-bottom: 1px solid var(--hairline);
+.many .team {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  border-top: var(--rand) solid var(--line);
+  padding-top: 5px;
 }
-.scoreboard.many .team:nth-last-child(-n + 2):nth-child(odd),
-.scoreboard.many .team:last-child {
-  border-bottom: 0;
+.many .team-name {
+  line-height: 1.6;
+  margin: -0.15em 0 -0.2em;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.scoreboard.many .team-score {
-  font-size: var(--t-xl);
+.many .team-score {
+  line-height: 1.25;
+}
+.many .team-note {
+  grid-column: 1 / -1;
+  margin-top: 0;
 }
 @media (min-width: 880px) {
+  /* Seitenleiste: eine Zeile pro Person, so groß, dass der längste Name sie füllt */
+  .scoreboard.duel,
   .scoreboard.many {
-    grid-template-columns: 1fr;
+    --cap: 5rem;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: min(var(--cap), calc(100cqw / var(--reihe)));
   }
-  .scoreboard.many .team {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+  .scoreboard.many {
+    --cap: 2.9rem;
   }
-  .scoreboard.many .team:nth-last-child(-n + 2):nth-child(odd):not(:last-child) {
-    border-bottom: 1px solid var(--hairline);
+  .duel .team,
+  .many .team {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.2em;
+    border: 0;
+    padding: 0;
   }
-  .scoreboard.many .team-score {
-    order: 0;
-    margin-top: 0;
-    font-size: var(--t-2xl);
-    text-align: right;
+  .duel .team-note {
+    grid-column: 1 / -1;
+  }
+  .many .team-name,
+  .many .team-score {
+    margin: 0;
+    line-height: 0.86;
+    overflow: visible;
+  }
+  .scoreboard.dots .team + .team {
+    padding-top: 6px;
   }
 }
 .room-name {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-xl);
-  line-height: 1;
-  margin-bottom: 10px;
-  overflow-wrap: break-word;
+  --name-max: 3rem;
+  margin-bottom: 14px;
 }
 .team-away {
   display: block;
@@ -511,90 +561,17 @@ textarea:focus {
 
 .section-title {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-xl);
   line-height: 1;
   margin-bottom: 12px;
 }
-
-
-/* Spieleliste: Zeilen auf einem Blatt, keine Kärtchen */
-.game-list {
-  border-top: 2px solid var(--line);
-}
-.game-row {
-  appearance: none;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 4px 16px;
-  width: calc(100% + 16px);
-  margin: 0 -8px;
-  padding: 16px 8px;
-  border: 0;
-  border-bottom: 1px solid var(--hairline);
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 120ms ease-out;
-}
-.game-row:hover:not(:disabled) {
-  background: var(--wash);
-}
-.game-row:disabled {
-  cursor: default;
-}
-.game-row:disabled .game-name {
-  color: var(--muted);
-}
-.game-name {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-lg);
-  line-height: 1.05;
-}
-.game-desc {
-  color: var(--muted);
-  max-width: 52ch;
-}
-.game-meta {
-  font-size: var(--t-sm);
-  color: var(--muted);
-}
-@media (min-width: 600px) {
-  .game-row {
-    grid-template-columns: 1fr auto;
-  }
-  .game-desc {
-    grid-column: 1;
-  }
-  .game-meta {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: baseline;
-    white-space: nowrap;
-  }
+.lobby-mehr .section-title,
+.page:not(.hai-page, .tb-page) .section-title {
+  text-transform: uppercase;
 }
 
-/* Einstellungen eines Spiels vor dem Start, aufgeklappt unter seiner Zeile */
-.game-options {
-  display: grid;
-  gap: 16px;
-  justify-items: start;
-  padding: 16px 0 24px;
-  border-bottom: 1px solid var(--hairline);
-}
-.game-options fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-.game-options legend {
-  padding: 0;
-}
+
 .choices {
   display: flex;
   flex-wrap: wrap;
@@ -619,11 +596,10 @@ textarea:focus {
   align-items: center;
   min-height: 44px;
   padding: 8px 14px;
-  border: 2px solid var(--hairline);
+  border: var(--rand) solid var(--ink);
   border-radius: var(--radius);
-  transition:
-    background-color 120ms ease-out,
-    border-color 120ms ease-out;
+  font-weight: 600;
+  transition: background-color 120ms ease-out;
 }
 .choice:hover span {
   background: var(--wash);
@@ -748,29 +724,14 @@ textarea:focus {
   margin-top: 6px;
 }
 
-/* ---------- Startseite: Freunde ---------- */
-
-.home {
-  max-width: 720px;
-  display: grid;
-  gap: 40px;
-}
-.home-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-}
-.home-user {
-  font-weight: 700;
-}
+/* ---------- Listen und Formulare der Unterseiten ---------- */
 
 .rows {
-  border-top: 2px solid var(--line);
+  border-top: var(--rand) solid var(--line);
 }
 .rows > li {
   padding: 12px 0;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--line);
 }
 .request-row {
   display: flex;
@@ -780,86 +741,18 @@ textarea:focus {
   gap: 8px 16px;
 }
 .small-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
 }
-
-.friend-list {
-  border-top: 2px solid var(--line);
-}
-.friend-row {
-  appearance: none;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: 'name score' 'status score';
-  gap: 2px 16px;
-  align-items: center;
-  width: calc(100% + 16px);
-  margin: 0 -8px;
-  padding: 14px 8px;
-  border: 0;
-  border-bottom: 1px solid var(--hairline);
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 120ms ease-out;
-}
-.friend-row:hover {
-  background: var(--wash);
-}
 .friend-name {
-  grid-area: name;
   display: flex;
   align-items: baseline;
   gap: 8px;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-lg);
-  line-height: 1.05;
-}
-.friend-status {
-  grid-area: status;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  color: var(--muted);
-  font-size: var(--t-sm);
-}
-.friend-row.my-turn .friend-status {
-  color: var(--ink);
-  font-weight: 700;
-}
-.friend-score {
-  grid-area: score;
-  font-size: var(--t-2xl);
-  line-height: 1;
-  display: flex;
-  gap: 4px;
-}
-/* Gruppe auf der Startseite: Name und Status, darunter alle Mitglieder mit Punkten */
-.group-row {
-  grid-template-columns: 1fr;
-  grid-template-areas: 'name' 'status' 'members';
-}
-.group-members {
-  grid-area: members;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 16px;
-  margin-top: 4px;
-  font-size: var(--t-sm);
-}
-.group-member {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-}
-.group-member .num {
-  font-size: var(--t-md);
-  line-height: 1;
+  line-height: 1.15;
+  text-transform: uppercase;
 }
 .group-form {
   display: grid;
@@ -870,66 +763,11 @@ textarea:focus {
   color: var(--muted);
   max-width: 46ch;
 }
-
 .add-form label {
   margin-bottom: 6px;
 }
 .add-form .row {
   max-width: 480px;
-}
-
-.home-foot {
-  border-top: 1px solid var(--hairline);
-  padding-top: 16px;
-  display: grid;
-  gap: 10px;
-  font-size: var(--t-sm);
-}
-
-/* Menü auf der Startseite: Wege zu den Einstellungen */
-.menu {
-  border-top: 2px solid var(--line);
-}
-.menu-row {
-  appearance: none;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: 'title arrow' 'status arrow';
-  gap: 2px 16px;
-  align-items: center;
-  width: calc(100% + 16px);
-  margin: 0 -8px;
-  padding: 14px 8px;
-  border: 0;
-  border-bottom: 1px solid var(--hairline);
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 120ms ease-out;
-}
-.menu-row:hover {
-  background: var(--wash);
-}
-.menu-row::after {
-  content: '\2192';
-  grid-area: arrow;
-  font-weight: 700;
-  font-size: var(--t-lg);
-}
-.menu-title {
-  grid-area: title;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-lg);
-  line-height: 1.05;
-}
-.menu-status {
-  grid-area: status;
-  color: var(--muted);
-  font-size: var(--t-sm);
 }
 .empty .btn {
   margin-top: 14px;
@@ -944,10 +782,11 @@ textarea:focus {
 }
 .page-title {
   font-family: var(--font-display);
-  font-weight: 800;
-  /* „Benachrichtigungen“ muss auch auf schmalen Handys in eine Zeile passen */
-  font-size: clamp(var(--t-xl), 10vw, var(--t-3xl));
-  line-height: 1;
+  font-weight: var(--fett);
+  /* „Benachrichtigungen“ (acht Komma vier Schriftgrößen breit) muss auch auf schmalen Handys in eine Zeile passen */
+  font-size: clamp(2rem, 11vw, 4.5rem);
+  line-height: 1.1;
+  text-transform: uppercase;
   overflow-wrap: break-word;
   hyphens: auto;
 }
@@ -999,7 +838,7 @@ textarea:focus {
 
 /* Ankreuzen: ganze Zeile tippbar, eckiges Kästchen */
 .checks {
-  border-top: 2px solid var(--line);
+  border-top: var(--rand) solid var(--line);
 }
 .check {
   display: grid;
@@ -1027,7 +866,7 @@ textarea:focus {
   min-height: 0;
   margin: 0;
   padding: 0;
-  border: 2px solid var(--ink);
+  border: var(--rand) solid var(--ink);
   border-radius: var(--radius);
   background: var(--paper);
   cursor: pointer;
@@ -1078,11 +917,23 @@ textarea:focus {
 }
 
 .back {
-  display: inline-block;
-  margin-bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -10px 0 8px;
+  text-decoration: none;
 }
 .back::before {
-  content: '\2190\00a0';
+  content: '';
+  width: 22px;
+  height: 15px;
+  background: currentColor;
+  /* dicker Pfeil nach links */
+  clip-path: polygon(0 50%, 38% 0, 52% 13%, 32% 40%, 100% 40%, 100% 60%, 32% 60%, 52% 87%, 38% 100%);
+}
+.back:hover {
+  text-decoration: underline;
 }
 
 /* ---------- Spiel ---------- */
@@ -1095,8 +946,9 @@ textarea:focus {
   gap: 8px 16px;
   margin-bottom: 20px;
 }
-.game-head .section-title {
-  margin: 0;
+.game-title {
+  font: var(--fett) clamp(1.5rem, 7.4vw, 2.0625rem) / 1.1 var(--font-display);
+  text-transform: uppercase;
 }
 
 /* Ergebnis am Spielende: unten fest über dem Spiel. Im Fluss darüber würde es das Spielfeld mitten im
@@ -1111,9 +963,9 @@ textarea:focus {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 24px;
-  background: var(--paper);
-  border-top: 3px solid var(--line);
-  padding: 14px max(76px, calc(env(safe-area-inset-right) + 64px)) calc(14px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: var(--c);
+  color: var(--paper);
+  padding: 16px max(76px, calc(env(safe-area-inset-right) + 64px)) calc(14px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 /* Kam das Ergebnis eben erst, wartet es, bis das Spiel seinen Höhepunkt gezeigt hat */
 .result.late {
@@ -1127,13 +979,43 @@ textarea:focus {
 .result-text {
   flex: 1 1 14em;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-xl);
-  line-height: 1;
+  font-weight: var(--fett);
+  font-size: var(--t-lg);
+  line-height: 1.12;
+  text-transform: uppercase;
   overflow-wrap: break-word;
+}
+/* In der Farbe des Siegers, die Knöpfe weiß */
+.result .btn {
+  border-color: var(--paper);
+  background: transparent;
+  color: var(--paper);
+}
+.result .btn.primary,
+.result .btn.primary:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--ink);
+}
+.result .btn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.16);
 }
 .result-actions {
   flex: none;
+}
+/* Schmale Handys: beide Knöpfe neben den Reaktionsknopf */
+@media (max-width: 400px) {
+  .result-actions {
+    gap: 8px;
+  }
+  .result .btn {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 350px) {
+  .result .btn {
+    padding-inline: 9px;
+    font-size: 0.875rem;
+  }
 }
 /* Platz unter dem Spiel, damit sich alles über das Ergebnis schieben lässt */
 .room:has(#result) {
@@ -1142,9 +1024,7 @@ textarea:focus {
 @media (min-width: 880px) {
   /* Am PC steht es unter der Spalte des Spiels (Seitenleiste 300 px, Abstand 64 px) */
   .result {
-    left: max(0px, calc((100vw - 1040px) / 2));
-    right: max(0px, calc((100vw - 1040px) / 2));
-    padding-left: calc(16px + 300px + 64px);
+    padding-left: calc(max(0px, (100vw - 1040px) / 2) + 16px + 300px + 64px);
     padding-right: 16px;
   }
 }
@@ -1277,7 +1157,7 @@ textarea:focus {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-md);
   line-height: 1;
   white-space: nowrap;
@@ -1342,7 +1222,7 @@ textarea:focus {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-2xl);
   line-height: 1;
   white-space: nowrap;
@@ -1369,7 +1249,7 @@ textarea:focus {
   border-radius: var(--radius);
   background: var(--paper);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-md);
   line-height: 1.1;
   white-space: nowrap;
@@ -1392,7 +1272,7 @@ textarea:focus {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-sm);
   line-height: 1.1;
   overflow: hidden;
@@ -1495,8 +1375,9 @@ html.tv-mode .shell {
   border-bottom: 1px solid var(--hairline);
 }
 .tv-where {
+  text-transform: uppercase;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-md);
   line-height: 1.1;
   min-width: 0;
@@ -1513,15 +1394,17 @@ html.tv-mode .shell {
   opacity: 1;
 }
 .tv-title {
+  text-transform: uppercase;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-4xl);
   line-height: 0.95;
   overflow-wrap: break-word;
 }
 .tv-sub {
+  text-transform: uppercase;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-xl);
   line-height: 1;
   margin-bottom: 12px;
@@ -1535,7 +1418,7 @@ html.tv-mode .shell {
   gap: 0.5em;
   min-width: 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fett);
   font-size: var(--t-2xl);
   line-height: 1.1;
 }
@@ -1545,56 +1428,65 @@ html.tv-mode .shell {
 }
 .tv-name {
   min-width: 0;
+  margin-block: -0.25em;
+  line-height: 1.5;
+  text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Spielbeginn: Startkarte, danach baut sich das Spielfeld auf */
+/* Spielbeginn: das Plakat über dem ganzen Bildschirm, danach baut sich das Spielfeld auf */
 .tv-start {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
   display: grid;
-  gap: 2vh;
-  align-content: center;
-  min-height: 70vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--grund);
 }
-.tv-start-kicker {
-  font-size: var(--t-md);
-  color: var(--muted);
-  animation: tv-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+.tv-start .offen-art {
+  inset: 5vh 4vw;
 }
-.tv-start-name {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(var(--t-4xl), 9vw, 9rem);
-  line-height: 0.9;
-  overflow-wrap: break-word;
-  animation: tv-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms backwards;
+.tv-start-text {
+  display: grid;
+  align-content: end;
+  gap: 4vh;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  padding: 4vh 4vw 5vh;
+  background: var(--fuss);
+  color: var(--ton);
 }
 .tv-start-desc {
-  max-width: 40ch;
   font-size: var(--t-lg);
-  line-height: 1.35;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: pretty;
   animation: tv-rise 460ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms backwards;
 }
 .tv-start-players {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4em 1.6em;
-  margin-top: 2vh;
   padding-top: 2vh;
-  border-top: 2px solid var(--line);
+  border-top: 3px solid;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-xl);
+  font-weight: var(--fett);
+  /* der längste Name füllt die Spalte */
+  font-size: min(var(--t-2xl), calc(23.5vw / var(--w, 5)));
+  line-height: 1.5;
+  text-transform: uppercase;
 }
 .tv-start-players li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   animation: tv-rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(360ms + var(--i) * 90ms) backwards;
 }
-.tv-start-players .marker {
-  color: var(--c);
+@media (min-width: 880px) {
+  .tv-start {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 32vw;
+  }
 }
 @keyframes tv-rise {
   from {
@@ -1608,7 +1500,7 @@ html.tv-mode .shell {
   }
 }
 /* Ergebnis: liegt über der Kopfzeile und dem Abstand darunter, statt das Spiel nach unten zu schieben.
-   Eine Zeile; lange Sätze werden kleiner (--len = Zeichenzahl, Big Shoulders ist etwa 0,42 em breit pro Zeichen). */
+   Eine Zeile; lange Sätze werden kleiner (--w = Breite des Satzes in em, aus lib/anton.js). */
 .tv-result {
   position: absolute;
   left: 0;
@@ -1621,9 +1513,10 @@ html.tv-mode .shell {
   margin: 0;
   background: var(--paper);
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: min(var(--t-2xl), calc((100vw - 8vw) / (var(--len, 30) * 0.42)));
-  line-height: 1;
+  font-weight: var(--fett);
+  font-size: min(var(--t-2xl), calc(91vw / var(--w, 14)));
+  line-height: 1.3;
+  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1646,41 +1539,82 @@ html.tv-mode .shell {
 }
 
 /* Ohne Spiel: gewonnene Spiele und Verlauf */
+/* Ohne Spiel: pro Person ein Plakat in ihrer Farbe mit den gewonnenen Spielen, darunter der Verlauf */
 .tv-lobby {
   display: grid;
-  gap: 5vh;
+  gap: 3.5vh;
 }
 .tv-wins .tv-title {
-  margin-bottom: 2.5vh;
+  margin-bottom: 2vh;
 }
 .tv-wins-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  column-gap: 4vw;
-  border-top: 3px solid var(--line);
-}
-.tv-wins-list.many {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr));
+  grid-auto-rows: 9rem;
+  gap: 6px;
 }
 .tv-wins-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1em;
-  padding: 1.6vh 0;
-  border-bottom: 1px solid var(--hairline);
+  container-type: size;
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) auto;
+  gap: 0 1.4rem;
+  padding: 1.6vh 1.2vw;
+  background: var(--c);
+  color: #fff;
+}
+.tv-wins-list :is(.tv-away, .tv-wins-num) {
+  align-self: end;
+}
+.tv-wins-list .tv-away {
+  color: inherit;
+  font-weight: 600;
 }
 .tv-wins-list .tv-wins-num {
-  font-size: var(--t-4xl);
-  line-height: 0.9;
-  color: var(--c);
+  grid-area: 1 / 2 / 3 / 3;
+  font-size: 72cqh;
+  line-height: 0.86;
+}
+/* Zu zweit und zu dritt sind die Plakate hoch: der Name über die ganze Breite */
+.tv-wins-list:is([data-n='2'], [data-n='3']) .fit {
+  grid-column: 1 / -1;
+}
+.tv-wins-list:is([data-n='2'], [data-n='3']) .tv-wins-num {
+  grid-row: 2;
+  font-size: 50cqh;
+}
+@media (min-width: 880px) and (orientation: landscape) {
+  .tv:has(> .tv-lobby) {
+    grid-template-rows: auto minmax(0, 1fr);
+    height: calc(100vh - max(2.5vh, env(safe-area-inset-top)) - max(3vh, env(safe-area-inset-bottom)));
+  }
+  .tv-lobby {
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    min-height: 0;
+  }
+  .tv-wins {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  .tv-wins-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .tv-wins-list > li {
+    grid-column: span 2;
+  }
+  .tv-wins-list:is([data-n='2'], [data-n='4']) > li,
+  .tv-wins-list[data-n='5'] > li:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
 }
 .tv-history ol {
   border-top: 2px solid var(--line);
 }
 .tv-history li {
   display: grid;
-  grid-template-columns: 5em 10em minmax(0, 1fr);
+  grid-template-columns: 5em 15em minmax(0, 1fr);
   gap: 4px 1.2em;
   align-items: baseline;
   padding: 1vh 0;
@@ -1862,6 +1796,7 @@ html.tv-mode .react-name {
   padding: 14px 16px;
   background: var(--ink);
   color: var(--paper);
+  border: 3px solid var(--paper); /* hebt sich auch von schwarzen Plakaten ab */
   border-radius: var(--radius);
   font-weight: 700;
   z-index: 10;

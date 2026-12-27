@@ -2,13 +2,14 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import GameView from './GameView';
+import { Fit, PlakatStart, plakatBreite } from './Plakatwand';
 import { playerColor } from '@/lib/colors';
 
 /*
   Der Bildschirm einer Gruppe: ein Mitglied, das nicht mitspielt und alles groß zeigt, z.B. ein Fernseher
   oder Laptop mit eigenem Konto (gewählt in der Lobby, lib/room.js: data.screen).
   Ohne Spiel stehen die gewonnenen Spiele, wer gerade da ist, und der Verlauf da. Beim Spielbeginn kommt
-  kurz eine Startkarte (Name, Beschreibung, wer mitspielt), dann zeichnet present() des Spiels; Spiele
+  kurz das Plakat des Spiels über den ganzen Bildschirm (dazu Beschreibung und wer mitspielt), dann zeichnet present() des Spiels; Spiele
   ohne present() (oder wenn in der Lobby „Nur die Punktetafel“ gewählt ist) bekommen eine Tafel: wer dran
   ist, die Punkte der Partie (points() des Spiels) und die gewonnenen Spiele. Am Ende steht das Ergebnis
   groß über dem Spielfeld. Reaktionen der Spieler steigen groß auf.
@@ -35,7 +36,7 @@ export default function Screen({ snap, code, now, refresh, live, reactions, send
             className="tv-result"
             style={{
               color: winners.length === 1 ? playerColor(players, winners[0]) : undefined,
-              '--len': (game.result.text ?? 'Spiel vorbei.').length,
+              '--w': plakatBreite(game.result.text ?? 'Spiel vorbei.').toFixed(2),
             }}
           >
             {game.result.text ?? 'Spiel vorbei.'}
@@ -79,7 +80,7 @@ export default function Screen({ snap, code, now, refresh, live, reactions, send
   );
 }
 
-// --- Spielbeginn: Name und kurze Beschreibung, danach baut sich das Spielfeld auf ---
+// --- Spielbeginn: das Plakat des Spiels, danach baut sich das Spielfeld auf ---
 
 const START_CARD = 3200; // ms
 
@@ -104,19 +105,16 @@ function StartCard({ snap }) {
   const info = snap.games.find((g) => g.id === snap.game.id);
   const { players } = snap;
   return (
-    <section className="tv-start" aria-live="polite">
-      <p className="tv-start-kicker">Neues Spiel</p>
-      <h1 className="tv-start-name">{snap.game.name}</h1>
+    <PlakatStart id={snap.game.id} name={snap.game.name}>
       {info?.description && <p className="tv-start-desc">{info.description}</p>}
-      <ul className="tv-start-players" aria-label="Es spielen">
+      <ul className="tv-start-players" aria-label="Es spielen" style={{ '--w': Math.max(...players.map((p) => plakatBreite(p.name))).toFixed(2) }}>
         {players.map((p, i) => (
-          <li key={p.id} style={{ '--c': playerColor(players, p.id), '--i': i }}>
-            <span className="marker" aria-hidden="true" />
+          <li key={p.id} style={{ '--i': i }}>
             {p.name}
           </li>
         ))}
       </ul>
-    </section>
+    </PlakatStart>
   );
 }
 
@@ -128,14 +126,11 @@ function TvLobby({ snap, send, online }) {
     <div className="tv-lobby">
       <section className="tv-wins" aria-label="Gewonnene Spiele">
         <h1 className="tv-title">Gewonnene Spiele</h1>
-        <ol className={`tv-wins-list ${players.length > 3 ? 'many' : ''}`}>
-          {players.map((p, i) => (
-            <li key={p.id} style={{ '--c': playerColor(players, p.id), '--i': i }}>
-              <span className="tv-who">
-                <span className="marker" aria-hidden="true" />
-                <span className="tv-name">{p.name}</span>
-                {online && !online.has(p.id) && <small className="tv-away">gerade nicht da</small>}
-              </span>
+        <ol className="tv-wins-list" data-n={players.length}>
+          {players.map((p) => (
+            <li key={p.id} style={{ '--c': playerColor(players, p.id) }}>
+              <Fit max="44cqh">{p.name}</Fit>
+              <span className="tv-away">{online && !online.has(p.id) ? 'gerade nicht da' : ''}</span>
               <CountUp className="tv-wins-num" value={p.score} />
             </li>
           ))}
@@ -146,7 +141,7 @@ function TvLobby({ snap, send, online }) {
         <section className="tv-history" aria-label="Zuletzt gespielt">
           <h2 className="tv-sub">Zuletzt gespielt</h2>
           <ol>
-            {snap.history.slice(0, 6).map((r, i) => (
+            {snap.history.slice(0, 3).map((r, i) => (
               <li key={i}>
                 <time dateTime={r.finished_at}>{when(r.finished_at)}</time>
                 <span className="tv-history-game">{r.game_name}</span>

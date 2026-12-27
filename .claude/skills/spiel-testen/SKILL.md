@@ -293,6 +293,24 @@ Uhr), dafür die Regeln in Node mit festen Zeitpunkten simulieren (`advance(h, t
 zwei Konten: adoptieren (`/api/hai` mit `t: 'adopt'`), Meilen über zwei Partien Tic-Tac-Toe per API sammeln, dann
 reisen. Beim Schrubben mit `touchPath` über den Hai prüfen, dass `scrollY` gleich bleibt.
 
+## Plattform: Startseite, Plakatwand, Bildschirm (alle Größen)
+
+`plattform.cjs` legt sechs Konten (eins mit sehr langem Namen), eine Gruppe mit Fernseher, Punkte, Verlauf und
+angefangene Partien an, macht pro Ansicht ein Übersichtsblatt mit allen Größen und meldet Befunde.
+
+```bash
+node .claude/skills/spiel-testen/plattform.cjs <scratchpad>/shots                       # alles (einige Minuten)
+node .claude/skills/spiel-testen/plattform.cjs <scratchpad>/shots start lobby gruppe    # nur diese
+node .claude/skills/spiel-testen/plattform.cjs <scratchpad>/shots cabo tutto            # geöffnete Plakate
+GROESSEN=320x640,1280x720 node .claude/skills/spiel-testen/plattform.cjs <scratchpad>/shots start
+```
+
+Auswahl: `anmelden leer lobby gruppe offen start spiel unterseiten fernseher` oder die id eines Spiels. Mehrere Aufrufe
+dürfen gleichzeitig laufen (vergebene Namen bekommen eine Nummer): die Ansichten auf vier Aufrufe verteilen, dann ist alles
+in gut einer Minute geprüft. Das geöffnete Plakat liegt gewollt über dem Reaktionsknopf, das wird nicht gemeldet.
+Von Hand dazu prüfen: Plakat schließen mit Escape, „Zurück“ und Zurück-Geste (Scrollstelle und Fokus bleiben), und
+jemand anderes startet, während ein Plakat offen ist.
+
 ## Plattformseiten: der Hai (alle Größen)
 
 `hai.cjs` legt zwei Konten mit langen Namen und einen Hai an, verdient per API Münzen und Rekorde, kauft ein und

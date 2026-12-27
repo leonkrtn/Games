@@ -84,7 +84,7 @@ async function start({ game, options = [], players = 2, base = 'http://localhost
   for (const p of [...pages, ...(tv ? [tv] : [])]) await p.goto(`${base}/?raum=${room}`);
   if (game) {
     await A.click(`[data-game="${game}"]`);
-    // Spiele mit meta.options öffnen erst die Einstellungen, ohne starten sie sofort.
+    // Das Plakat öffnet sich mit Einstellungen (falls das Spiel welche hat) und dem Knopf „Starten“.
     if (await A.waitForSelector(`[data-start="${game}"]`, { timeout: 1500 }).catch(() => null)) {
       for (const label of options) await A.click(`.game-options label:has-text("${label}")`);
       await A.click(`[data-start="${game}"]`);

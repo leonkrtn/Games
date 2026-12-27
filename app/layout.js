@@ -1,5 +1,7 @@
 import '@fontsource-variable/big-shoulders/opsz.css';
 import '@fontsource-variable/atkinson-hyperlegible-next';
+import '@fontsource/anton';
+import '@fontsource-variable/archivo/wght.css';
 import './globals.css';
 
 export const metadata = {
