@@ -11,7 +11,7 @@
 // (alle) oder nach einigen Sekunden von selbst. Nach der letzten Runde gewinnt, wer insgesamt die
 // meisten Punkte hat; teilen sich mehrere den ersten Platz, gewinnen sie zusammen.
 //
-// Zeichnen wie bei Montagsmaler (Skill „malflaeche“): Befehle mit laufender Nummer auf einem eigenen
+// Zeichnen wie bei Strichprobe (Skill „malflaeche“): Befehle mit laufender Nummer auf einem eigenen
 // Raster, damit jeder Browser dasselbe Bild malt (lib/malen.js), Malbrett mit vierundzwanzig Farben, fünf
 // Dicken, Linie, Rechteck, Kreis, Eimer, der Lücken schließt, und Zoomen (lib/malbrett.js). Beim Malen sieht
 // niemand zu, deshalb kein game.live.

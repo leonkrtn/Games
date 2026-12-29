@@ -1,4 +1,4 @@
-// Montagsmaler: Einer zeichnet, die anderen raten. Zu zweit bis zu sechst, gemeinsam.
+// Strichprobe: Einer zeichnet, die anderen raten. Zu zweit bis zu sechst, gemeinsam.
 //
 // Ablauf pro Runde: Der Zeichner schreibt ein Wort (oder nimmt einen Vorschlag) → die Rater sehen nur
 // die Striche wie beim Galgenmännchen, einer tippt auf „Bereit“ → die Zeit läuft ab dem ersten Strich,
@@ -28,7 +28,7 @@ import { PALETTE, PEN, S, applyCmd, emptyDrawing, fromSmallPalette, paintRaster,
 import { MALBRETT_CSS, createPad, defaultTools, paperHtml, toolsHtml } from '../lib/malbrett.js';
 
 export const meta = {
-  name: 'Montagsmaler',
+  name: 'Strichprobe',
   description: 'Einer zeichnet ein Wort, die anderen sehen live zu und raten. Zusammen gegen die Uhr.',
   players: [2, 6],
   zusammen: true, // alle gewinnen gemeinsam, deshalb nicht im Gewinnbaum

@@ -1,4 +1,4 @@
-// Krimidoku: Sudoku für Kriminalfälle. Zwei bis sechs Spieler lösen einen Fall zusammen, ohne Zeitlimit.
+// Krimiplan: Sudoku für Kriminalfälle. Zwei bis sechs Spieler lösen einen Fall zusammen, ohne Zeitlimit.
 //
 // Ein Grundriss aus n × n Feldern mit Räumen und Möbeln. Darauf waren n Personen, das Opfer und die
 // Verdächtigen, und zwar so, dass in jeder Zeile und jeder Spalte genau eine stand. Hinweise sagen, wo
@@ -15,7 +15,7 @@
 // der Stempel „Täter“ schlägt auf.
 
 export const meta = {
-  name: 'Krimidoku',
+  name: 'Krimiplan',
   description: 'Sudoku für Kriminalfälle. Ihr löst einen Fall zusammen: Wer stand wo, und wer war es?',
   players: [2, 6],
   zusammen: true, // alle gewinnen gemeinsam, deshalb nicht im Gewinnbaum

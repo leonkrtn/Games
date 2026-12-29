@@ -1,4 +1,4 @@
-// Cabo: verdeckte Karten merken, gegen niedrigere tauschen, im richtigen Moment „Cabo“ rufen.
+// Merkwürdig: verdeckte Karten merken, gegen niedrigere tauschen, im richtigen Moment „Schluss“ rufen.
 //
 // Stapel: Werte von null bis dreizehn (null und dreizehn je zweimal, sonst je viermal, zweiundfünfzig Karten),
 // ab fünf Spielern zwei solche Sätze. Jeder bekommt vier verdeckte Karten im Quadrat und sieht sich zu Beginn
@@ -7,7 +7,7 @@
 //   liegen, werden allen gezeigt und die neue Karte kommt als Strafe dazu), oder
 // - die gezogene Karte ablegen (nur vom Stapel). Eine Sieben oder Acht erlaubt dann, eine eigene Karte anzusehen,
 //   eine Neun oder Zehn eine fremde, eine Elf oder Zwölf tauscht blind eine eigene gegen eine fremde.
-// Statt eines Zuges kann man „Cabo“ rufen: Alle anderen sind noch einmal dran, dann wird aufgedeckt.
+// Statt eines Zuges kann man „Schluss“ rufen: Alle anderen sind noch einmal dran, dann wird aufgedeckt.
 // Wertung: Summe der eigenen Karten. Der Rufer bekommt null, wenn alle anderen mehr haben, sonst fünf Strafpunkte
 // dazu. Kamikaze: Wer genau zwei Zwölfen und zwei Dreizehnen hat, bekommt null, alle anderen fünfzig.
 // Wer genau auf das Ziel kommt, fällt einmal auf die Hälfte zurück. Wer darüber liegt, beendet das Spiel,
@@ -19,12 +19,12 @@
 // Bildschirm (present): alle Plätze nebeneinander, links Punkte, Stapel, gezogene Karte (verdeckt) und Ablage.
 //
 // Motion: Austeilen vom Stapel, Karten fliegen vom Stapel in die Hand, beim Tauschen in den Platz und die alte
-// dreht sich auf dem Weg zur Ablage um, Ansehen hebt die Karte und dreht sie, Cabo als Stempel, am Rundenende
+// dreht sich auf dem Weg zur Ablage um, Ansehen hebt die Karte und dreht sie, Schluss als Stempel, am Rundenende
 // drehen sich alle Karten in einer Welle um und die Summen zählen hoch.
 
 export const meta = {
-  name: 'Cabo',
-  description: 'Merkt euch eure verdeckten Karten, tauscht sie gegen niedrigere und ruft Cabo, wenn ihr die wenigsten Punkte habt.',
+  name: 'Merkwürdig',
+  description: 'Merkt euch eure verdeckten Karten, tauscht sie gegen niedrigere und ruft Schluss, wenn ihr die wenigsten Punkte habt.',
   players: [2, 6],
   options: [
     {
@@ -103,7 +103,7 @@ export function setup(players, options = {}) {
     drawn: null, // { card, from: 'stapel' | 'ablage' }
     power: null, // schauen | spionieren | tauschen (nach dem Ablegen einer Sieben bis Zwölf)
     look: null, // { who, slot }: wer am Zug ist, sieht sich diese Karte an
-    cabo: null, // wer Cabo gerufen hat
+    cabo: null, // wer Schluss gerufen hat
     left: [], // wer nach dem Ruf noch einmal dran ist
     totals: Object.fromEntries(players.map((p) => [p.id, 0])),
     halved: {}, // wer schon einmal vom Ziel auf die Hälfte gefallen ist
@@ -168,7 +168,7 @@ export function action(s, { player, type, data }) {
     }
     case 'cabo': {
       if (s.phase !== 'zug') return;
-      if (s.cabo) throw new Error(`${nameOf(s, s.cabo)} hat schon Cabo gerufen.`);
+      if (s.cabo) throw new Error(`${nameOf(s, s.cabo)} hat schon Schluss gerufen.`);
       s.cabo = player;
       s.left = around(s, player).slice(1);
       ev(s, { kind: 'cabo', who: player });
@@ -217,7 +217,7 @@ export function action(s, { player, type, data }) {
       if (owner === player || !s.hands[owner]) throw new Error('Wähle eine Karte von jemand anderem.');
       if (!Number.isInteger(oslot) || s.hands[owner][oslot] == null) throw new Error('Diese Karte gibt es nicht.');
       if (s.power === 'spionieren') return startLook(s, player, owner, oslot);
-      if (owner === s.cabo) throw new Error(`${nameOf(s, owner)} hat Cabo gerufen, diese Karten bleiben liegen.`);
+      if (owner === s.cabo) throw new Error(`${nameOf(s, owner)} hat Schluss gerufen, diese Karten bleiben liegen.`);
       if (!Number.isInteger(slot) || hand[slot] == null) throw new Error('Wähle auch eine deiner Karten.');
       [hand[slot], s.hands[owner][oslot]] = [s.hands[owner][oslot], hand[slot]];
       ev(s, { kind: 'vertauscht', who: player, slot, owner, oslot });
@@ -323,7 +323,7 @@ export function notices(s, before, player) {
 
 function noticeText(s, id) {
   if (s.phase === 'merken') return `Runde ${word(s.round)}: Sieh dir zwei deiner Karten an.`;
-  if (s.cabo && s.cabo !== id) return `${nameOf(s, s.cabo)} hat Cabo gerufen. Du bist ein letztes Mal dran.`;
+  if (s.cabo && s.cabo !== id) return `${nameOf(s, s.cabo)} hat Schluss gerufen. Du bist ein letztes Mal dran.`;
   return 'Du bist dran.';
 }
 
@@ -993,8 +993,8 @@ function paintSeat(seat, s, game, u, id, act) {
 function tagHTML(s, id) {
   const open = s.phase === 'pause' || s.phase === 'ende';
   if (open && s.last.kamikaze === id) return '<span class="cb-stamp">Kamikaze</span>';
-  if (open && s.last.cabo === id) return `<span class="cb-stamp">${s.last.caboOk ? 'Cabo geschafft' : 'Cabo plus fünf'}</span>`;
-  if (s.cabo === id) return '<span class="cb-stamp">Cabo</span>';
+  if (open && s.last.cabo === id) return `<span class="cb-stamp">${s.last.caboOk ? 'Geschafft' : 'Plus fünf'}</span>`;
+  if (s.cabo === id) return '<span class="cb-stamp">Schluss</span>';
   if (s.phase === 'merken' && s.ready[id]) return '<span class="cb-ready">Gemerkt</span>';
   return '';
 }
@@ -1043,7 +1043,7 @@ function statusHTML(s, game, u) {
   const who = `${marker(game, turn)} ${mine ? 'Du' : name(turn)}`;
   if (s.phase === 'zug') {
     if (!mine) return `${last}${who} ist dran.`;
-    return `${last}${marker(game, me)} Zieh vom Stapel, nimm die ${NOUN[s.top] ?? 'Karte'} von der Ablage${s.cabo ? '' : ' oder rufe Cabo'}.`;
+    return `${last}${marker(game, me)} Zieh vom Stapel, nimm die ${NOUN[s.top] ?? 'Karte'} von der Ablage${s.cabo ? '' : ' oder rufe Schluss'}.`;
   }
   if (s.phase === 'entscheiden') {
     const c = s.drawn.card;
@@ -1097,7 +1097,7 @@ function barHTML(s, game, u) {
   if (s.phase === 'zug') {
     return `<button class="btn primary" data-action="ziehen" data-value="${val()}">Ziehen</button>
       <button class="btn" data-action="nehmen" data-value="${val()}" ${s.top === null ? 'disabled' : ''}>Ablage nehmen</button>
-      <button class="btn cb-cabo-btn" data-action="cabo" data-value="${val()}" ${s.cabo ? 'disabled' : ''}>Cabo rufen</button>`;
+      <button class="btn cb-cabo-btn" data-action="cabo" data-value="${val()}" ${s.cabo ? 'disabled' : ''}>Schluss rufen</button>`;
   }
   if (s.phase === 'entscheiden') {
     const n = u.sel.length;
@@ -1118,7 +1118,7 @@ function rulesHTML(s) {
       <li>Wer dran ist, zieht vom Stapel (nur du siehst die Karte) oder nimmt die oberste Karte der Ablage.</li>
       <li>Die Karte kommt gegen eine eigene Karte in deine Auslage, die alte geht offen auf die Ablage. Mehrere gleiche Karten darfst du zusammen gegen eine tauschen. Sind sie nicht gleich, bleiben sie liegen und die neue Karte kommt als Strafe dazu.</li>
       <li>Eine Karte vom Stapel darfst du auch ablegen. Eine Sieben oder Acht erlaubt dann, eine eigene Karte anzusehen, eine Neun oder Zehn eine fremde, eine Elf oder Zwölf tauscht eine eigene blind gegen eine fremde.</li>
-      <li>Statt zu ziehen rufst du Cabo, wenn du glaubst, die wenigsten Punkte zu haben. Alle anderen sind noch einmal dran, deine Karten darf dabei niemand tauschen. Dann wird aufgedeckt.</li>
+      <li>Statt zu ziehen rufst du Schluss, wenn du glaubst, die wenigsten Punkte zu haben. Alle anderen sind noch einmal dran, deine Karten darf dabei niemand tauschen. Dann wird aufgedeckt.</li>
       <li>Jeder bekommt die Summe seiner Karten. Hat der Rufer die wenigsten (allein), bekommt er null, sonst fünf Strafpunkte dazu.</li>
       <li>Kamikaze: Wer am Ende genau zwei Zwölfen und zwei Dreizehnen hat, bekommt null, alle anderen fünfzig.</li>
       ${s.target ? `<li>Wer genau auf ${word(s.target)} kommt, fällt einmal auf ${word(s.target / 2)} zurück. Kommt jemand über ${word(s.target)}, ist das Spiel aus, und die wenigsten Punkte gewinnen.</li>` : '<li>Gespielt wird eine Runde, die wenigsten Punkte gewinnen.</li>'}
@@ -1158,7 +1158,7 @@ function describe(e, s, game) {
       return `${who(e.who)} ${v(e.who, 'verzichtest', 'verzichtet')} auf die Aktion.`;
     case 'cabo': {
       const rest = ids(s).filter((id) => id !== e.who);
-      return `${who(e.who)} ${v(e.who, 'rufst', 'ruft')} Cabo. ${rest.length > 1 ? 'Alle anderen sind' : `${who(rest[0])} ${v(rest[0], 'bist', 'ist')}`} noch einmal dran.`;
+      return `${who(e.who)} ${v(e.who, 'rufst', 'ruft')} Schluss. ${rest.length > 1 ? 'Alle anderen sind' : `${who(rest[0])} ${v(rest[0], 'bist', 'ist')}`} noch einmal dran.`;
     }
     case 'zeit':
       return e.card !== undefined
@@ -1411,7 +1411,7 @@ function animate(root, s, game, u, fresh, before) {
         break;
       }
       case 'cabo': {
-        shout(root, 'Cabo', game.color(e.who), t, signal);
+        shout(root, 'Schluss', game.color(e.who), t, signal);
         const stamp = root.querySelector(`.cb-seat[data-who="${e.who}"] .cb-stamp`);
         stamp?.animate([{ opacity: 0, transform: 'scale(1.8) rotate(-8deg)' }, { opacity: 1, transform: 'rotate(-3deg)' }], { duration: 340, delay: t + 300, easing: EASE_IN, fill: 'backwards' });
         t += 900;
@@ -1449,7 +1449,7 @@ function animate(root, s, game, u, fresh, before) {
   }
 }
 
-// Großes Wort über dem Tisch (Cabo)
+// Großes Wort über dem Tisch (Schluss)
 function shout(root, text, color, delay, signal) {
   const table = root.querySelector('.cb-table').getBoundingClientRect();
   const base = root.getBoundingClientRect();
@@ -1661,7 +1661,7 @@ export const style = `
   .cb-log { grid-column: 1 / -1; min-height: 2.6em; line-height: 1.3; text-align: center; font-weight: 700; text-wrap: balance; display: grid; align-content: center; }
   .cb-shout {
     position: absolute; z-index: 8; pointer-events: none; padding: 0 22px; background: #0c0c0c; outline: 5px solid #fff;
-    font: var(--fett) 5rem / 1.35 var(--font-display); text-transform: uppercase;
+    font: var(--fett) min(5rem, 19vw) / 1.35 var(--font-display); text-transform: uppercase;
   }
 
   /* ---------- Knöpfe ---------- */

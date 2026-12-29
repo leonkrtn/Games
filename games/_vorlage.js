@@ -7,7 +7,7 @@
 
 // 1) Name, Beschreibung und erlaubte Spielerzahl [min, max]
 //    Wo es sinnvoll ist, bis zu sechs (so groß werden Gruppen): Wer dran ist, geht reihum, und die Anzeige
-//    muss für alle passen. Nur zu zweit, wenn das Spiel davon lebt (z.B. Tic-Tac-Toe, Schiffe versenken).
+//    muss für alle passen. Nur zu zweit, wenn das Spiel davon lebt (z.B. Dreierzug).
 export const meta = {
   name: 'Bis 10',
   description: 'Zählt reihum 1 oder 2 weiter. Wer die 10 sagt, gewinnt.',

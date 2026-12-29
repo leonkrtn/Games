@@ -1,10 +1,10 @@
-// Flip 7: Karten ziehen, solange man sich traut.
+// Glatte Sieben: Karten ziehen, solange man sich traut.
 //
 // Stapel (94 Karten): Zahlen von null bis zwölf, jede Zahl so oft, wie sie hoch ist (die Null einmal),
 // dazu Bonuskarten (+2, +4, +6, +8, +10, ×2) und je drei Aktionskarten: Einfrieren, Drei ziehen,
 // Zweite Chance. Jede Runde bekommt jeder eine Karte, danach ist man reihum dran: noch eine Karte
 // oder aufhören. Zwei bis sechs Spieler. Eine Zahl doppelt heißt raus mit null Punkten (außer eine Zweite Chance rettet).
-// Sieben verschiedene Zahlen sind „Flip 7“: fünfzehn Bonuspunkte, und die Runde endet sofort.
+// Sieben verschiedene Zahlen sind die „Glatte Sieben“: fünfzehn Bonuspunkte, und die Runde endet sofort.
 // Einfrieren und Drei ziehen treffen, wen der Ziehende wählt (auch sich selbst). Karten aus Drei ziehen
 // werden einzeln aufgedeckt, dabei gezogene Aktionen erst danach ausgeführt.
 // Wertung: Zahlen zusammen, ×2 verdoppelt sie, dann kommen die Bonuskarten dazu. Wer nach einer Runde
@@ -17,11 +17,11 @@
 //
 // Motion: Jede Karte kommt verdeckt vom Stapel und dreht sich an ihrem Platz um, die übrigen Karten
 // rücken zur Seite. Ereignisse eines Zuges (z.B. drei Karten) laufen nacheinander ab. Eine doppelte Zahl
-// wird rot durchgestrichen, bei Flip 7 heben sich die sieben Zahlen nacheinander, am Rundenende fliegen
+// wird rot durchgestrichen, bei der Glatten Sieben heben sich die sieben Zahlen nacheinander, am Rundenende fliegen
 // die Karten auf die Ablage.
 
 export const meta = {
-  name: 'Flip 7',
+  name: 'Glatte Sieben',
   description: 'Zieht Karten, solange ihr euch traut. Eine Zahl doppelt, und die Runde zählt nichts.',
   players: [2, 6],
   options: [
@@ -321,7 +321,7 @@ function endRound(s) {
   s.phase = 'pause'; // bei Gleichstand über dem Ziel geht es weiter
 }
 
-// Zahlen zusammen, ×2 verdoppelt sie, dann die Bonuskarten und bei Flip 7 fünfzehn dazu.
+// Zahlen zusammen, ×2 verdoppelt sie, dann die Bonuskarten und bei der Glatten Sieben fünfzehn dazu.
 function roundPoints(hand) {
   if (hand.state === 'raus') return 0;
   let sum = hand.cards.filter(isNum).reduce((a, b) => a + b, 0);
@@ -375,7 +375,7 @@ function describe(e, me, name) {
     case 'drei':
       return `${who(e.who)} ${v(e.who, 'musst', 'muss')} drei Karten ziehen.`;
     case 'flip7':
-      return `Flip 7! ${who(e.who)} ${v(e.who, 'hast', 'hat')} sieben verschiedene Zahlen.`;
+      return `Glatte Sieben! ${who(e.who)} ${v(e.who, 'hast', 'hat')} sieben verschiedene Zahlen.`;
     case 'mischen':
       return 'Der Ablagestapel wird neu gemischt.';
     default:
@@ -587,7 +587,7 @@ function statusHTML(s, game) {
     : `${marker(game, s.turn)} ${name(s.turn)} ist dran.`;
 }
 
-const BADGE = { stopp: 'Aufgehört', raus: 'Pleite', frost: 'Eingefroren', flip7: 'Flip 7' };
+const BADGE = { stopp: 'Aufgehört', raus: 'Pleite', frost: 'Eingefroren', flip7: 'Alle sieben' };
 
 function seatHTML(s, game, id) {
   const hand = s.hands[id];
@@ -650,7 +650,7 @@ function rulesHTML(s) {
       <li>Im Stapel sind die Zahlen von null bis zwölf, jede so oft, wie sie hoch ist. Dazu kommen Bonuskarten und Aktionskarten.</li>
       <li>Jede Runde bekommt jeder eine Karte. Danach seid ihr ${s.players.length > 2 ? 'reihum' : 'abwechselnd'} dran: noch eine Karte ziehen oder aufhören und die Punkte behalten.</li>
       <li>Wer eine Zahl doppelt zieht, ist raus und bekommt in dieser Runde nichts. Eine Zweite Chance rettet einmal davor.</li>
-      <li>Wer sieben verschiedene Zahlen hat, schafft Flip 7: fünfzehn Punkte extra, und die Runde ist sofort vorbei.</li>
+      <li>Wer sieben verschiedene Zahlen hat, schafft die Glatte Sieben: fünfzehn Punkte extra, und die Runde ist sofort vorbei.</li>
       <li>Einfrieren beendet die Runde für die getroffene Person, ihre Punkte zählen. Bei Drei ziehen muss sie drei Karten nehmen. Wer die Karte zieht, wählt, wen sie trifft, auch sich selbst.</li>
       <li>Punkte: Die Zahlen werden zusammengezählt, mal zwei verdoppelt sie, danach kommen die Pluskarten dazu.</li>
       <li>Wer nach einer Runde ${word(s.target)} Punkte hat und vorne liegt, gewinnt.</li>

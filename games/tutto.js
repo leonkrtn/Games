@@ -1,11 +1,11 @@
-// Tutto: würfeln, Karten aufdecken, aufhören, bevor es eine Niete gibt.
+// Restlos: würfeln, Karten aufdecken, aufhören, bevor es eine Niete gibt.
 //
-// Nach der Anleitung von Abacus (Tutto, 1994): Wer dran ist, deckt eine Karte auf und würfelt mit sechs
+// Wer dran ist, deckt eine Karte auf und würfelt mit sechs
 // Würfeln. Einsen (hundert) und Fünfen (fünfzig) zählen einzeln, drei gleiche aus einem Wurf als Drilling
 // (drei Einsen tausend, sonst hundertmal die Augenzahl). Nach jedem Wurf legt man mindestens einen
 // zählenden Würfel heraus und würfelt mit dem Rest weiter, oder man hört auf und schreibt die Punkte
 // auf. Ein Wurf ohne zählenden Würfel ist eine Niete: Die Punkte des Zuges sind weg. Wer alle sechs
-// herausgelegt hat, hat ein TUTTO: Die Karte zahlt aus, und man darf mit einer neuen Karte weitermachen.
+// herausgelegt hat, ist „Restlos“: Die Karte zahlt aus, und man darf mit einer neuen Karte weitermachen.
 // Karten (56): Bonus 200 bis 600 (je fünf), Stop (zehn), Feuerwerk, Straße, Plus/Minus, ×2 (je fünf) und
 // ein Kleeblatt. Was jede Karte tut, steht bei CARDS. Wer am Ende einer Runde das Ziel erreicht hat und
 // vorne liegt, gewinnt (Gleichstand: alle Besten); das Kleeblatt gewinnt sofort.
@@ -16,11 +16,11 @@
 // aufgehört oder, wo Aufhören nicht geht, alles Zählende herausgelegt; siehe tick).
 //
 // Motion: Karten kommen vom Stapel und drehen sich um, 3D-Würfel rollen über den Tisch, herausgelegte
-// Würfel gleiten in ihre Reihe, ein TUTTO schlägt groß ins Feld, eine Niete wird gestempelt, Punkte
+// Würfel gleiten in ihre Reihe, „Restlos“ schlägt groß ins Feld, eine Niete wird gestempelt, Punkte
 // zählen hoch. Alle Schritte eines Zuges (Feuerwerk: viele Würfe) laufen nacheinander ab (events).
 
 export const meta = {
-  name: 'Tutto',
+  name: 'Restlos',
   description: 'Würfelt, deckt Karten auf und hört rechtzeitig auf. Wer zu viel riskiert, geht leer aus.',
   players: [2, 6],
   options: [
@@ -95,9 +95,9 @@ export function setup(players, options = {}) {
     rolls: 0, // zählt die Würfe (für die Anzeige)
     grp: 0,
     seg: 0, // Punkte der herausgelegten Würfel seit der letzten Karte
-    pts: 0, // Punkte aus den TUTTOs dieses Zuges
+    pts: 0, // Punkte aus den Restlos dieses Zuges
     pm: 0, // geschaffte Plus/Minus in diesem Zug (Abzug beim Aufschreiben)
-    klee: 0, // TUTTOs mit dem Kleeblatt
+    klee: 0, // Restlos mit dem Kleeblatt
     scores: Object.fromEntries(players.map((p) => [p.id, 0])),
     round: 1,
     seq: 0, // zählt Ereignisse, dient auch gegen doppeltes Tippen
@@ -131,7 +131,7 @@ export function action(s, { player, type, data }) {
   if (type === 'stopp') {
     if (!canStop(s)) {
       throw new Error(s.card === 'strasse' || s.card === 'pm' || s.card === 'klee'
-        ? `Mit ${CARDS[s.card].name} geht es bis zum TUTTO.`
+        ? `Mit ${CARDS[s.card].name} geht es bis Restlos.`
         : 'Jetzt kannst du nicht aufhören.');
     }
     return stop(s, now);
@@ -185,20 +185,20 @@ export function notices(s, before) {
 // --- Karten ---
 
 const CARDS = {
-  b200: { name: 'Bonus 200', rule: 'Ein TUTTO bringt zweihundert Punkte extra. Aufhören geht nach jedem Wurf.' },
-  b300: { name: 'Bonus 300', rule: 'Ein TUTTO bringt dreihundert Punkte extra. Aufhören geht nach jedem Wurf.' },
-  b400: { name: 'Bonus 400', rule: 'Ein TUTTO bringt vierhundert Punkte extra. Aufhören geht nach jedem Wurf.' },
-  b500: { name: 'Bonus 500', rule: 'Ein TUTTO bringt fünfhundert Punkte extra. Aufhören geht nach jedem Wurf.' },
-  b600: { name: 'Bonus 600', rule: 'Ein TUTTO bringt sechshundert Punkte extra. Aufhören geht nach jedem Wurf.' },
-  x2: { name: '×2', rule: 'Ein TUTTO verdoppelt alle Punkte dieses Zuges. Aufhören geht nach jedem Wurf.' },
+  b200: { name: 'Bonus 200', rule: 'Restlos bringt zweihundert Punkte extra. Aufhören geht nach jedem Wurf.' },
+  b300: { name: 'Bonus 300', rule: 'Restlos bringt dreihundert Punkte extra. Aufhören geht nach jedem Wurf.' },
+  b400: { name: 'Bonus 400', rule: 'Restlos bringt vierhundert Punkte extra. Aufhören geht nach jedem Wurf.' },
+  b500: { name: 'Bonus 500', rule: 'Restlos bringt fünfhundert Punkte extra. Aufhören geht nach jedem Wurf.' },
+  b600: { name: 'Bonus 600', rule: 'Restlos bringt sechshundert Punkte extra. Aufhören geht nach jedem Wurf.' },
+  x2: { name: '×2', rule: 'Restlos verdoppelt alle Punkte dieses Zuges. Aufhören geht nach jedem Wurf.' },
   stop: { name: 'Stop', rule: 'Pech gehabt. Der Zug ist vorbei.' },
   feuer: { name: 'Feuerwerk', rule: 'Gewürfelt wird bis zur Niete, alles Zählende kommt heraus. Alle Punkte zählen.' },
   strasse: { name: 'Straße', rule: 'Jede Augenzahl einmal herauslegen, bis eins bis sechs liegen. Bringt zweitausend Punkte.' },
-  pm: { name: 'Plus/Minus', rule: 'Ein TUTTO bringt genau tausend Punkte. Wer vorne liegt, verliert tausend.' },
-  klee: { name: 'Kleeblatt', rule: 'Zweimal hintereinander TUTTO, und das Spiel ist gewonnen.' },
+  pm: { name: 'Plus/Minus', rule: 'Restlos bringt genau tausend Punkte. Wer vorne liegt, verliert tausend.' },
+  klee: { name: 'Kleeblatt', rule: 'Zweimal hintereinander restlos, und das Spiel ist gewonnen.' },
 };
 
-// Aufhören geht nach einem TUTTO, und nach einem Wurf nur bei Bonus und ×2.
+// Aufhören geht nach einem Restlos, und nach einem Wurf nur bei Bonus und ×2.
 const canStop = (s) => s.phase === 'tutto' || (s.phase === 'wahl' && (s.card in BONUS || s.card === 'x2'));
 
 // --- Würfel ---
@@ -306,7 +306,7 @@ function roll(s, now) {
   bank(s, now);
 }
 
-// Würfel herauslegen; sind dann alle draußen, ist es ein TUTTO.
+// Würfel herauslegen; sind dann alle draußen, ist es „Restlos“.
 function take(s, keep) {
   s.grp++;
   for (const i of keep) s.dice[i].k = s.grp;
@@ -398,7 +398,7 @@ function cloverWin(s) {
   s.deadline = null;
   s.last = { who: s.turn, how: 'klee', pts: 0 };
   ev(s, { kind: 'klee', who: s.turn });
-  s.result = { winners: [s.turn], text: `${nameOf(s, s.turn)} schafft mit dem Kleeblatt zweimal TUTTO und gewinnt.` };
+  s.result = { winners: [s.turn], text: `${nameOf(s, s.turn)} schafft mit dem Kleeblatt zweimal Restlos und gewinnt.` };
 }
 
 function finish(s) {
@@ -549,11 +549,11 @@ function faceSVG(card) {
   </svg>`;
 }
 
-// Rückseite: schwarzer Block im weißen Rand mit rotem T
+// Rückseite: schwarzer Block im weißen Rand mit rotem R
 function backSVG() {
   return `<svg viewBox="0 0 60 90" aria-hidden="true">
     <path d="M0 0 H60 V90 H0 Z" fill="${PAPER}"/><path d="M4 4 H56 V86 H4 Z" fill="${INK}"/>
-    <path d="M10 26 H50 V38 H37 V76 H23 V38 H10 Z" fill="${RED}"/>
+    <path fill-rule="evenodd" d="M13 17 H38 L47 26 V42 L41 48 L48 73 H34 L29 52 H27 V73 H13 Z M27 29 V41 H31 L33 39 V31 L31 29 Z" fill="${RED}"/>
   </svg>`;
 }
 
@@ -898,7 +898,7 @@ function paintTexts(root, s, game) {
 
 function ruleHTML(s) {
   const c = CARDS[s.card];
-  const extra = s.card === 'klee' && s.klee === 1 && s.phase !== 'ende' ? ' Ein TUTTO ist geschafft.' : '';
+  const extra = s.card === 'klee' && s.klee === 1 && s.phase !== 'ende' ? ' Einmal restlos ist geschafft.' : '';
   return `<b class="tt-rule-name">${c.name}.</b> ${c.rule}${extra}`;
 }
 
@@ -913,17 +913,17 @@ function statusHTML(s, game) {
   const text = (() => {
     if (s.phase === 'karte') return me ? 'Du bist dran. Deck eine Karte auf.' : `${name} ist dran.`;
     if (s.phase === 'wurf') {
-      if (s.card === 'klee' && s.klee === 1) return me ? 'Noch ein TUTTO. Würfle mit allen sechs.' : `${name} braucht noch ein TUTTO.`;
+      if (s.card === 'klee' && s.klee === 1) return me ? 'Noch einmal restlos. Würfle mit allen sechs.' : `${name} muss noch einmal restlos schaffen.`;
       if (s.card === 'feuer') return me ? 'Feuerwerk: Würfle, der Rest geht von selbst.' : `${name} zündet das Feuerwerk.`;
       return me ? 'Würfle.' : `${name} würfelt.`;
     }
     if (s.phase === 'wahl') {
       if (!me) return `${name} legt Würfel heraus.`;
       if (s.card === 'strasse') return 'Lege neue Augenzahlen heraus und würfle weiter.';
-      if (!canStop(s)) return 'Lege Würfel heraus und würfle weiter. Aufhören geht erst nach dem TUTTO.';
+      if (!canStop(s)) return 'Lege Würfel heraus und würfle weiter. Aufhören geht erst, wenn alle sechs draußen sind.';
       return 'Lege Würfel heraus und würfle weiter, oder hör auf.';
     }
-    return me ? 'TUTTO. Aufhören oder eine neue Karte?' : `${name} hat ein TUTTO.`;
+    return me ? 'Restlos. Aufhören oder eine neue Karte?' : `${name} hat es restlos geschafft.`;
   })();
   return `${marker(game, who)} ${text}`;
 }
@@ -999,7 +999,7 @@ function paintSelection(root, s, game, u) {
   const sub = root.querySelector('.tt-turn-sub');
   const main = root.querySelector('.tt-main');
   if (!me) {
-    sub.innerHTML = s.card === 'klee' && s.klee === 1 && !s.result ? 'Ein TUTTO geschafft' : '';
+    sub.innerHTML = s.card === 'klee' && s.klee === 1 && !s.result ? 'Einmal restlos geschafft' : '';
     return;
   }
   const keep = [...sel].sort((a, b) => a - b);
@@ -1044,7 +1044,7 @@ function play(root, e, game, u, signal) {
   }
   if (e.kind === 'tutto') {
     const before = Number(root.querySelector('.tt-turn-pts').textContent);
-    banner('TUTTO', 'tutto');
+    banner('Restlos', 'tutto');
     hop(root, signal);
     setTurnPts(root, e.pts, before, 520, signal);
     if (e.card === 'klee' || e.card === 'x2' || e.card in BONUS || e.card === 'pm' || e.card === 'strasse') pulseCard(root, 380);
@@ -1207,7 +1207,7 @@ function rollDice(root, dice, r, signal) {
   });
 }
 
-// TUTTO: die herausgelegten Würfel hüpfen der Reihe nach.
+// Restlos: die herausgelegten Würfel hüpfen der Reihe nach.
 function hop(root, signal) {
   root.querySelectorAll('.tt-die.kept .tt-lift').forEach((n, i) => {
     const a = n.animate([{ transform: 'none' }, { transform: 'translateY(-34%) rotate(-8deg)', offset: 0.45 }, { transform: 'none' }], {
@@ -1340,9 +1340,9 @@ function rulesHTML(s) {
       <li>Einsen zählen hundert, Fünfen fünfzig. Drei gleiche aus einem Wurf sind ein Drilling: drei Einsen tausend, sonst hundertmal die Augenzahl.</li>
       <li>Nach jedem Wurf legst du mindestens einen zählenden Würfel heraus und würfelst mit dem Rest weiter. Oder du hörst auf und schreibst alles auf.</li>
       <li>Zählt kein Würfel, ist es eine Niete: Die Punkte des Zuges sind weg.</li>
-      <li>Liegen alle sechs draußen, ist es ein TUTTO. Die Karte zahlt aus, und du kannst aufhören oder mit einer neuen Karte weiterspielen.</li>
-      <li>Bonus: Punkte extra beim TUTTO. Mal zwei: Ein TUTTO verdoppelt den Zug. Stop: Der Zug ist vorbei. Feuerwerk: Es geht von selbst bis zur Niete, alles zählt. Straße: eins bis sechs sammeln, bringt zweitausend. Plus/Minus: Ein TUTTO bringt tausend, wer vorne liegt, verliert tausend. Kleeblatt: zweimal hintereinander TUTTO gewinnt sofort.</li>
-      <li>Bei Straße, Plus/Minus und Kleeblatt geht es bis zum TUTTO, aufhören geht erst danach.</li>
+      <li>Liegen alle sechs draußen, heißt es Restlos. Die Karte zahlt aus, und du kannst aufhören oder mit einer neuen Karte weiterspielen.</li>
+      <li>Bonus: Punkte extra bei Restlos. Mal zwei: Restlos verdoppelt den Zug. Stop: Der Zug ist vorbei. Feuerwerk: Es geht von selbst bis zur Niete, alles zählt. Straße: eins bis sechs sammeln, bringt zweitausend. Plus/Minus: Restlos bringt tausend, wer vorne liegt, verliert tausend. Kleeblatt: zweimal hintereinander restlos gewinnt sofort.</li>
+      <li>Bei Straße, Plus/Minus und Kleeblatt geht es weiter, bis alle sechs draußen sind, aufhören geht erst danach.</li>
       <li>Hat am Ende einer Runde jemand ${word(s.target)} Punkte, gewinnt, wer vorne liegt.</li>
       ${s.limit ? `<li>Für jede Entscheidung gibt es ${s.limit === 60 ? 'eine Minute' : 'dreißig Sekunden'}. Danach wird automatisch aufgedeckt, gewürfelt oder aufgehört.</li>` : ''}
     </ol>
@@ -1467,9 +1467,9 @@ export const style = `
   .tt-felt.shaking .tt-die:nth-of-type(2n) .tt-lift { animation-delay: -65ms; }
   @keyframes tt-rattle { from { transform: translateY(-2px) rotate(-7deg); } to { transform: translateY(1px) rotate(7deg); } }
 
-  /* Großer Schriftzug: TUTTO, Niete, Stop */
+  /* Großer Schriftzug: Restlos, Niete, Stop */
   .tt-banner { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; opacity: 0; pointer-events: none; }
-  .tt-banner-in { display: flex; padding: 0 .16em; background: #fff; color: #0c0c0c; font: var(--fett) calc(var(--d) * 2.1) / 1.35 var(--font-display); text-transform: uppercase; }
+  .tt-banner-in { display: flex; padding: 0 .16em; background: #fff; color: #0c0c0c; font: var(--fett) calc(var(--d) * 1.55) / 1.35 var(--font-display); text-transform: uppercase; }
   .tt-banner-in > span { display: inline-block; }
   .tt-banner.niete .tt-banner-in { background: #0c0c0c; color: #fff; outline: 5px solid #fff; padding: 0 .25em; font-size: calc(var(--d) * 1.6); rotate: -6deg; }
   .tt-banner.zeit .tt-banner-in { font-size: calc(var(--d) * 1); }

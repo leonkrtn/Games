@@ -1,10 +1,10 @@
-// Auf die Nüsse! Würfeln, bis man sich nicht mehr traut.
+// Nussrausch: Würfeln, bis man sich nicht mehr traut.
 //
 // Ablauf: Wer dran ist, würfelt mit fünf Eichhörnchenwürfeln (je drei Seiten Nuss, zwei Eichhörnchen,
 // ein Tannenhäher). Jede Nuss zählt für diese Runde. Tannenhäher bleiben liegen, mit den übrigen
 // Würfeln darf man weiterwürfeln, so oft man will, oder die Nüsse sichern. Ist in einem Wurf keine Nuss
 // dabei, sind die Nüsse der Runde weg. Zeigen dabei alle Würfel Eichhörnchen, beginnt die Sonderrunde
-// „Auf die Nüsse!“: ein Live-Wettlauf. Wer dran war, würfelt so schnell es geht mit allen fünf Würfeln
+// „Nussrausch!“: ein Live-Wettlauf. Wer dran war, würfelt so schnell es geht mit allen fünf Würfeln
 // und sammelt jede Nuss, alle anderen würfeln ihren Hundewürfel (ein Hund, fünf Hütten), bis der erste
 // Hund kommt. Wer zuerst das Ziel erreicht (Einstellung in der Lobby), gewinnt. Zwei bis sechs Spieler,
 // reihum.
@@ -20,7 +20,7 @@
 // Countdown, am Ende stempelt der Hund „Wuff! Wuff!“.
 
 export const meta = {
-  name: 'Auf die Nüsse!',
+  name: 'Nussrausch',
   description: 'Würfelt Nüsse, bis ihr euch nicht mehr traut. Wer zuerst das Ziel erreicht, gewinnt.',
   players: [2, 6],
   options: [
@@ -109,7 +109,7 @@ export function waitingFor(s) {
 export function notices(s, before, player) {
   if (s.phase === 'sonder' && before.phase !== 'sonder') {
     const by = nameOf(s, s.special.by);
-    return s.special.dogs.map((id) => ({ to: id, text: `Auf die Nüsse! ${by} würfelt um die Wette. Schnell, würfle deinen Hund.` }));
+    return s.special.dogs.map((id) => ({ to: id, text: `Nussrausch! ${by} würfelt um die Wette. Schnell, würfle deinen Hund.` }));
   }
   if (s.phase === 'wuerfeln' && (before.phase !== 'wuerfeln' || before.turn !== s.turn)) {
     return [{ to: s.turn, text: `${lastText(s)} Du bist dran.` }];
@@ -716,7 +716,7 @@ function buildRace(box, s, game, u, fx) {
   const role = sp.by === me ? 'sonder' : sp.dogs.includes(me) ? 'hund' : null;
   const nm = (id) => (id === me ? 'Du' : game.esc(game.name(id)));
   box.innerHTML = `<section class="adn-sp ${fx.raceStart ? 'arrive' : ''}" style="--a:${game.color(sp.by)}" aria-label="Sonderrunde">
-    <h3 class="adn-sp-title">Auf die Nüsse!</h3>
+    <h3 class="adn-sp-title">Nussrausch!</h3>
     <div class="adn-lane adn-lane-nuts">
       <span class="adn-lane-who">${marker(game, sp.by)} ${nm(sp.by)}</span>
       <span class="adn-sp-dice">${Array.from({ length: 5 }, () => `<span class="adn-fdie">${ICON.hoernchen}</span>`).join('')}</span>
@@ -970,7 +970,7 @@ function rulesHTML(s) {
       <li>Jede Nuss zählt für diese Runde. Tannenhäher bleiben liegen, mit den übrigen Würfeln darf man weiterwürfeln.</li>
       <li>Nach jedem Wurf heißt es: weiterwürfeln oder die Nüsse sichern.</li>
       <li>Ist in einem Wurf keine Nuss dabei, sind die Nüsse der Runde weg.</li>
-      <li>Zeigen dabei alle Würfel Eichhörnchen, heißt es „Auf die Nüsse!“. Wer dran war, würfelt so schnell es geht mit allen fünf Würfeln und sammelt jede Nuss. ${s.players.length > 2 ? 'Alle anderen würfeln ihren Hundewürfel, bis der erste Hund kommt' : 'Der andere würfelt seinen Hundewürfel, bis der Hund kommt'}. Dann zählen die gesammelten Nüsse.</li>
+      <li>Zeigen dabei alle Würfel Eichhörnchen, heißt es „Nussrausch!“. Wer dran war, würfelt so schnell es geht mit allen fünf Würfeln und sammelt jede Nuss. ${s.players.length > 2 ? 'Alle anderen würfeln ihren Hundewürfel, bis der erste Hund kommt' : 'Der andere würfelt seinen Hundewürfel, bis der Hund kommt'}. Dann zählen die gesammelten Nüsse.</li>
       <li>Würfelt jemand seinen Hund nicht selbst, rollt er nach kurzer Zeit von allein.</li>
       <li>Wer zuerst ${word(s.target)} Nüsse hat, gewinnt.</li>
     </ol>

@@ -1,4 +1,4 @@
-// Mensch ärgere dich nicht: würfeln, ziehen, schlagen, bis zu sechst.
+// Rauswurf: würfeln, ziehen, schlagen, bis zu sechst.
 //
 // Brett: zu zweit bis viert das bekannte Kreuz mit vierzig Feldern, zu fünft und sechst ein Stern mit
 // sechs Armen und sechzig Feldern. Beide entstehen aus derselben Rechnung (geometry): Jeder Arm hat eine
@@ -19,7 +19,7 @@
 // Stern, die Figur rutscht und zieht eine Spur, zwei Figuren springen übereinander, vor der Burg wächst eine Mauer.
 
 export const meta = {
-  name: 'Mensch ärgere dich nicht',
+  name: 'Rauswurf',
   description: 'Würfeln, ziehen, schlagen. Wer zuerst alle Figuren im Haus hat, gewinnt.',
   players: [2, 6],
   options: [

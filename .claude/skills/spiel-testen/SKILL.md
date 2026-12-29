@@ -59,6 +59,11 @@ ps -eo pid,cmd | grep -E "next start|next-server" | grep -v grep | awk '{print $
 Nach jeder Änderung am Spiel neu bauen und den Server neu starten. Im frischen Container fehlt
 `node_modules` (Build bricht mit „Cannot find package 'pg'“ ab): zuerst `npm ci`.
 
+**Server neu starten:** `npx next start` startet einen zweiten Prozess (`next-server`); beendet man nur den ersten, läuft
+der alte Stand weiter, der neue Server scheitert mit `EADDRINUSE`, und im Browser fehlt die ganze Seite
+(„waiting for locator [data-game=…]“). Deshalb direkt `node node_modules/next/dist/bin/next start -p 3100` starten und
+diese Prozessnummer merken.
+
 **Supabase-Variablen in der Umgebung:** Steht `NEXT_PUBLIC_SUPABASE_URL` oder `SUPABASE_SERVICE_ROLE_KEY`
 (bzw. `SUPABASE_SECRET_KEY`) in `env`, nimmt der Server die echte Datenbank statt des Testmodus (Fehler wie
 „Could not find the table 'public.users'“, oder schlimmer: Testkonten landen in Produktion). Dann Bauen und
@@ -71,7 +76,7 @@ genauso `env -u … npx next start -p 3100`.
 
 ```js
 const { start, sleep, touchDrag, pinch, center } = require('/home/user/Games/.claude/skills/spiel-testen/zwei-spieler.cjs');
-const { browser, A, B, errors } = await start({ game: 'qwixx', options: ['Gemixxt'] }); // 360 × 780, Touch
+const { browser, A, B, errors } = await start({ game: 'qwixx', options: ['Gemischt'] }); // 360 × 780, Touch
 await A.click('[data-action="wuerfeln"]');
 await A.screenshot({ path: '<scratchpad>/shots/01.png', fullPage: true });
 console.log(errors);                                                     // Konsolenfehler beider Seiten
@@ -83,7 +88,7 @@ for (const p of pages) { const b = await p.$('[data-action="ziehen"]'); if (b) a
 ```
 
 - Mit mehreren Konten in einer Schleife auf jeder Seite einen passenden Knopf drücken; zufällig
-  wählen (`$$` und ein zufälliges Element), sonst endet z.B. Schere, Stein, Papier nie.
+  wählen (`$$` und ein zufälliges Element), sonst endet z.B. Faustrecht nie.
 
 - **Ganze Partien** im Browser durchspielen lassen: Schleife, die auf der Seite, die dran ist, einen
   gültigen Knopf drückt, bis `#result` erscheint. B sieht Änderungen im Testmodus erst nach bis zu
@@ -118,7 +123,7 @@ holt es in die Gruppe, wählt es als Bildschirm und gibt seine Seite als `tv` zu
 einem Spieler einen Vorteil gibt (in Node: `screen()` gegen den Zustand halten, z.B. kein Wort vor dem letzten
 „Los“), Züge vom Fernseher werden abgelehnt („Der Bildschirm spielt nicht mit.“), alles passt in 1280 × 720
 ohne Scrollen, und Steuerung von den Handys (Kunstkritik: Zurück und Weiter am Ende) kommt auf allen Handys und
-dem Fernseher gleich an. Live-Vorschauen (Montagsmaler) mitten in einem langsamen Strich fotografieren:
+dem Fernseher gleich an. Live-Vorschauen (Strichprobe) mitten in einem langsamen Strich fotografieren:
 `const p = touchPath(A, punkte, { steps: 8 }); await sleep(1600); await tv.screenshot(…); await p;`.
 
 **Kamera und Mikrofon:** `start()` täuscht beides vor (grünes Testbild mit laufender Uhr, Piepton) und erlaubt es ohne
@@ -250,12 +255,12 @@ console.log(r.text, r.errors);   // r.sheets ansehen; r.log zeigt die letzten Z�
 ```
 
 Kurze Einstellungen wählen (eine Runde, wenig Zeit), sonst dauert es. Der Zufall drückt nur Knöpfe mit `data-action`
-und Formulare: Spiele mit eigenen Tipp-Handlern (Krimidoku, Kunstkritik, Montagsmaler) oder Eingaben, die passen müssen,
+und Formulare: Spiele mit eigenen Tipp-Handlern (Krimiplan, Kunstkritik, Strichprobe) oder Eingaben, die passen müssen,
 kommen damit nicht weit (`r.log` bleibt leer). Dann die Abfolge im Prüfstand bauen (Beispiele: eine Partie Kunstkritik
-mit Bildern und Noten, Montagsmaler mit Wort, Strichen und Tipps). Was beim Laden rutscht (Schriften, Anmeldung,
+mit Bildern und Noten, Strichprobe mit Wort, Strichen und Tipps). Was beim Laden rutscht (Schriften, Anmeldung,
 Startkarte), zählt nicht.
 
-Spiele, in denen man Karten oder Felder antippt (Cabo: Karten merken, tauschen, ansehen), kommen mit `groessen.cjs` nicht über die erste Phase hinaus. Dann ein eigenes Skript mit `start()` schreiben: in einer Schleife für jede Seite die Phase lesen (`data-phase` am Spiel), die antippbaren Elemente sammeln (`.cb-card.can`) und die freien Knöpfe (`.cb-bar button:not(:disabled)`), passend zur Phase eins wählen, bis `#result` erscheint. Wichtig: auch Phasen bedenken, in denen es keinen freien Knopf gibt, nur antippbare Karten, sonst bleibt das Skript stehen und es sieht aus wie ein hängendes Spiel. Vorbild: `cabo-spielen.cjs` in diesem Ordner (Phase, Karten, Knöpfe, Zufall mit Gewichten, Fotos von Handy und Fernseher).
+Spiele, in denen man Karten oder Felder antippt (Merkwürdig: Karten merken, tauschen, ansehen), kommen mit `groessen.cjs` nicht über die erste Phase hinaus. Dann ein eigenes Skript mit `start()` schreiben: in einer Schleife für jede Seite die Phase lesen (`data-phase` am Spiel), die antippbaren Elemente sammeln (`.cb-card.can`) und die freien Knöpfe (`.cb-bar button:not(:disabled)`), passend zur Phase eins wählen, bis `#result` erscheint. Wichtig: auch Phasen bedenken, in denen es keinen freien Knopf gibt, nur antippbare Karten, sonst bleibt das Skript stehen und es sieht aus wie ein hängendes Spiel. Vorbild: `cabo-spielen.cjs` in diesem Ordner (Phase, Karten, Knöpfe, Zufall mit Gewichten, Fotos von Handy und Fernseher).
 
 `series()` mit vielen Schritten, zwölf Größen und zwei Spielerzahlen dauert mit Animationen länger als zwanzig Minuten. Für Überlauf und Verschiebungen reicht `reduced: true` mit `wait: 380`: Dann ist ein Lauf mit neun Schritten in unter einer Minute fertig, und sechs Läufe (Spiel, Spielerzahl, `handy`/`tv`/`pc`) gehen gleichzeitig (`xargs -P 6`). Animationen danach im echten Browser ansehen. In einer Abfolge immer echte Übergänge nehmen: Setzt man nur `s.by` um, bleibt die Phase dieselbe, und das Spiel zeichnet die eigene Ansicht nicht neu (die Ansicht „du bist dran“ als eigenen Lauf mit nur diesem Schritt). Sonst nur die Schritte nehmen, die neue Ansichten zeigen, und jede Spielerzahl als eigenen Lauf im Hintergrund starten (Ausgabe direkt in eine Datei, nicht durch `tail`, sonst sieht man bis zum Ende nichts).
 
@@ -290,7 +295,7 @@ await A.goto('http://localhost:3100/?seite=hai');
 
 Vor dem nächsten Zustand `await A.unroute('**/api/hai')`. Echte Züge prüft das nicht (der Server rechnet mit seiner
 Uhr), dafür die Regeln in Node mit festen Zeitpunkten simulieren (`advance(h, t)` in `lib/hai.js`). Ganzer Ablauf mit
-zwei Konten: adoptieren (`/api/hai` mit `t: 'adopt'`), Meilen über zwei Partien Tic-Tac-Toe per API sammeln, dann
+zwei Konten: adoptieren (`/api/hai` mit `t: 'adopt'`), Meilen über zwei Partien Dreierzug per API sammeln, dann
 reisen. Beim Schrubben mit `touchPath` über den Hai prüfen, dass `scrollY` gleich bleibt.
 
 ## Alle Spiele auf einmal (nach Änderungen an gemeinsamen Dingen)

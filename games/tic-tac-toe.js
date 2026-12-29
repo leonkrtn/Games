@@ -1,4 +1,4 @@
-// Tic-Tac-Toe (Beispiel für abwechselnde Züge und für Animationen).
+// Dreierzug (Beispiel für abwechselnde Züge und für Animationen).
 //
 // Motion: Das Spielfeld zeichnet sich zu Beginn wie mit dem Stift, jedes neue X oder O wird
 // Strich für Strich gezogen, und die Gewinnreihe wird am Ende durchgestrichen. Welche Elemente
@@ -7,7 +7,7 @@
 // Bildschirm (present): Wer gegen wen spielt, wer dran ist, und das Spielfeld so groß wie möglich.
 
 export const meta = {
-  name: 'Tic-Tac-Toe',
+  name: 'Dreierzug',
   description: 'Drei in einer Reihe gewinnt.',
   players: [2, 2],
 };

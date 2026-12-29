@@ -13,7 +13,7 @@ Teile so gebaut sind.
 ## Malbrett für Spiele: `lib/malbrett.js`
 
 Spiele dürfen reine Module aus `lib/` importieren, mit relativem Pfad (`'../lib/malen.js'`, nicht `@/lib/…`:
-`npm run check` lädt die Spiele direkt in Node). So binden Montagsmaler und Kunstkritik das Malbrett ein:
+`npm run check` lädt die Spiele direkt in Node). So binden Strichprobe und Kunstkritik das Malbrett ein:
 
 ```js
 import { applyCmd, emptyDrawing, finalOps, paintRaster, rasterOf } from '../lib/malen.js';
@@ -29,7 +29,7 @@ u.pad = createPad(board, {
   nextSeq: () => …,                   // max(gespeichert, offene Befehle, pad.stroke?.s) + 1
   issue: (cmd) => …,                  // Nummer vergeben, in pending, live schicken, speichern
   update: () => u.pad.sync(stand),    // stand = gespeichert + offene (bzw. live angekommene) Befehle
-  onStroke, onShape,                  // nur für Live (Montagsmaler)
+  onStroke, onShape,                  // nur für Live (Strichprobe)
 });
 ```
 
@@ -42,7 +42,7 @@ u.pad = createPad(board, {
   löschen), ab 500 px Breite des Bretts (Container-Abfrage) Lupen neben den Werkzeugen und Zurück neben den Dicken.
   Auf dem Handy etwas flacher. Brettbreite beim Zeichner `max(300px, 100svh - 380px)`: Ab 780 px Höhe passen Blatt
   und Werkzeuge zusammen ins Bild, darunter (iPhone SE) muss man kurz scrollen; ein kleineres Blatt wäre schlimmer.
-- Formen live (Montagsmaler): `{ k: 'sh', r, kind, c, w, a, b }` höchstens alle 50 ms beim Aufziehen, beim Zuschauer
+- Formen live (Strichprobe): `{ k: 'sh', r, kind, c, w, a, b }` höchstens alle 50 ms beim Aufziehen, beim Zuschauer
   als Vorschau auf der zweiten Leinwand (`showShape`, prüft die Daten mit `cleanShape`). Weg ist sie, wenn ein Befehl
   kommt, bei `{ k: 'off', r }` (verworfene Form, gerade begonnener Strich, der zum Zoomen wurde) und wenn der
   gespeicherte Stand weiterzählt (falls der Befehl live verloren ging). Beim Abschließen einen noch wartenden

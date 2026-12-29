@@ -1,4 +1,6 @@
-// Schiffe versenken: Flotte verstecken, die des anderen suchen.
+// Abgetaucht: Flotte verstecken, die des anderen suchen. Diese Datei ist das Duell zu zweit. Ab drei Leuten
+// liegen alle Flotten in einem gemeinsamen Meer (lib/meer.js, Zustand `modus: 'meer'`); alle Funktionen geben dann
+// dorthin ab. Aufstellen und Schiffe teilen sich beide (lib/flotte.js).
 //
 // Zehn mal zehn Felder, klassische Flotte: Schlachtschiff (fünf), Kreuzer (vier), zwei Zerstörer (drei),
 // U-Boot (zwei). Schiffe dürfen sich nicht berühren, auch nicht über Eck. Erst stellen beide geheim auf
@@ -14,10 +16,14 @@
 // tauchen beim Angreifer auf und sinken beim Besitzer, das ruhige Wasser darum breitet sich aus, und die
 // beiden Meere tauschen den Platz, je nachdem, wer gerade beschossen wird.
 
+import { flotte, ART, HIT, SPLASH } from '../lib/flotte.js';
+import * as Meer from '../lib/meer.js';
+
 export const meta = {
-  name: 'Schiffe versenken',
-  description: 'Versteckt eure Flotte und sucht die des anderen. Wer zuerst alle Schiffe versenkt, gewinnt.',
-  players: [2, 2],
+  name: 'Abgetaucht',
+  description: 'Versteckt eure Flotten und findet die der anderen. Zu zweit ein Duell, ab drei liegen alle im selben Meer.',
+  players: [2, 6],
+  options: [{ id: 'zeit', label: 'Zeit nach dem ersten Schuss', ab: 3, choices: [{ value: 0, label: 'Ohne Limit' }, { value: 20, label: 'Zwanzig Sekunden' }, { value: 45, label: 'Fünfundvierzig Sekunden' }] }],
 };
 
 const N = 10;
@@ -28,86 +34,12 @@ const FLEET = [
   { id: 'z2', name: 'Zerstörer', size: 3, art: 'zerstoerer' },
   { id: 'u', name: 'U-Boot', size: 2, art: 'uboot' },
 ];
-const SHIP = Object.fromEntries(FLEET.map((f) => [f.id, f]));
+const F = flotte(N, FLEET);
+const { ship: SHIP, coord, cellsOf, around, clean, problem, randomLayout, shipAt, sunkBy } = F;
+const { boardShell, occupiedBy, dockHTML, onPlaceClick, startDrag, ghost } = F;
 
 const otherOf = (s, id) => s.players.find((p) => p.id !== id).id;
 const nameOf = (s, id) => s.players.find((p) => p.id === id).name;
-const coord = (i) => `${'ABCDEFGHIJ'[i % N]}${Math.floor(i / N) + 1}`;
-
-const cellsOf = (id, p) => Array.from({ length: SHIP[id].size }, (_, k) => (p.v ? (p.y + k) * N + p.x : p.y * N + p.x + k));
-function around(i) {
-  const x = i % N;
-  const y = Math.floor(i / N);
-  const out = [];
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      if ((dx || dy) && x + dx >= 0 && x + dx < N && y + dy >= 0 && y + dy < N) out.push((y + dy) * N + x + dx);
-    }
-  }
-  return out;
-}
-
-// Nur die bekannten Schiffe mit sauberen Zahlen übernehmen.
-function clean(layout) {
-  const out = {};
-  for (const f of FLEET) {
-    const p = layout?.[f.id];
-    if (p) out[f.id] = { x: Number(p.x), y: Number(p.y), v: p.v === true };
-  }
-  return out;
-}
-
-// Fehler einer Aufstellung als Satz, oder null, wenn alles passt.
-function problem(layout, complete = true) {
-  const taken = new Map();
-  for (const f of FLEET) {
-    const p = layout[f.id];
-    if (!p) {
-      if (complete) return `${f.name} fehlt noch.`;
-      continue;
-    }
-    if (![p.x, p.y].every((n) => Number.isInteger(n) && n >= 0 && n < N)) return `${f.name} liegt außerhalb.`;
-    if ((p.v ? p.y : p.x) + f.size > N) return `${f.name} ragt über den Rand.`;
-    for (const c of cellsOf(f.id, p)) {
-      if (taken.has(c)) return 'Schiffe dürfen nicht übereinander liegen.';
-      taken.set(c, f.id);
-    }
-  }
-  for (const [c, id] of taken) {
-    if (around(c).some((n) => taken.has(n) && taken.get(n) !== id)) return 'Schiffe dürfen sich nicht berühren, auch nicht über Eck.';
-  }
-  return null;
-}
-
-function randomLayout() {
-  const rand = (n) => Math.floor(Math.random() * n);
-  for (;;) {
-    const layout = {};
-    const blocked = new Set();
-    let ok = true;
-    for (const f of FLEET) {
-      let placed = false;
-      for (let a = 0; a < 300 && !placed; a++) {
-        const v = Math.random() < 0.5;
-        const p = { x: rand(v ? N : N - f.size + 1), y: rand(v ? N - f.size + 1 : N), v };
-        const cells = cellsOf(f.id, p);
-        if (cells.some((c) => blocked.has(c))) continue;
-        layout[f.id] = p;
-        for (const c of cells) [c, ...around(c)].forEach((n) => blocked.add(n));
-        placed = true;
-      }
-      if (!placed) {
-        ok = false;
-        break;
-      }
-    }
-    if (ok) return layout;
-  }
-}
-
-const shipAt = (fleet, i) => FLEET.find((f) => fleet[f.id] && cellsOf(f.id, fleet[f.id]).includes(i))?.id ?? null;
-const sunkBy = (fleet, id, shots) => cellsOf(id, fleet[id]).every((c) => shots.includes(c));
-
 // Wasser rund um versenkte Schiffe: dort kann nichts mehr liegen.
 function calmCells(fleet, shots) {
   const calm = new Set();
@@ -118,7 +50,10 @@ function calmCells(fleet, shots) {
   return calm;
 }
 
-export function setup(players) {
+const zuMehreren = (s) => s.modus === 'meer';
+
+export function setup(players, options) {
+  if (players.length > 2) return Meer.setup(players, options);
   return {
     players,
     phase: 'aufstellen', // aufstellen → schiessen → ende
@@ -132,7 +67,9 @@ export function setup(players) {
   };
 }
 
-export function action(s, { player, type, data }) {
+export function action(s, msg) {
+  if (zuMehreren(s)) return Meer.action(s, msg);
+  const { player, type, data } = msg;
   if (!(player in s.ready)) throw new Error('Du spielst nicht mit.');
   if (s.phase === 'ende') return;
 
@@ -189,6 +126,7 @@ export function action(s, { player, type, data }) {
 
 // Was `me` weiß: die eigene Flotte, alle Schüsse und Treffer, vom anderen nur versenkte Schiffe.
 export function view(s, me) {
+  if (zuMehreren(s)) return Meer.view(s, me);
   const other = otherOf(s, me);
   return {
     players: s.players,
@@ -222,6 +160,7 @@ function sea(s, shooter, owner, reveal) {
 // Bildschirm: beide Meere mit den Schüssen des anderen, Treffern und versenkten Schiffen. Wo die übrigen
 // Schiffe liegen, sieht er erst am Ende (sonst sähe jeder am Fernseher die Flotte des anderen).
 export function screen(s) {
+  if (zuMehreren(s)) return Meer.view(s, null);
   const [a, b] = s.players.map((p) => p.id);
   const reveal = Boolean(s.result);
   return {
@@ -236,13 +175,29 @@ export function screen(s) {
   };
 }
 
+// Fristen gibt es nur zu mehreren
+export function tick(s, now) {
+  if (zuMehreren(s)) Meer.tick(s, now);
+}
+
+// Zu zweit die Treffer (nur für die Punktetafel am Bildschirm), zu mehreren die Punkte
+export function points(s) {
+  if (zuMehreren(s)) return s.totals;
+  return Object.fromEntries(s.players.map(({ id }) => {
+    const fleet = s.fleets[otherOf(s, id)];
+    return [id, fleet ? s.shots[id].filter((i) => shipAt(fleet, i)).length : 0];
+  }));
+}
+
 export function waitingFor(s) {
+  if (zuMehreren(s)) return Meer.waitingFor(s);
   if (s.phase === 'aufstellen') return s.players.filter((p) => !s.ready[p.id]).map((p) => p.id);
   if (s.phase === 'schiessen') return [s.turn];
   return [];
 }
 
 export function notices(s, before, player) {
+  if (zuMehreren(s)) return Meer.notices(s, before, player);
   if (before.phase === 'aufstellen' && s.phase === 'schiessen') {
     return s.players
       .filter((p) => p.id !== player)
@@ -272,43 +227,6 @@ function word(n) {
 
 // ---------- Anzeige (nur im Browser) ----------
 
-// Eigene Illustrationen (Skill „zeichnen“): Schiffe von oben, Bug nach links, ein Feld = 100 Einheiten. Flach in zwei
-// Tönen: .h Rumpf (weiß), .d Aufbauten (schwarz), .dl Rohre. Ein versenktes Schiff tauscht die Töne (CSS .sunk).
-
-// Rumpf mit spitzem Bug links, beam = halbe Breite (Schlachtschiff breit, Zerstörer schlank)
-const hull = (L, beam) => {
-  const t = 50 - beam;
-  const b = 50 + beam;
-  return `<path class="h" d="M4 50 C18 ${t + 8} 52 ${t} 92 ${t} L${L - 22} ${t} C${L - 10} ${t} ${L - 5} ${t + 8} ${L - 5} ${t + 18} L${L - 5} ${b - 18} C${L - 5} ${b - 8} ${L - 10} ${b} ${L - 22} ${b} L92 ${b} C52 ${b} 18 ${b - 8} 4 50 Z"/>
-  <g class="d"><circle cx="34" cy="${50 - beam * 0.3}" r="3.4"/><circle cx="34" cy="${50 + beam * 0.3}" r="3.4"/></g>`;
-};
-// Geschützturm: Rohre zeigen zum Bug (dir -1) oder nach achtern (dir 1); überhöhte Türme haben kurze Rohre
-const turret = (x, dir = -1, r = 15, len = 26) => `<g class="turm">
-  <path class="dl" d="M${x} 44 h${dir * (r + len)} M${x} 56 h${dir * (r + len)}" stroke-width="7"/>
-  <circle class="d" cx="${x}" cy="50" r="${r}"/>
-</g>`;
-const bridge = (x, w) => `<g class="bruecke">
-  <rect class="d" x="${x}" y="29" width="${w}" height="42"/>
-  <rect class="h" x="${x + 7}" y="36" width="8" height="28"/>
-</g>`;
-const funnel = (x) => `<g class="schornstein"><circle class="d" cx="${x}" cy="50" r="14"/><circle class="h" cx="${x}" cy="50" r="6"/></g>`;
-const art = (L, inner) => `<svg viewBox="0 0 ${L} 100" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
-
-const ART = {
-  schlachtschiff: art(500, `${hull(500, 36)}${turret(112)}${turret(170, -1, 17, 4)}${bridge(208, 78)}${funnel(318)}${funnel(354)}${turret(414, 1)}`),
-  kreuzer: art(400, `${hull(400, 32)}${turret(110)}${bridge(148, 64)}${funnel(240)}${funnel(276)}${turret(330, 1, 14)}`),
-  zerstoerer: art(300, `${hull(300, 28)}${turret(100, -1, 13)}${bridge(132, 52)}${funnel(212)}<rect class="d" x="238" y="38" width="36" height="24"/>`),
-  uboot: art(200, `
-    <path class="h" d="M6 50 C6 31 36 23 70 23 L150 23 C178 23 195 35 195 50 C195 65 178 77 150 77 L70 77 C36 77 6 69 6 50 Z"/>
-    <path class="d" d="M80 50 C80 38 98 34 116 35 C134 36 146 42 146 50 C146 58 134 64 116 65 C98 66 80 62 80 50 Z"/>
-    <circle class="h" cx="108" cy="50" r="6"/><path class="dl" d="M150 50 H186" stroke-width="5"/>`),
-};
-
-// Treffer: weißes Feld mit Kreuz in der Farbe des Meeres, so wächst aus Treffern das weiße Schiff. Auf einem
-// versenkten Schiff nur noch das Kreuz (CSS .down). Wasser: ein weißer Punkt.
-const HIT = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect class="f" width="100" height="100"/><path class="x" d="M24 24 L76 76 M76 24 L24 76"/></svg>`;
-const SPLASH = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="17" fill="#fff"/></svg>`;
-
 const marker = (game, id) => `<span class="marker" style="color:${game.color(id)}"></span>`;
 const num = (t) => `<span class="num">${t}</span>`;
 
@@ -325,6 +243,7 @@ function local(el, game) {
 
 // Bildschirm: beide Meere gleich groß nebeneinander, wie bei einer Übertragung
 export function present(el, s, game) {
+  if (zuMehreren(s)) return Meer.present(el, s, game);
   const u = local(el, game);
   u.ctrl?.abort();
   u.ctrl = new AbortController();
@@ -383,6 +302,7 @@ export function present(el, s, game) {
 }
 
 export function render(el, s, game) {
+  if (zuMehreren(s)) return Meer.render(el, s, game);
   const u = local(el, game);
   u.ctrl?.abort();
   u.ctrl = new AbortController();
@@ -433,7 +353,7 @@ export function render(el, s, game) {
     drawSea(defense, s, game, s.defense, { own: true, placing: placing && !s.ready[me], u, fresh: fresh && fresh.by !== me ? fresh : null });
     fleetStatus(attack, s.attack.sunk, s.phase !== 'aufstellen', game);
     fleetStatus(defense, s.defense.sunk, s.phase !== 'aufstellen', game);
-    q('.sv-dock').innerHTML = placing ? dockHTML(s, game, u) : '';
+    q('.sv-dock').innerHTML = placing ? dockHTML(u, game, { bereit: s.ready[me], warten: `${game.esc(game.name(them))} ${s.ready[them] ? 'ist bereit.' : 'stellt noch auf.'}` }) : '';
   };
   u.paint = paint; // das Ziehen kann länger dauern als dieser render()-Aufruf
   paint();
@@ -487,7 +407,7 @@ export function render(el, s, game) {
 
   // Aufstellen: Schiff wählen, setzen, drehen (nur lokal, erst „Bereit“ schickt es ab)
   if (placing && !s.ready[me]) {
-    root.addEventListener('click', (e) => onPlaceClick(e, root, s, game, u, paint), { signal });
+    root.addEventListener('click', (e) => onPlaceClick(e, root, game, u, paint), { signal });
     root.addEventListener('pointerdown', (e) => startDrag(e, root, game, u, () => u.paint()), { signal });
     defense.querySelector('.sv-cells').addEventListener('pointerover', (e) => {
       if (e.pointerType !== 'mouse' || u.drag) return; // Vorschau nur mit Maus, beim Tippen stört sie
@@ -500,24 +420,6 @@ export function render(el, s, game) {
       ghost(defense, u);
     }, { signal });
   }
-}
-
-function boardShell(kind) {
-  const letters = 'ABCDEFGHIJ'.split('');
-  return `<section class="sv-board buehne" data-board="${kind}">
-    <header class="sv-head"><span class="sv-title"></span><span class="sv-fleet"></span></header>
-    <div class="sv-grid">
-      <span></span>${letters.map((l) => `<span class="sv-lab">${l}</span>`).join('')}
-      ${Array.from({ length: N }, (_, r) => `<span class="sv-lab" style="grid-row:${r + 2};grid-column:1">${r + 1}</span>`).join('')}
-      <div class="sv-sea">
-        <div class="sv-cells">${Array.from({ length: N * N }, (_, i) => `<button type="button" class="sv-cell" data-i="${i}" style="--x:${i % N};--y:${Math.floor(i / N)}" aria-label="${coord(i)}" disabled></button>`).join('')}</div>
-        <div class="sv-calm"></div>
-        <div class="sv-ships"></div>
-        <div class="sv-marks"></div>
-        <div class="sv-fx"></div>
-      </div>
-    </div>
-  </section>`;
 }
 
 // Ein Meer zeichnen: Felder (klickbar oder nicht), Schiffe, Marken, ruhiges Wasser.
@@ -599,12 +501,6 @@ function ownShips(s, o, info) {
   return info.ships;
 }
 
-function occupiedBy(layout) {
-  const map = new Map();
-  for (const f of FLEET) if (layout[f.id]) for (const c of cellsOf(f.id, layout[f.id])) map.set(c, f.id);
-  return map;
-}
-
 // Kleine Flottenleiste über jedem Meer; ein gerade versenktes Schiff verblasst dort mit.
 function fleetStatus(board, sunk, show, game) {
   const before = board.dataset.sunk === undefined ? null : board.dataset.sunk.split(',');
@@ -642,258 +538,6 @@ function logHTML(s, game) {
   const who = you ? 'Du schießt' : `${game.esc(game.name(l.by))} schießt`;
   const what = !l.hit ? 'Wasser' : l.sunk ? `${you ? '' : 'dein '}${SHIP[l.sunk].name} versenkt` : 'Treffer';
   return `${marker(game, l.by)} ${who} auf ${num(coord(l.i))}: ${what}.`;
-}
-
-// --- Aufstellen ---
-
-function dockHTML(s, game, u) {
-  const me = game.me;
-  const them = s.players.find((p) => p.id !== me).id;
-  const theirState = s.ready[them] ? `${game.esc(game.name(them))} ist bereit.` : `${game.esc(game.name(them))} stellt noch auf.`;
-  if (s.ready[me]) return `<div class="sv-dock-row"><button class="link" data-action="aendern" data-value="1">Flotte ändern</button></div>`;
-  const harbor = FLEET.filter((f) => !u.layout[f.id]);
-  const err = problem(u.layout);
-  const value = game.esc(JSON.stringify({ layout: u.layout }));
-  const hint = u.sel
-    ? u.layout[u.sel]
-      ? `${SHIP[u.sel].name}: Nochmal antippen dreht es, Ziehen verschiebt es.`
-      : `${SHIP[u.sel].name}: Tippe auf das Feld für den Bug oder zieh es ins Meer.`
-    : harbor.length
-      ? 'Zieh ein Schiff aus dem Hafen ins Meer oder tippe es an und dann ein Feld.'
-      : 'Alle Schiffe stehen. Zum Ändern ein Schiff ziehen oder antippen.';
-  return `${harbor.length ? `<div class="sv-harbor" aria-label="Hafen">
-      ${harbor.map((f) => `<button type="button" class="sv-dockship ${u.sel === f.id ? 'sel' : ''}" data-dock="${f.id}" style="--n:${f.size}" aria-label="${f.name} setzen">${ART[f.art]}</button>`).join('')}
-    </div>` : ''}
-    <p class="sv-hint">${hint}</p>
-    <div class="sv-dock-row">
-      <button class="btn" data-action="zufall" data-value="1">Zufällig</button>
-      <button class="btn primary" data-action="bereit" data-value="${value}" ${err ? 'disabled' : ''}>Bereit</button>
-      <span class="muted">${theirState}</span>
-    </div>`;
-}
-
-function onPlaceClick(e, root, s, game, u, paint) {
-  if (performance.now() - u.dragEnd < 400) return; // das war ein Ziehen, kein Tippen
-  const dock = e.target.closest('[data-dock]');
-  if (dock) {
-    u.sel = u.sel === dock.dataset.dock ? null : dock.dataset.dock;
-    paint();
-    return;
-  }
-  const shipEl = e.target.closest('[data-board="defense"] .sv-ships [data-ship]');
-  const cell = shipEl ? null : e.target.closest('[data-board="defense"] .sv-cell');
-  if (!shipEl && !cell) return;
-  const i = cell ? Number(cell.dataset.i) : null;
-  const owner = shipEl ? shipEl.dataset.ship : occupiedBy(u.layout).get(i);
-  const board = root.querySelector('[data-board="defense"]');
-  let from = null;
-  if (owner && owner === u.sel) {
-    // Nochmal antippen: drehen (um den Bug), wenn es passt
-    const p = u.layout[owner];
-    const next = { ...u.layout, [owner]: { ...p, v: !p.v } };
-    if (problem(next, false)) return nope(board, owner, game);
-    u.layout = next;
-  } else if (owner) {
-    u.sel = owner; // ein gesetztes Schiff aufnehmen
-  } else if (u.sel) {
-    // Bug auf das Feld; passt es so nicht, dann andersherum gedreht
-    const v = u.layout[u.sel]?.v ?? false;
-    const at = (vv) => ({ ...u.layout, [u.sel]: { x: i % N, y: Math.floor(i / N), v: vv } });
-    const next = [at(v), at(!v)].find((l) => !problem(l, false));
-    if (!next) return nope(board, u.sel, game, i);
-    if (!u.layout[u.sel]) from = root.querySelector(`[data-dock="${u.sel}"] svg`)?.getBoundingClientRect();
-    u.layout = next;
-  } else return;
-  paint();
-  ghost(board, u);
-  if (from && !game.reducedMotion) sail(board, u.sel, from, u.layout[u.sel].v);
-}
-
-// Ziehen mit Finger oder Maus: ein Schiff im Hafen oder auf dem Meer greifen und auf ein Feld legen.
-// Nur die Schiffe selbst haben touch-action: none (CSS), daneben scrollt die Seite wie gewohnt.
-// Erst ab ein paar Pixeln Weg ist es Ziehen; sonst bleibt es ein Tippen (onPlaceClick).
-// Bewegung und Loslassen hören am window mit, damit das Ziehen auch übersteht, dass render() neu zeichnet.
-function startDrag(e, root, game, u, paint) {
-  if (e.button > 0 || u.drag) return;
-  const board = root.querySelector('[data-board="defense"]');
-  const shipEl = e.target.closest('[data-board="defense"] .sv-ships [data-ship]');
-  const dockEl = shipEl ? null : e.target.closest('[data-dock]');
-  if (!shipEl && !dockEl) return;
-  const id = shipEl ? shipEl.dataset.ship : dockEl.dataset.dock;
-  const sea = board.querySelector('.sv-sea');
-  const g = seaGeo(sea);
-  const onSea = Boolean(shipEl);
-  const v = onSea ? u.layout[id].v : false;
-  // Griff: wo der Finger relativ zur linken oberen Ecke des Bugfelds sitzt (Meer-Pixel)
-  let grab;
-  if (onSea) {
-    const pt = g.at(e);
-    grab = { x: pt.x - u.layout[id].x * g.c, y: pt.y - u.layout[id].y * g.c };
-  } else {
-    const r = dockEl.getBoundingClientRect();
-    const k = Math.min(SHIP[id].size - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * SHIP[id].size)));
-    grab = { x: (k + 0.5) * g.c, y: g.c / 2 };
-  }
-  const d = { id, pointer: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, node: null, target: null, ctrl: new AbortController() };
-  u.drag = d;
-  const stop = () => d.ctrl.abort();
-  game.signal.addEventListener('abort', stop, { once: true });
-  const opts = { signal: d.ctrl.signal };
-  const base = () => (onSea ? u.layout[id] : { x: 0, y: 0 });
-
-  const follow = (ev) => {
-    const geo = seaGeo(sea);
-    const pt = geo.at(ev);
-    const left = pt.x - grab.x;
-    const top = pt.y - grab.y;
-    d.node.style.setProperty('--dx', `${left - base().x * geo.c}px`);
-    d.node.style.setProperty('--dy', `${top - base().y * geo.c}px`);
-    const over = pt.x > -geo.c && pt.y > -geo.c && pt.x < geo.w + geo.c && pt.y < geo.w + geo.c;
-    d.target = over ? { x: Math.round(left / geo.c), y: Math.round(top / geo.c), v } : null;
-    target(board, id, d.target, d.target && problem({ ...u.layout, [id]: d.target }, false));
-  };
-  const begin = () => {
-    d.moved = true;
-    u.hover = null;
-    ghost(board, u);
-    if (onSea) {
-      d.node = board.querySelector(`.sv-ships [data-ship="${id}"]`);
-    } else {
-      // Aus dem Hafen: ein Schiff in Spielgröße folgt dem Finger, der Platz im Hafen bleibt blass zurück
-      d.node = document.createElement('div');
-      d.node.className = 'sv-ship sv-float';
-      d.node.style.cssText = `--x:0;--y:0;--n:${SHIP[id].size};--r:0deg`;
-      d.node.innerHTML = ART[SHIP[id].art];
-      board.querySelector('.sv-fx').append(d.node);
-      root.querySelector(`[data-dock="${id}"]`)?.classList.add('lifted');
-    }
-    d.node.classList.add('dragging');
-  };
-  const end = (ev, cancel) => {
-    if (ev.pointerId !== d.pointer) return;
-    stop();
-    game.signal.removeEventListener('abort', stop);
-    u.drag = null;
-    target(board, id, null);
-    if (!d.moved) return; // nur getippt
-    u.dragEnd = performance.now();
-    const geo = seaGeo(sea);
-    const node = board.querySelector(`.sv-ships [data-ship="${id}"]`) ?? d.node; // falls neu gezeichnet wurde
-    const dx = parseFloat(d.node.style.getPropertyValue('--dx')) || 0;
-    const dy = parseFloat(d.node.style.getPropertyValue('--dy')) || 0;
-    const now = { left: base().x * geo.c + dx, top: base().y * geo.c + dy }; // wo es gerade schwebt
-    const ok = !cancel && d.target && !problem({ ...u.layout, [id]: d.target }, false);
-    if (!onSea) d.node.remove();
-    if (ok) {
-      u.layout = { ...u.layout, [id]: d.target };
-      u.sel = id;
-      paint();
-      settle(board.querySelector(`.sv-ships [data-ship="${id}"]`), now.left - d.target.x * geo.c, now.top - d.target.y * geo.c);
-    } else if (onSea && !cancel && !d.target) {
-      // Neben dem Meer losgelassen: zurück in den Hafen
-      const { [id]: _, ...rest } = u.layout;
-      u.layout = rest;
-      u.sel = null;
-      paint();
-    } else {
-      if (onSea) settle(node, dx, dy); // gleitet zurück an seinen Platz
-      else paint();
-      if (d.target) nope(board, id, game);
-    }
-  };
-  window.addEventListener('pointermove', (ev) => {
-    if (ev.pointerId !== d.pointer) return;
-    if (!d.moved) {
-      if (Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) < 6) return;
-      begin();
-    }
-    ev.preventDefault();
-    follow(ev);
-  }, opts);
-  window.addEventListener('pointerup', (ev) => end(ev, false), opts);
-  window.addEventListener('pointercancel', (ev) => end(ev, true), opts);
-}
-
-// Meer-Koordinaten: Pixel ab der Innenkante des Meeres, c = Feldgröße
-function seaGeo(sea) {
-  const r = sea.getBoundingClientRect();
-  const w = sea.clientWidth;
-  return { c: w / N, w, at: (ev) => ({ x: ev.clientX - r.left - sea.clientLeft, y: ev.clientY - r.top - sea.clientTop }) };
-}
-
-// Schiff von einer Verschiebung (px) aus an seinen Platz gleiten lassen
-function settle(node, dx, dy) {
-  if (!node) return;
-  node.classList.add('dragging'); // ohne Übergang auf den Startpunkt setzen
-  node.style.setProperty('--dx', `${dx}px`);
-  node.style.setProperty('--dy', `${dy}px`);
-  node.getBoundingClientRect();
-  node.classList.remove('dragging', 'drop');
-  node.style.setProperty('--dx', '0px');
-  node.style.setProperty('--dy', '0px');
-}
-
-// Beim Ziehen: die Felder, auf denen das Schiff landen würde (unter dem Schiff, damit der Finger nichts verdeckt)
-function target(board, id, p, bad) {
-  const layer = board.querySelector('.sv-calm');
-  let n = layer.querySelector('.sv-target');
-  if (!p) return n?.remove();
-  if (!n) {
-    n = document.createElement('div');
-    layer.append(n);
-  }
-  n.className = `sv-target ${bad ? 'bad' : ''}`;
-  n.style.cssText = `--x:${p.x};--y:${p.y};--n:${SHIP[id].size};--r:${p.v ? '90deg' : '0deg'}`;
-}
-
-// Ein Schiff gleitet aus dem Hafen auf sein Feld (FLIP am inneren SVG, das Schiff selbst ist gedreht).
-function sail(board, id, from, v) {
-  const node = board.querySelector(`[data-ship="${id}"]`);
-  const svg = node?.firstElementChild;
-  if (!svg) return;
-  node.classList.remove('drop');
-  const to = svg.getBoundingClientRect();
-  const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-  const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-  const k = from.width / (v ? to.height : to.width);
-  const [lx, ly] = v ? [dy, -dx] : [dx, dy];
-  svg.animate([{ transform: `translate(${lx}px, ${ly}px) scale(${k})` }, { transform: 'none' }], {
-    duration: 380,
-    easing: 'cubic-bezier(.6,0,.2,1)',
-  });
-}
-
-// Passt nicht: kurz rot aufblinken lassen
-function nope(board, id, game, at) {
-  const layer = board.querySelector('.sv-fx');
-  const x = at !== undefined ? at % N : null;
-  const y = at !== undefined ? Math.floor(at / N) : null;
-  const target = at !== undefined ? null : board.querySelector(`[data-ship="${id}"]`);
-  if (target && !game.reducedMotion) {
-    target.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 300 });
-  }
-  if (x !== null) {
-    const n = document.createElement('span');
-    n.className = 'sv-nope';
-    n.style.setProperty('--x', x);
-    n.style.setProperty('--y', y);
-    layer.append(n);
-    setTimeout(() => n.remove(), 600);
-  }
-}
-
-// Vorschau beim Darüberfahren: wo das gewählte Schiff landen würde
-function ghost(board, u) {
-  const layer = board.querySelector('.sv-fx');
-  layer.querySelector('.sv-ghost')?.remove();
-  if (u.sel === null || u.hover === null || occupiedBy(u.layout).has(u.hover)) return;
-  const p = { x: u.hover % N, y: Math.floor(u.hover / N), v: u.layout[u.sel]?.v ?? false };
-  const bad = Boolean(problem({ ...u.layout, [u.sel]: p }, false));
-  const n = document.createElement('div');
-  n.className = `sv-ship sv-ghost ${bad ? 'bad' : ''}`;
-  n.style.cssText = `--x:${p.x};--y:${p.y};--n:${SHIP[u.sel].size};--r:${p.v ? '90deg' : '0deg'}`;
-  n.innerHTML = ART[SHIP[u.sel].art];
-  layer.append(n);
 }
 
 // --- Bewegung ---
@@ -1009,21 +653,21 @@ export const style = `
   .sv-mini.now { animation: sv-gone 500ms ease-out 900ms backwards; }
   @keyframes sv-gone { from { opacity: 1; } }
 
-  .sv-grid { display: grid; grid-template-columns: repeat(11, var(--cell)); grid-template-rows: repeat(11, var(--cell)); }
+  .sv-grid { display: grid; grid-template-columns: repeat(var(--spalten), var(--cell)); grid-template-rows: repeat(var(--spalten), var(--cell)); }
   .sv-lab { display: grid; place-items: center; font: var(--fett) max(11px, calc(var(--cell) * .42)) / 1 var(--font-display); }
   .sv-sea {
-    position: relative; grid-row: 2 / 12; grid-column: 2 / 12;
-    --c: calc(var(--cell) - .4px); /* der Rand nimmt zweimal 2px von zehn Feldern */
+    position: relative; grid-row: 2 / -1; grid-column: 2 / -1;
+    --c: calc(var(--cell) - 4px / var(--felder)); /* der Rand nimmt zweimal 2px */
     border: 2px solid #fff;
   }
-  .sv-cells { display: grid; grid-template-columns: repeat(10, 1fr); width: 100%; height: 100%; }
+  .sv-cells { display: grid; grid-template-columns: repeat(var(--felder), 1fr); width: 100%; height: 100%; }
   .sv-cell {
     appearance: none; -webkit-appearance: none; position: relative; margin: 0; padding: 0;
     border: 0; border-right: 1px solid rgba(255, 255, 255, .34); border-bottom: 1px solid rgba(255, 255, 255, .34); border-radius: 0;
     background: none; cursor: default;
   }
-  .sv-cell:nth-child(10n) { border-right: 0; }
-  .sv-cell:nth-child(n + 91) { border-bottom: 0; }
+  .sv-cell.sv-rechts { border-right: 0; }
+  .sv-cell.sv-unten { border-bottom: 0; }
   .sv-cell.aim, .sv-cell.place { cursor: pointer; }
   .sv-cell.aim:hover, .sv-cell.place:hover { background: rgba(255, 255, 255, .22); }
   .sv-cell.aim:active { transform: scale(.92); background: rgba(255, 255, 255, .4); }
@@ -1168,4 +812,4 @@ export const style = `
     .sv *, .sv *::before, .sv *::after { animation: none !important; transition: none !important; }
     .sv .sv-cross, .sv .sv-shell, .sv .sv-ripple { display: none; }
   }
-`;
+${Meer.MEER_STYLE}`;

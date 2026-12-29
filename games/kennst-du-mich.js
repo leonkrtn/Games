@@ -1,4 +1,4 @@
-// Wie gut kennst du mich? Beispiel für ein Spiel mit eigenen Texten und mehreren Phasen.
+// Typisch ich: Beispiel für ein Spiel mit eigenen Texten und mehreren Phasen.
 // Reihum denkt sich einer eine Frage über sich aus (mit geheimer Antwort), alle anderen raten
 // gleichzeitig (geheim, bis alle geraten haben), und der Fragende entscheidet bei jeder Vermutung,
 // ob sie stimmt. Jede richtige Vermutung ist ein Punkt.
@@ -9,7 +9,7 @@
 import { wordH } from '../lib/anton.js';
 
 export const meta = {
-  name: 'Wie gut kennst du mich?',
+  name: 'Typisch ich',
   description: 'Reihum schreibt ihr eine Frage über euch selbst, die anderen raten.',
   players: [2, 6],
 };

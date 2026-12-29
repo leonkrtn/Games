@@ -1,4 +1,4 @@
-// Ganze Partie Cabo im echten Spielzimmer mit Karten-Tippen (groessen.cjs drückt nur Knöpfe mit data-action).
+// Ganze Partie Merkwürdig (games/cabo.js) im echten Spielzimmer mit Karten-Tippen (groessen.cjs drückt nur Knöpfe mit data-action).
 //   node .claude/skills/spiel-testen/cabo-spielen.cjs <spieler> [ordner]   (Server auf Port 3100, siehe SKILL.md)
 // Muster für andere Spiele mit antippbaren Karten oder Feldern: Phase lesen, antippbare Elemente und freie Knöpfe sammeln, passend wählen.
 const { start, sleep } = require('/home/user/Games/.claude/skills/spiel-testen/zwei-spieler.cjs');

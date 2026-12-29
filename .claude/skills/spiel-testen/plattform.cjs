@@ -96,7 +96,7 @@ fs.mkdirSync(out, { recursive: true });
   const ids = [anna, ben, cem, lang, bo, tv].map((k) => k.id);
   const gruppe = (await anna.do({ t: 'group-create', name: 'Sonntagsrunde', members: ids.slice(1) })).room;
   await anna.room(gruppe, { t: 'screen', user: tv.id });
-  // Tic-Tac-Toe zu Ende spielen: gibt Punkte und Verlauf
+  // Dreierzug zu Ende spielen: gibt Punkte und Verlauf
   const partie = async (a, b, room, zurueck = true) => {
     let s = await a.room(room, { t: 'choose', game: 'tic-tac-toe', options: {} });
     for (let i = 0; i < 9 && !s.game.result; i++) {
@@ -160,7 +160,7 @@ fs.mkdirSync(out, { recursive: true });
     };
     await faelschen(anna);
     await faelschen(tv);
-    const NAMEN = ['Mensch ärgere dich nicht', 'Qwixx', 'Wie gut kennst du mich?', 'Cabo', 'Schere, Stein, Papier', 'Tutto'];
+    const NAMEN = ['Rauswurf', 'Reihenweise', 'Typisch ich', 'Merkwürdig', 'Faustrecht', 'Restlos'];
     const runde = (i, winners, stechen = false) => ({ id: 'cabo', name: NAMEN[i], punkte: stechen ? 1 : i + 1, stechen, winners });
     const staende = {
       anfang: null,
@@ -183,6 +183,7 @@ fs.mkdirSync(out, { recursive: true });
   const spiele = (await anna.room(zimmer(ben), { t: 'state' })).games;
   for (const g of spiele) {
     if (!want('offen') && !only.includes(g.id)) continue;
+    if (g.zahlen && !g.zahlen.includes(2)) continue; // hier sind nur zwei, das Plakat ist gesperrt
     await go(`?raum=${zimmer(ben)}`, '.wand');
     await anna.page.click(`[data-game="${g.id}"]`);
     await anna.page.waitForSelector('.offen-art svg');
@@ -236,7 +237,7 @@ fs.mkdirSync(out, { recursive: true });
     await tv.page.route('**/api/room', async (route) => {
       const r = await route.fetch();
       const j = await r.json();
-      j.history = Array.from({ length: 6 }, (_, i) => ({ finished_at: new Date(Date.now() - i * 9e7).toISOString(), game_name: ['Mensch ärgere dich nicht', 'Kunstkritik'][i % 2], text: 'Maximiliane_von_Berg gewinnt mit zweihundertvierundachtzig Punkten.' }));
+      j.history = Array.from({ length: 6 }, (_, i) => ({ finished_at: new Date(Date.now() - i * 9e7).toISOString(), game_name: ['Rauswurf', 'Kunstkritik'][i % 2], text: 'Maximiliane_von_Berg gewinnt mit zweihundertvierundachtzig Punkten.' }));
       await route.fulfill({ response: r, json: j });
     });
     await tv.page.reload();

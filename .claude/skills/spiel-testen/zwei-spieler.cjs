@@ -4,7 +4,7 @@
 //
 //   const { start, sleep, touchDrag } = require('/home/user/Games/.claude/skills/spiel-testen/zwei-spieler.cjs');
 //   const { browser, A, B, errors } = await start({ game: 'schiffe-versenken' });
-//   const { A } = await start({ game: 'qwixx', options: ['Gemixxt', 'Eine Minute'] });   // Lobby-Einstellungen per Text
+//   const { A } = await start({ game: 'qwixx', options: ['Gemischt', 'Eine Minute'] });   // Lobby-Einstellungen per Text
 //   const { A } = await start({ game: 'flip-7', width: 1000, reduced: true });           // Desktop, ohne Bewegung
 //   const { pages } = await start({ game: 'flip-7', players: 5 });                      // Gruppe: pages[0] = Anna …
 //   const { pages, tv } = await start({ game: 'kunstkritik', players: 3, screen: true }); // dazu ein Fernseher (1280 × 720)

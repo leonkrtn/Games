@@ -1,4 +1,4 @@
-// Qwixx: würfeln, ankreuzen, Reihen schließen.
+// Reihenweise: würfeln, ankreuzen, Reihen schließen.
 //
 // Eine Runde: Wer dran ist, würfelt mit zwei weißen und vier farbigen Würfeln.
 // 1. Alle dürfen gleichzeitig die Summe der weißen Würfel in einer Reihe ankreuzen. Das ist offen:
@@ -18,7 +18,7 @@
 // für Reihe gewertet.
 
 export const meta = {
-  name: 'Qwixx',
+  name: 'Reihenweise',
   description: 'Würfelt, kreuzt an und schließt Reihen. Wer mehr Punkte hat, gewinnt.',
   players: [2, 6],
   options: [
@@ -27,7 +27,7 @@ export const meta = {
       label: 'Variante',
       choices: [
         { value: 'klassisch', label: 'Klassisch' },
-        { value: 'gemixxt', label: 'Gemixxt' },
+        { value: 'gemixxt', label: 'Gemischt' },
       ],
     },
     {
@@ -1007,7 +1007,7 @@ function finalHTML(s, game, fx) {
 function rulesHTML(s) {
   const mixed = s.variant === 'gemixxt';
   return `<details class="qx-rules">
-    <summary>Regeln${mixed ? ' (gemixxt)' : ''}</summary>
+    <summary>Regeln${mixed ? ' (gemischt)' : ''}</summary>
     <ol>
       <li>Wer dran ist, würfelt mit allen Würfeln.</li>
       <li>Zuerst dürfen ${s.players.length > 2 ? 'alle' : 'beide'} die Summe der weißen Würfel in einer Reihe ankreuzen.</li>

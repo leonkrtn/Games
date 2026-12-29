@@ -1,4 +1,4 @@
-// Sprücheklopfer: Reihum macht jemand ein Bild (Kamera oder Galerie), alle anderen schreiben einen Spruch dazu.
+// Spruchreif: Reihum macht jemand ein Bild (Kamera oder Galerie), alle anderen schreiben einen Spruch dazu.
 // Dann geben alle jedem fremden Spruch eine Note von eins bis zehn, ohne zu wissen, von wem er ist. Der Durchschnitt
 // sind die Punkte. Wer das Bild gemacht hat, bewertet mit und sammelt in dieser Runde keine Punkte (alle sind
 // gleich oft dran).
@@ -17,7 +17,7 @@ import { openCamera, fileToCanvas, CAM_STYLE } from '../lib/kamera.js';
 import { INSTANT_CAMERA, ROSETTE } from '../lib/spiele-art.js';
 
 export const meta = {
-  name: 'Sprücheklopfer',
+  name: 'Spruchreif',
   description: 'Reihum macht jemand ein Bild, alle anderen schreiben den Spruch dazu. Bewertet wird, ohne zu wissen, von wem er ist.',
   players: [2, 6],
   options: [

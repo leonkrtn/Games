@@ -1,5 +1,5 @@
 // Die Plakate der Spiele: jedes Spiel hat ein eigenes, nur aus Schrift, Rot, Schwarz und Weiß. Das Wort spielt
-// das Spiel vor (Schiffe sinken, die Schere zerschneidet sich selbst, Stein liegt im Stein).
+// das Spiel vor („Abgetaucht“ taucht ab, unter „Reihenweise“ wird die Reihe angekreuzt).
 //
 // Reine Zeichenketten ohne React. Zwei Fassungen pro Spiel:
 //   wand   für die Plakatwand in der Lobby, auf 390 px (volle Breite am Handy) oder 195 px (halbe Kachel)
@@ -38,7 +38,9 @@ const gitter = (id, s = 9) =>
 // Spielkarte mit einem Buchstaben; peel = id des Gitters: Die Ecke ist umgeknickt und zeigt den Rücken
 const karte = (c, x, y, w, h, peel) => {
   const m = w * 0.12;
-  let s = r(x, y, w, h, W, `rx="${w * 0.07}"`) + wort(c, x + m, y + h * 0.1, w - 2 * m, h * 0.8, K);
+  const top = /[ÄÖÜ]/.test(c) ? 0.26 : 0.1; // Platz für die Punkte
+  const b = c === 'I' ? w * 0.34 : w - 2 * m;
+  let s = r(x, y, w, h, W, `rx="${w * 0.07}"`) + wort(c, x + (w - b) / 2, y + h * top, b, h * (0.9 - top), K);
   if (peel) {
     const a = w * 0.42;
     const X = x + w;
@@ -68,16 +70,19 @@ const PLAKATE = {
     wand: (u, T) =>
       `<defs>${gitter(u + 'b')}</defs>` +
       bg(R) +
-      [...'CABO'].map((c, i) => rot([-2, 1.5, -1, 8][i], 57 + i * 92, 95, karte(c, 15 + i * 92, [20, 28, 20, 34][i], 84, 150, i === 2 && u + 'b'))).join('') +
-      T(16, 206, ['Verdeckte Karten merken und tauschen.'], W),
-    offen: [430, (u) => {
-      const at = [['C', 24, 8, -3], ['A', 206, 14, 3], ['B', 29, 217, 2], ['O', 203, 221, -5]];
-      return (
-        `<defs>${gitter(u + 'b', 14)}</defs>` +
-        bg(R) +
-        at.map(([c, x, y, a], i) => rot(a, x + 80, y + 98, pk('drop', i * 90, karte(c, x, y, 160, 196, i === 2 && u + 'b')))).join('')
-      );
-    }],
+      [...'MERKWÜRDIG'].map((c, i) => {
+        const [x, y] = [14 + (i % 5) * 74, i < 5 ? 12 : 107];
+        return rot([-2, 1.5, -1, 2, -2, 1.5, -2, 1, -1.5, 4][i], x + 33, y + 44, karte(c, x, y, 66, 88, (i === 3 || i === 7) && u + 'b'));
+      }).join('') +
+      T(16, 214, ['Verdeckte Karten merken und tauschen.'], W),
+    offen: [478, (u) =>
+      `<defs>${gitter(u + 'b', 12)}</defs>` +
+      bg(R) +
+      [['MERK', 0, 86, 124, 14], ['WÜR', 4, 116, 152, 148], ['DIG', 7, 116, 152, 312]]
+        .map(([t, n, w, h, y]) => [...t].map((c, i) => {
+          const x = 14 + i * (w + (362 - t.length * w) / (t.length - 1));
+          return rot([-2, 2, -1, 2, -2, 1, -1.5, 2, -1, 4][n + i], x + w / 2, y + h / 2, pk('drop', (n + i) * 55, karte(c, x, y, w, h, (n + i === 3 || n + i === 7) && u + 'b')));
+        }).join('')).join('')],
   },
 
   'tic-tac-toe': {
@@ -86,7 +91,7 @@ const PLAKATE = {
     hoch: 195,
     wand: (u) =>
       bg(W) +
-      [...'TICTACTOE']
+      [...'DREIERZUG']
         .map((c, i) => {
           const w = c === 'I' ? 13 : 31;
           return pk('pop', 60 + i * 45, wort(c, (i % 3) * 65 + 32.5 - w / 2, Math.floor(i / 3) * 65 + 11, w, 43, i % 3 === 0 ? R : K), `${(i % 3) * 65 + 32} ${Math.floor(i / 3) * 65 + 32}`);
@@ -100,11 +105,11 @@ const PLAKATE = {
     size: [195, 195],
     grund: K,
     start: [R, W],
-    wand: () => bg(K) + wort('7', 66, 12, 117, 232, R) + rot(180, 53, 156, wort('FLIP', 12, 131, 82, 50, W)),
+    wand: () => bg(K) + wort('7', 66, 12, 117, 232, R) + rot(-76, 16, 186, wort('GLATTE', 16, 186, 166, 46, W)),
     offen: [420, () =>
       bg(K) +
-      pk('drop', 0, wort('7', 66, 4, 308, 612, R)) +
-      rot(180, 109, 340, pk('turn', 380, wort('FLIP', 16, 288, 186, 108, W), '109 340'))],
+      pk('drop', 0, wort('7', 92, 14, 282, 560, R)) +
+      rot(-76, 20, 398, pk('left', 380, wort('GLATTE', 20, 398, 350, 92, W)))],
   },
 
   tabu: {
@@ -112,16 +117,11 @@ const PLAKATE = {
     grund: R,
     wand: (u, T) => {
       const a = wordH('SAG ES', 16, 124, 30);
-      return bg(R) + wort('TABU', 16, 14, 358, 96, W) + p(a.d, W) + p(wordH('NICHT', a.x + a.w + 14, 124, 30).d, W) + zensur(6, 131, 172, 17, -1.2) + zensur(150, 131, 112, 17, 1.4) + T(16, 178, ['Erklären, ohne die verbotenen', 'Wörter zu sagen.'], W);
+      return bg(R) + wort('SPERRWORT', 16, 14, 358, 96, W) + p(a.d, W) + p(wordH('NICHT', a.x + a.w + 14, 124, 30).d, W) + zensur(6, 131, 172, 17, -1.2) + zensur(150, 131, 112, 17, 1.4) + T(16, 178, ['Erklären, ohne die gesperrten', 'Wörter zu sagen.'], W);
     },
-    offen: [452, () => {
-      const zeilen = [['SAG', 16, 226], ['ES', 224, 134], ['NICHT', 16, 358]];
-      return (
-        bg(R) + pk('drop', 0, wort('TABU', 16, 14, 358, 190, W)) +
-        zeilen.map(([t, x, w], i) => pk('up2', 160 + i * 70, wort(t, x, i < 2 ? 232 : 344, w === 226 ? 184 : w === 134 ? 134 : w, 92, W))).join('') +
-        pk('left', 520, zensur(0, 254, 214, 50, -2)) + pk('right', 640, zensur(210, 252, 170, 50, 1.6)) + pk('left', 780, zensur(-6, 366, 402, 50, -1))
-      );
-    }],
+    offen: [452, () =>
+      bg(R) + pk('drop', 0, wort('SPERR', 16, 14, 358, 196, W)) + pk('up2', 160, wort('WORT', 16, 230, 358, 206, W)) +
+      pk('left', 520, zensur(-30, 304, 450, 58, -5))],
   },
 
   'schiffe-versenken': {
@@ -129,23 +129,23 @@ const PLAKATE = {
     grund: W,
     fuss: R,
     wand: (u, T) => {
-      const s = word('SCHIFFE', 34, 40, 318, 96).d;
+      // Das Wort taucht ab: über Wasser schwarz, darunter weiß
+      const s = (f) => rot(13, 195, 112, p(word('ABGETAUCHT', 14, 60, 362, 92).d, f));
+      const w = welle(116, 7, 7.5);
       return (
-        `<defs><clipPath id="${u}w"><path d="${welle(124, 7, 7.5)}"/></clipPath>${streifen(u + 's', 6.5, 3.6)}</defs>` +
-        bg(W) + rot(-9, 195, 124, p(s, K)) + p(welle(124, 7, 7.5), R) +
-        `<g clip-path="url(#${u}w)">${rot(-9, 195, 124, p(s, `url(#${u}s)`))}</g>` +
-        word('VERSENKEN', 16, 160, 358, 76).letters.map((l, i) => `<g transform="translate(0 ${(i * i * 0.62).toFixed(1)})">${p(l.d, W)}</g>`).join('') +
-        T(16, 28, ['Flotte verstecken,', 'Flotte finden.'], K)
+        `<defs><clipPath id="${u}w"><path d="${w}"/></clipPath></defs>` +
+        bg(W) + s(K) + p(w, R) + `<g clip-path="url(#${u}w)">${s(W)}</g>` +
+        T(16, 216, ['Flotte verstecken,', 'Flotte finden.'], W)
       );
     },
     offen: [460, (u) => {
-      const s = word('SCHIFFE', 16, 126, 366, 118).d;
-      const schiff = (f) => rot(-20, 196, 204, pk('sink', 0, p(s, f), '196 204'));
-      const w = welle(232, 12, 13);
+      const s = word('ABGE', 40, 96, 310, 148).d;
+      const schiff = (f) => rot(-16, 196, 204, pk('sink', 0, p(s, f), '196 204'));
+      const w = welle(214, 12, 13);
       return (
         `<defs><clipPath id="${u}w"><path d="${w}"/></clipPath>${streifen(u + 's', 11, 6)}</defs>` +
         bg(W) + schiff(K) + p(w, R) + `<g clip-path="url(#${u}w)">${schiff(`url(#${u}s)`)}</g>` +
-        word('VERSENKEN', 16, 346, 358, 78).letters.map((l, i) => `<g transform="translate(0 ${(i * i * 0.6).toFixed(1)})">${pk('bob', 480 + i * 40, p(l.d, W))}</g>`).join('')
+        word('TAUCHT', 16, 318, 358, 104).letters.map((l, i) => `<g transform="translate(0 ${(i * i * 0.9).toFixed(1)})">${pk('bob', 480 + i * 40, p(l.d, W))}</g>`).join('')
       );
     }],
   },
@@ -154,13 +154,15 @@ const PLAKATE = {
     size: [390, 176],
     grund: K,
     start: [R, W],
-    wand: (u, T) => {
-      const g = wordH('QWI', 16, 20, 112);
-      const x0 = g.x + g.w + 14;
-      const w = (374 - x0 - 12) / 2;
-      return bg(K) + p(g.d, W) + [0, 1].map((i) => kreuz(x0 + i * (w + 12), 20, w, 112, 1, 0)).join('') + T(16, 160, ['Würfeln, ankreuzen, Reihen schließen.'], W);
-    },
-    offen: [440, () => bg(K) + pk('drop', 0, wort('QWI', 16, 8, 358, 204, W)) + kreuz(16, 234, 170, 186, 1.6, 320) + kreuz(204, 234, 170, 186, 1.6, 560)],
+    // Unter jedem Buchstaben ein Feld der Reihe
+    wand: (u, T) =>
+      bg(K) + word('REIHENWEISE', 16, 16, 358, 72).letters.map((l) => p(l.d, W)).join('') +
+      Array.from({ length: 11 }, (_, i) => feld(16 + i * 32.9, 100, 29, 36, 0.34, i !== 4 && i < 9)).join('') +
+      T(16, 162, ['Würfeln, ankreuzen, Reihen schließen.'], W),
+    offen: [440, () =>
+      bg(K) + pk('drop', 0, wort('REIHEN', 16, 14, 358, 128, W)) + pk('drop', 90, wort('WEISE', 16, 230, 358, 128, W)) +
+      Array.from({ length: 6 }, (_, i) => feld(16 + i * 60.8, 156, 54, 56, 0.6, i !== 3, 320 + i * 70)).join('') +
+      Array.from({ length: 5 }, (_, i) => feld(16 + i * 73.5, 372, 64, 54, 0.6, i < 3, 740 + i * 70)).join('')],
   },
 
   kunstkritik: {
@@ -192,62 +194,46 @@ const PLAKATE = {
     size: [390, 216],
     grund: K,
     fuss: R,
-    wand: (u, T) => {
-      const s = wordH('SCHERE', 16, 9, 54);
-      const st = wordH('STEIN', 0, 79, 58);
-      const dx = 195 - st.w / 2;
-      const pw = 46 / ratio('PAPIER');
-      const px = 374 - pw - 22;
-      return (
-        schnitt(u, s.d, 72, 50, 22, 390, 9) +
-        bg(W, 72, 72) + p(fels(dx, 72, st.w, 72), K) + wort('STEIN', dx, 79, st.w, 58, W) +
-        bg(R, 144, FAR) + blatt(px - 14, 149, pw + 32, 62, 16) + wort('PAPIER', px, 157, pw, 46, K) +
-        T(16, 177, ['Alle wählen', 'gleichzeitig.'], W)
-      );
-    },
-    offen: [432, (u) => {
-      const st = wordH('STEIN', 0, 159, 110);
-      const dx = 195 - st.w / 2;
-      const pw = 94 / ratio('PAPIER');
-      const px = 195 - pw / 2 - 4;
-      return (
-        schnitt(u, word('SCHERE', 16, 18, 344, 108).d, 144, 104, 44, 390, 14) +
-        bg(W, 144, 144) + pk('drop', 160, p(fels(dx, 144, st.w, 144, 1.7), K) + wort('STEIN', dx, 162, st.w, 108, W)) +
-        bg(R, 288, FAR) + pk('right', 320, rot(-2, 195, 360, blatt(px - 22, 302, pw + 52, 118, 28) + wort('PAPIER', px, 314, pw, 94, K)))
-      );
-    }],
+    // Stein, Papier und mitten durch der Schnitt der Schere
+    wand: (u, T) =>
+      bg(K) + p(fels(40, 10, 262, 98), W) + wort('FAUST', 40, 20, 262, 80, K) +
+      bg(R, 108, FAR) + zerschnitten(u, blatt(136, 118, 240, 92, 20) + wort('RECHT', 152, 130, 200, 68, K), [120, 184], [390, 148], 7) +
+      T(16, 150, ['Alle wählen', 'gleichzeitig.'], W),
+    offen: [432, (u) =>
+      bg(K) + pk('drop', 0, p(fels(44, 16, 300, 194, 1.2), W) + wort('FAUST', 44, 34, 300, 160, K)) +
+      bg(R, 210, FAR) + pk('right', 240, zerschnitten(u, blatt(24, 232, 340, 178, 38) + wort('RECHT', 46, 256, 288, 130, K), [0, 350], [390, 284], 13, 620))],
   },
 
   tutto: {
     size: [390, 196],
     grund: R,
     wand: (u, T) => {
-      const H = [58, 84, 112, 142, 172];
-      const ws = H.map((h, i) => (h / ratio('TUTTO'[i])) * (i === 4 ? 1.2 : 1.12));
-      const gap = (360 - ws.reduce((a, b) => a + b, 0)) / 4;
+      const H = [46, 60, 78, 98, 120, 146, 172];
+      const nat = H.map((h, i) => h / ratio('RESTLOS'[i]));
+      const k = (358 - 6 * 5) / nat.reduce((a, b) => a + b, 0);
       let x = 16;
       const s = H.map((h, i) => {
-        const l = wort('TUTTO'[i], x, 180 - h, ws[i], h, i === 4 ? K : W);
-        x += ws[i] + gap;
+        const l = wort('RESTLOS'[i], x, 180 - h, nat[i] * k, h, i === 6 ? K : W);
+        x += nat[i] * k + 5;
         return l;
       }).join('');
       return bg(R) + s + T(16, 28, ['Riskieren oder', 'rechtzeitig aufhören.'], W);
     },
     offen: [440, () =>
       bg(R) +
-      word('TUT', 16, 10, 358, 200).letters.map((l, i) => pk('up', i * 90, p(l.d, W))).join('') +
-      pk('up', 270, wort('T', 16, 226, 116, 200, W)) +
-      pk('stamp', 460, `<path fill-rule="evenodd" fill="${K}" d="M222 226H296A78 78 0 0 1 374 304V348A78 78 0 0 1 296 426H222A78 78 0 0 1 144 348V304A78 78 0 0 1 222 226ZM259 264A21 21 0 0 0 238 285V367A21 21 0 0 0 280 367V285A21 21 0 0 0 259 264Z"/>`, '259 326')],
+      word('REST', 16, 10, 358, 200).letters.map((l, i) => pk('up', i * 90, p(l.d, W))).join('') +
+      word('LOS', 16, 226, 358, 200).letters.map((l, i) => (i === 1 ? pk('stamp', 560, p(l.d, K), '180 326') : pk('up', 360 + i * 60, p(l.d, W)))).join('')],
   },
 
   'kennst-du-mich': {
     size: [195, 240],
     grund: W,
-    hoch: 190,
+    hoch: 196,
+    // Das Ich steckt schon in „typisch“
     wand: (u, T) =>
-      bg(W) + pk('drop', 0, wort('?', 86, 8, 98, 178, R)) +
-      pk('left', 160, wort('WIE GUT', 16, 18, 148, 46, K)) + pk('left', 230, wort('KENNST', 16, 74, 163, 54, K)) + pk('left', 300, wort('DU MICH', 16, 138, 130, 40, K)) +
-      T(16, 206, ['Fragen über euch,', 'die anderen raten.'], K),
+      bg(W) + word('TYPISCH', 16, 16, 163, 60).letters.map((l, i) => pk('left', i * 50, p(l.d, i === 3 || i > 4 ? R : K))).join('') +
+      pk('drop', 420, wort('ICH', 16, 86, 163, 98, R)) +
+      T(16, 208, ['Fragen über euch,', 'die anderen raten.'], K),
   },
 
   'auf-die-nuesse': {
@@ -257,9 +243,9 @@ const PLAKATE = {
     hoch: 236,
     wand: () =>
       bg(K) +
-      rot(-9, 16, 92, pk('left', 0, wort('AUF DIE', 14, 40, 167, 56, W))) +
-      rot(9, 16, 150, pk('right', 90, wort('NÜSSE!', 14, 140, 167, 60, W))) +
-      `<g transform="translate(139 110) rotate(14) scale(.88)">${pk('drop', 330, p('M-27 -4 C-28 20 -12 33 0 40 C12 33 28 20 27 -4Z', W) + p('M-33 -4 C-33 -27 -14 -32 0 -32 C14 -32 33 -27 33 -4 Z', R) + `<path d="M0 -30 C0 -36 3 -40 8 -42" stroke="${R}" stroke-width="6" fill="none"/><path d="M4 -5 L-5 6 L5 14 L-3 24 L1 34" stroke="${K}" stroke-width="4.5" fill="none"/>`)}</g>`,
+      rot(-9, 16, 92, pk('left', 0, wort('NUSS', 14, 32, 128, 68, W))) +
+      rot(9, 16, 150, pk('right', 90, wort('RAUSCH', 21, 147, 167, 60, R) + wort('RAUSCH', 14, 140, 167, 60, W))) +
+      `<g transform="translate(150 98) rotate(14) scale(.9)">${pk('drop', 330, p('M-27 -4 C-28 20 -12 33 0 40 C12 33 28 20 27 -4Z', W) + p('M-33 -4 C-33 -27 -14 -32 0 -32 C14 -32 33 -27 33 -4 Z', R) + `<path d="M0 -30 C0 -36 3 -40 8 -42" stroke="${R}" stroke-width="6" fill="none"/><path d="M4 -5 L-5 6 L5 14 L-3 24 L1 34" stroke="${K}" stroke-width="4.5" fill="none"/>`)}</g>`,
   },
 
   krimidoku: {
@@ -271,8 +257,8 @@ const PLAKATE = {
       return (
         bg(R) + r(c, 14, c, 102, K) + r(c * 7, 14, c, 102, K) +
         `<g stroke="${W}" stroke-width="2">${Array.from({ length: 8 }, (_, i) => `<path d="M${(c * (i + 1)).toFixed(1)} 14V116"/>`).join('')}<path d="M0 14H390M0 116H390"/></g>` +
-        [...'KRIMIDOKU'].map((l, i) => (i === 5 ? '' : p(mitte(l, c * i + c / 2, 34, 62), W))).join('') +
-        `<path d="M${cx + 22} 90 L${cx + 66} 144" stroke="${K}" stroke-width="16"/><circle cx="${cx}" cy="65" r="35" fill="${W}" stroke="${K}" stroke-width="8"/>${p(mitte('D', cx, 39, 52), R)}` +
+        [...'KRIMIPLAN'].map((l, i) => (i === 5 ? '' : p(mitte(l, c * i + c / 2, 34, 62), W))).join('') +
+        `<path d="M${cx + 22} 90 L${cx + 66} 144" stroke="${K}" stroke-width="16"/><circle cx="${cx}" cy="65" r="30" fill="${W}" stroke="${K}" stroke-width="7"/>${p(mitte('P', cx, 42, 46), R)}` +
         T(16, 146, ['Zusammen einen Fall lösen.'], W)
       );
     },
@@ -281,12 +267,12 @@ const PLAKATE = {
       const X = 22;
       const Y = 14;
       const cell = (i) => [X + (i % 3) * c, Y + Math.floor(i / 3) * c];
-      const [lx, ly] = [X + 2.5 * c, Y + 2.5 * c];
+      const [lx, ly] = [X + 2.5 * c, Y + 2.5 * c + 10];
       return (
         bg(R) + [1, 3, 5].map((i) => r(...cell(i), c, c, K)).join('') +
         `<path d="M${X} ${Y}h336v336h-336zM${X + c} ${Y}v336M${X + 2 * c} ${Y}v336M${X} ${Y + c}h336M${X} ${Y + 2 * c}h336" fill="none" stroke="${W}" stroke-width="4"/>` +
-        [...'KRIMIDOK'].map((l, i) => { const [x, y] = cell(i); return pk('pop', i * 50, p(mitte(l, x + c / 2, y + 16, 80), W), `${x + c / 2} ${y + c / 2}`); }).join('') +
-        pk('lens', 420, `<path d="M${lx + 44} ${ly + 44} L${lx + 190} ${ly + 190}" stroke="${K}" stroke-width="34"/><circle cx="${lx}" cy="${ly}" r="66" fill="${W}" stroke="${K}" stroke-width="15"/>${p(mitte('U', lx, ly - 42, 84), R)}`)
+        [...'KRIMIPLA'].map((l, i) => { const [x, y] = cell(i); return pk('pop', i * 50, p(mitte(l, x + c / 2, y + 16, 80), W), `${x + c / 2} ${y + c / 2}`); }).join('') +
+        pk('lens', 420, `<path d="M${lx + 44} ${ly + 44} L${lx + 190} ${ly + 190}" stroke="${K}" stroke-width="34"/><circle cx="${lx}" cy="${ly}" r="62" fill="${W}" stroke="${K}" stroke-width="15"/>${p(mitte('N', lx, ly - 42, 84), R)}`)
       );
     }],
   },
@@ -295,24 +281,13 @@ const PLAKATE = {
     size: [390, 222],
     grund: K,
     start: [R, W],
-    wand: (u, T) => {
-      const d = wordH('DICH', 16, 98, 72);
-      const nw = 72 / ratio('NICHT');
-      const nx = 374 - nw - 10;
-      const e = d.x + d.w;
-      return (
-        bg(K) + wort('MENSCH ÄRGERE', 16, 26, 358, 56, W) + p(d.d, W) + rot(10, nx, 172, wort('NICHT', nx, 98, nw, 72, W)) +
-        rot(12, e + 14, 172, figur(e + 24, 172, 1)) + T(16, 205, ['Würfeln, ziehen, rauswerfen.'], W)
-      );
-    },
-    offen: [506, () => {
-      const d = wordH('DICH', 16, 240, 92);
-      return (
-        bg(K) + pk('left', 0, wort('MENSCH', 16, 6, 358, 94, W)) + pk('left', 70, wort('ÄRGERE', 16, 128, 358, 94, W)) + pk('left', 140, p(d.d, W)) +
-        rot(9, 40, 470, pk('kick', 520, wort('NICHT', 40, 356, 326, 104, W), '40 470')) +
-        rot(14, d.x + d.w + 60, 332, pk('right', 330, figur(d.x + d.w + 66, 336, 1.32)))
-      );
-    }],
+    wand: (u, T) =>
+      bg(K) + wort('RAUS', 16, 16, 214, 98, W) + rot(8, 150, 190, wort('WURF', 150, 106, 212, 78, W)) +
+      rot(38, 300, 96, figur(296, 110, 1.25)) + T(16, 176, ['Würfeln, ziehen,', 'rauswerfen.'], W),
+    offen: [506, () =>
+      bg(K) + pk('left', 0, wort('RAUS', 16, 14, 358, 190, W)) +
+      rot(9, 30, 460, pk('kick', 420, wort('WURF', 30, 300, 316, 158, W), '30 460')) +
+      rot(38, 300, 290, pk('right', 330, figur(296, 312, 1.45)))],
   },
 
   gleichklang: {
@@ -337,8 +312,8 @@ const PLAKATE = {
     grund: R,
     hoch: 230,
     wand: () =>
-      bg(R) + pk('drop', 200, oben('„', 14, 14, 74, K)) + p(`M${-FAR} 66H${FAR}V178H70L30 216V178H${-FAR}Z`, W) +
-      pk('left', 0, wort('SPRÜCHE', 14, 86, 167, 38, K)) + pk('right', 80, wort('KLOPFER', 14, 130, 167, 38, K)) + pk('up', 280, oben('“', 107, 188, 74, K)),
+      bg(R) + pk('drop', 200, oben('„', 14, 10, 62, K)) + p(`M${-FAR} 54H${FAR}V186H70L30 222V186H${-FAR}Z`, W) +
+      pk('left', 0, wort('SPRUCH', 14, 66, 167, 50, K)) + pk('right', 80, wort('REIF', 14, 124, 167, 52, K)) + pk('up', 280, oben('“', 119, 194, 62, K)),
   },
 
   'racker-jagd': {
@@ -387,15 +362,16 @@ function kreuz(x, y, w, h, k, d) {
     strich(`M${x + w + 4 * k} ${y} L${x + w - 13 * k} ${y - 11 * k} L${x - 5 * k} ${y + h - 5 * k} L${x + 12 * k} ${y + h + 11 * k} Z`, d + 120)
   );
 }
-// SCHERE auf schwarzem Band, vom roten Schnitt geteilt; die untere Hälfte ist um v verrutscht
-function schnitt(u, d, h, y1, y2, w, v) {
-  const at = (x) => y1 + ((y2 - y1) * x) / w;
+// Feld einer Reihe, mit oder ohne Kreuz; d = Verzögerung des Kreuzes beim Öffnen
+const feld = (x, y, w, h, k, an, d = 0) => (an ? kreuz(x, y, w, h, k, d) : r(x, y, w, h, W));
+// Zeichnung an der Linie von a nach b zerschnitten, die untere Hälfte ist um v verrutscht
+function zerschnitten(u, inhalt, [ax, ay], [bx, by], v, d) {
+  const at = (x) => ay + ((by - ay) * (x - ax)) / (bx - ax);
   const [L, Rr] = [-FAR, FAR];
+  const unten = `<g transform="translate(${v} ${v * 0.8})"><g clip-path="url(#${u}c)">${inhalt}</g></g>`;
   return (
     `<defs><clipPath id="${u}a"><path d="M${L} ${-FAR}H${Rr}V${at(Rr)}L${L} ${at(L)}Z"/></clipPath><clipPath id="${u}c"><path d="M${L} ${at(L)}L${Rr} ${at(Rr)}V${FAR * 4}H${L}Z"/></clipPath></defs>` +
-    bg(K, -FAR, FAR + h) +
-    `<g clip-path="url(#${u}a)" transform="translate(0 -1.5)">${p(d, W)}</g>${pk('slip', 420, `<g transform="translate(${v} ${v / 3})"><g clip-path="url(#${u}c)">${p(d, W)}</g></g>`)}` +
-    `<clipPath id="${u}k"><path d="M${L} ${-FAR}H${Rr}V${h}H${L}Z"/></clipPath><g clip-path="url(#${u}k)">${pk('slash', 120, p(`M${L} ${at(L)} L${Rr} ${at(Rr)} V${at(Rr) + h * 0.045} L${L} ${at(L) + h * 0.045}Z`, R))}</g>`
+    `<g clip-path="url(#${u}a)">${inhalt}</g>${d ? pk('slip', d, unten) : unten}`
   );
 }
 const fels = (x, y, w, h, k = 1) =>
@@ -412,15 +388,15 @@ const maske = (band, k) => {
   const auge = `<circle cx="121" cy="73" r="${band ? 11 : 8}" fill="${K}"/><circle cx="273" cy="73" r="${band ? 11 : 8}" fill="${K}"/>`;
   return `<g transform="${band ? 'translate(0 49)' : ''}">${p(m, R, 'fill-rule="evenodd"')}${auge}</g>`;
 };
-// MONTAGS steht, MALER ist nur Umriss und wird rot ausgekritzelt
+// STRICH steht, PROBE ist nur Umriss und wird rot ausgekritzelt
 function kritzeln(u, y1, h1, y2, h2) {
-  const m = word('MALER', 16, y2, 358, h2).d;
-  const n = 27;
+  const m = word('PROBE', 16, y2, 358, h2).d;
+  const n = 29;
   let z = `M8 ${y2 + h2 + 12}`;
   for (let i = 0; i < n; i++) z += ` L${(24 + i * 12.6).toFixed(1)} ${y2 - 8 - ((i * 7) % 5)} L${(22 + i * 12.6).toFixed(1)} ${y2 + h2 + 8 + ((i * 5) % 7)}`;
   return (
     `<defs><clipPath id="${u}m"><path d="${m}"/></clipPath></defs>` +
-    bg(W) + pk('left', 0, wort('MONTAGS', 16, y1, 358, h1, K)) +
+    bg(W) + pk('left', 0, wort('STRICH', 16, y1, 358, h1, K)) +
     `<g clip-path="url(#${u}m)"><path class="pk-scribble" pathLength="1" d="${z}" fill="none" stroke="${R}" stroke-width="8" stroke-linejoin="round"/></g>` +
     p(m, 'none', `stroke="${R}" stroke-width="2.5" stroke-linejoin="round"`)
   );

@@ -148,6 +148,7 @@ const PLAY = {
       const id = ids(s).find((x) => !s.ready[x]);
       return s.fleets[id] ? [id, 'bereit', { layout: s.fleets[id] }] : [id, 'zufall'];
     }
+    if (s.modus === 'meer') return [pick(ids(s)), 'schuss', { r: s.runde, i: rnd(169) }]; // ab drei Spielern
     return [s.turn, 'schuss', { at: s.seq, i: rnd(100) }];
   },
   'sprueche-klopfer': (s) => {

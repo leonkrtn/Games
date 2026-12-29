@@ -1,11 +1,11 @@
-// Tabu: zwei gegen zwei (oder drei Zweierteams). Eine Person erklärt laut, die andere rät. Die anderen Teams sehen
-// die Karte auch und drücken auf „Tabu“, wenn ein verbotenes Wort fällt. Auf dem Bildschirm steht das Wort nie.
+// Sperrwort: zwei gegen zwei (oder drei Zweierteams). Eine Person erklärt laut, die andere rät. Die anderen Teams sehen
+// die Karte auch und drücken auf „Gesperrt“, wenn ein verbotenes Wort fällt. Auf dem Bildschirm steht das Wort nie.
 import { KARTEN, karte } from '../lib/tabu-woerter.js';
 import { cap, later, list, nameOf, put, shuffle, zahl } from '../lib/bausteine.js';
 import { textWidth } from '../lib/anton.js';
 
 export const meta = {
-  name: 'Tabu',
+  name: 'Sperrwort',
   description: 'Erklärt Begriffe, ohne die verbotenen Wörter zu sagen. Das Team, das mehr errät, gewinnt.',
   players: [4, 6],
   zahlen: [4, 6], // immer Zweierteams
@@ -30,7 +30,7 @@ export const meta = {
 const STAPEL = { alle: ['alltag', 'filme', 'musik', 'promis', 'internet'], alltag: ['alltag'], film: ['filme', 'musik'], promis: ['promis'], internet: ['internet'] };
 const VORLAUF = 3000; // „drei, zwei, eins“ nach dem Tippen auf Los
 const GRACE = 900; // Züge, die beim Ablauf noch unterwegs sind, gelten
-const SPAET = 5000; // so lange kann „Tabu“ eine gerade als richtig gezählte Karte noch zurückholen
+const SPAET = 5000; // so lange kann „Gesperrt“ eine gerade als richtig gezählte Karte noch zurückholen
 const ARTEN = ['richtig', 'weiter', 'tabu'];
 
 // ---------- Regeln ----------
@@ -240,7 +240,7 @@ const HAKEN = '<svg class="tb-zeichen" viewBox="0 0 20 20" aria-hidden="true"><p
 const KREUZ = '<svg class="tb-zeichen" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" fill="none" stroke="currentColor" stroke-width="4"/></svg>';
 const STRICH = '<svg class="tb-zeichen" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17" fill="none" stroke="currentColor" stroke-width="4"/></svg>';
 const ZEICHEN = { richtig: HAKEN, tabu: KREUZ, weiter: STRICH, offen: STRICH };
-const ART = { richtig: 'Erraten', tabu: 'Tabu', weiter: 'Weiter', offen: 'Zeit um' };
+const ART = { richtig: 'Erraten', tabu: 'Gesperrt', weiter: 'Weiter', offen: 'Zeit um' };
 
 const karteHtml = (k, game) => {
   const z = zeilen(k.wort);
@@ -383,7 +383,7 @@ const BAUEN = {
         <p class="tb-ansage"><span class="tb-einer" style="--d:0">${zeile(game.tv || ich !== 'erklaert' ? `${game.name(erklaert)} erklärt` : 'Du erklärst', game)}</span><span class="tb-einer" style="--d:1">${zeile(game.tv || ich !== 'raet' ? `${game.name(raet)} rät` : 'Du rätst', game)}</span></p>
         ${ich === 'erklaert' && !game.tv
           ? `<button type="button" class="tb-knopf voll tb-los" data-action="los" data-value="${s.zug}">Los</button>`
-          : `<p class="tb-hinweis">${ich === 'passt' && !game.tv ? 'Du siehst die Karte auch. Fällt ein verbotenes Wort, drück auf Tabu.' : `${game.esc(game.name(erklaert))} tippt auf Los, wenn ihr so weit seid.`}</p>`}
+          : `<p class="tb-hinweis">${ich === 'passt' && !game.tv ? 'Du siehst die Karte auch. Fällt ein verbotenes Wort, drück auf Gesperrt.' : `${game.esc(game.name(erklaert))} tippt auf Los, wenn ihr so weit seid.`}</p>`}
       </section>
       ${s.letzter ? '<section class="tb-rueck" aria-label="Voriger Zug"></section>' : ''}`;
   },
@@ -403,7 +403,7 @@ const BAUEN = {
       <div class="tb-tisch"><div class="tb-karte blatt"></div></div>
       ${rolle === 'erklaert'
         ? '<div class="tb-knoepfe"><button type="button" class="tb-knopf" data-karte="weiter">Weiter</button><button type="button" class="tb-knopf voll" data-karte="richtig">Richtig</button></div>'
-        : '<div class="tb-knoepfe"><button type="button" class="tb-knopf voll tb-buzzer" data-karte="tabu">Tabu</button></div>'}
+        : '<div class="tb-knoepfe"><button type="button" class="tb-knopf voll tb-buzzer" data-karte="tabu">Gesperrt</button></div>'}
       <p class="tb-fuss">${rolle === 'erklaert' ? `${game.esc(game.name(raet))} rät.` : `${game.esc(game.name(erklaert))} erklärt, ${game.esc(game.name(raet))} rät.`}</p>
       <div class="tb-vorlauf" aria-hidden="true"></div>
     </section>`;
@@ -554,15 +554,15 @@ function erklaeren(feld, s, game, u) {
   }
   u.offen = Math.max(0, u.offen - dazu);
   zeigen(letzte?.art ?? 'weiter');
-  // Die vorige Karte war schon weg, dann kam „Tabu“: kurz ansagen
-  if (letzte?.art === 'tabu' && alt?.karten?.at(-1)?.art === 'richtig' && alt.karten.length === s.karten.length) ruf(feld, 'Tabu, der Punkt ist weg', game);
+  // Die vorige Karte war schon weg, dann kam „Gesperrt“: kurz ansagen
+  if (letzte?.art === 'tabu' && alt?.karten?.at(-1)?.art === 'richtig' && alt.karten.length === s.karten.length) ruf(feld, 'Gesperrt, der Punkt ist weg', game);
 }
 
 function stempel(k, game) {
   if (!k || k.querySelector('.tb-stempel')) return;
   const d = document.createElement('div');
   d.className = 'tb-stempel';
-  d.innerHTML = '<span>Tabu</span>';
+  d.innerHTML = '<span>Gesperrt</span>';
   k.append(d);
 }
 function ruf(feld, text, game) {
@@ -713,7 +713,7 @@ export const style = `
   .tb-fuss { min-height: 1.3em; font-weight: 700; line-height: 1.3; }
   .tb-buzzer { min-height: 96px; font-size: 3.2rem; background: var(--k) !important; color: #fff !important; }
   .tb-stempel { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; overflow: hidden; background: rgb(255 255 255 / .55); }
-  .tb-stempel span { padding: .02em .25em .06em; background: var(--rot); color: #fff; font: var(--fett) 30cqw / 1.1 var(--font-display); text-transform: uppercase; transform: rotate(-9deg); }
+  .tb-stempel span { padding: .02em .25em .06em; background: var(--rot); color: #fff; font: var(--fett) 21cqw / 1.1 var(--font-display); text-transform: uppercase; transform: rotate(-9deg); }
   .tb-ruf { position: absolute; inset: auto 0 0; z-index: 3; padding: 10px 14px; background: var(--rot); color: #fff; font: var(--fett) 1.5rem / 1.2 var(--font-display); text-transform: uppercase; outline: 3px solid #fff; }
   .tb-vorlauf { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: var(--rot); container-type: size; }
   .tb-vorlauf:empty { display: none; }
@@ -798,7 +798,7 @@ export const style = `
     .tb-verboten { justify-items: stretch; }
     .tb-verboten li:nth-child(n) { min-width: 0; min-height: 44px; margin-left: 0; max-width: none; }
     .tb-verboten span { font-size: min(1.7rem, calc((100cqw - 26px) / var(--w))); }
-    .tb-stempel span { font-size: 9rem; }
+    .tb-stempel span { font-size: 5.5rem; }
   }
 
   /* Bildschirm: links die Teams, rechts der Zug */

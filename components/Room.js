@@ -11,7 +11,7 @@ import { Blatt } from './Menue';
 import { Fit, Pfeil, PlakatOffen, Wand, mitPunkten, plakatBreite } from './Plakatwand';
 import { ANZAHLEN, stand } from '@/lib/gewinnbaum';
 import { cap, list, zahl } from '@/lib/bausteine';
-import { sperre } from '@/lib/games';
+import { optionenFuer, sperre } from '@/lib/games';
 import { getSupabase } from '@/lib/supabase-browser';
 import { playerColor } from '@/lib/colors';
 
@@ -355,14 +355,14 @@ const vorbelegt = (g, before) =>
   Object.fromEntries((g?.options ?? []).map((o) => [o.id, o.choices.some((c) => c.value === before?.[o.id]) ? before[o.id] : o.choices[0].value]));
 
 // Alle Spiele mit dem Grund, warum sie zu so vielen nicht gehen
-const useGames = (snap) => useMemo(() => snap.games.map((g) => ({ ...g, sperre: sperre(g, snap.players.length) })), [snap.games, snap.players.length]);
+const useGames = (snap) => useMemo(() => snap.games.map((g) => ({ ...g, sperre: sperre(g, snap.players.length), options: optionenFuer(g.options ?? [], snap.players.length) })), [snap.games, snap.players.length]);
 
 // Gewinnbaum zwischen zwei Spielen: der Baum, die Ziehung, am Ende der Gesamtsieger (components/Gewinnbaum.js)
 function BaumZimmer({ snap, now, send }) {
   const games = useGames(snap);
   const [neu, setNeu] = useState(null);
   const { gezogen, naechstes } = snap.baum;
-  const g = snap.games.find((x) => x.id === naechstes);
+  const g = games.find((x) => x.id === naechstes);
   const [values, setValues] = useState({ gezogen: 0 });
   const wahl = values.gezogen === gezogen ? values.wahl : vorbelegt(g, snap.lastOptions?.[naechstes]);
   return (

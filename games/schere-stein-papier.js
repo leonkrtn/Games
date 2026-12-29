@@ -12,8 +12,8 @@
 import { wordH } from '../lib/anton.js';
 
 export const meta = {
-  name: 'Schere, Stein, Papier',
-  description: 'Alle wählen gleichzeitig. Wer zuerst drei Runden gewinnt, gewinnt.',
+  name: 'Faustrecht',
+  description: 'Schere, Stein oder Papier: Alle wählen gleichzeitig. Wer zuerst drei Runden gewinnt, gewinnt.',
   players: [2, 6],
 };
 

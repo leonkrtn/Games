@@ -8,9 +8,9 @@ Dabei sind drei Beispielspiele:
 
 | Spiel | Zeigt, wie man … |
 | --- | --- |
-| Tic-Tac-Toe | abwechselnd zieht |
-| Schere, Stein, Papier | gleichzeitig und geheim wählt |
-| Wie gut kennst du mich? | eigene Fragen stellt, rät und bewertet |
+| Dreierzug | abwechselnd zieht |
+| Faustrecht | gleichzeitig und geheim wählt |
+| Typisch ich | eigene Fragen stellt, rät und bewertet |
 
 ## So funktioniert es
 
