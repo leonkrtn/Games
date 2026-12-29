@@ -5,22 +5,23 @@
 // Die Situation sieht man erst nach dem eigenen „Los“, wenn die Kamera schon läuft; ab dann zählt die eigene Uhr
 // (geht auch, wenn nicht alle gleichzeitig da sind). Ist sie um, löst die Kamera selbst aus.
 //
-// Selfies leben nur eine Runde: Geht es nach der Auflösung weiter, steht keine Bild-id mehr im Zustand, und die
-// Plattform löscht die Dateien sofort vom Server (droppedIds in lib/room.js). Am Ende gibt es deshalb keine Galerie.
+// Die Selfies bleiben bis zum Spielende (past[].imgs), dann kommen alle noch einmal, Runde für Runde. Startet danach
+// ein neues Spiel oder geht jemand in die Lobby, löscht die Plattform die Dateien.
 //
 // Bildschirm: wer schon geknipst hat, die Situation erst, wenn alle auf Los getippt haben, dann alle Selfies groß.
+// Am Ende blättern die Handys dort durch die Runden (epilogue, show).
 
 import { setNote, allNoted, notesFor, average, ratePanel, notesHtml, NT_STYLE } from '../lib/noten.js';
 import {
   zehntel, zehntelWort, shuffle, clean, ids, nameOf, isFile, standingsResult,
-  put, frame, waitText, nextHtml, next, standingsHtml, later, photos, forget, ruf, CHECK, SP_STYLE,
+  put, frame, waitText, nextHtml, next, standingsHtml, later, zeige, fernHtml, fern, photos, forget, ruf, CHECK, SP_STYLE,
 } from '../lib/bausteine.js';
 import { openCamera, CAM_STYLE } from '../lib/kamera.js';
 import { EYE_CAMERA, ROSETTE, viewfinder } from '../lib/spiele-art.js';
 
 export const meta = {
   name: 'Guck mal',
-  description: 'Eine Situation, und jeder macht ein Selfie mit dem Gesicht dazu. Ihr bewertet euch gegenseitig, danach sind die Bilder weg.',
+  description: 'Eine Situation, und jeder macht ein Selfie mit dem Gesicht dazu. Ihr bewertet euch gegenseitig, am Ende kommen alle Bilder noch einmal.',
   players: [2, 6],
   options: [
     { id: 'runden', label: 'Runden', choices: [{ value: 5, label: 'Fünf' }, { value: 3, label: 'Drei' }, { value: 8, label: 'Acht' }] },
@@ -153,7 +154,252 @@ Du gehst an einen Tisch und merkst: falsche Hochzeit.
 Der Strauß fliegt genau auf dich zu.
 Du findest heraus, dass du adoptiert bist. Von Pinguinen.
 Du hast drei Tage nicht geschlafen, aber alles ist gut.
-Du stellst fest, dass die Kamera schon lief.`
+Du stellst fest, dass die Kamera schon lief.
+Du hast Salz statt Zucker in den Kaffee getan.
+Das Eis fällt dir beim ersten Schlecken aus der Waffel.
+Du beißt in den Keks und es sind Rosinen statt Schokolade.
+Deine Schwiegermutter hat gekocht. Es schmeckt nach Seife.
+Du probierst die Milch und sie ist seit zwei Wochen abgelaufen.
+Der letzte Schluck Kaffee war Satz.
+Du hast das schärfste Curry bestellt und behauptest, es sei mild.
+Jemand schneidet die Spaghetti klein.
+Dein Toast fällt runter. Natürlich auf die Butterseite.
+Du riechst, dass etwas anbrennt. Du hast gekocht.
+Der Käse zieht Fäden bis zum Boden und das Date schaut zu.
+Du stehst um drei Uhr nachts vor dem offenen Kühlschrank.
+Jemand sagt: „Ich wollte nichts“, und isst dann deine Pommes.
+Es gibt Kuchen, aber er ist mit Stevia.
+Du hast eine Olive für eine Weintraube gehalten.
+Beim Bezahlen teilt jemand die Rechnung auf den Cent genau.
+Du ziehst an der Tür. Auf der Tür steht „Drücken“.
+Dein Regenschirm klappt mitten im Sturm um.
+Ein Auto fährt durch die Pfütze, direkt neben dir.
+Der Bus fährt genau vor deiner Nase los.
+Die Bahn hat neunzig Minuten Verspätung und es gibt nur Stehplätze.
+Du bist eingeschlafen und fünf Haltestellen zu weit gefahren.
+Jemand setzt sich im leeren Zug genau neben dich.
+Der Kontrolleur kommt. Dein Akku ist bei null.
+Du musst rückwärts einparken und das ganze Café schaut zu.
+Das Navi sagt: „Bitte wenden.“ Zum siebten Mal.
+Vor dir im Stau steigt jemand aus und fängt an zu grillen.
+Du wirst geblitzt und versuchst noch schnell, gut auszusehen.
+Dein Sitznachbar im Flugzeug schläft auf deiner Schulter ein.
+Der Pilot sagt: „Machen Sie sich bitte keine Sorgen.“
+Dein Hotelzimmer hat Meerblick. Man muss sich nur weit rauslehnen.
+Du hast dich in der ersten Stunde Urlaub komplett verbrannt.
+Du ziehst nach dem Strand die Hose aus und da ist überall Sand.
+Du bestellst auf Spanisch und bekommst Leber.
+Ein Affe hat deine Sonnenbrille und schaut dich herausfordernd an.
+Der Reiseführer erzählt jetzt schon eine Stunde von einer Mauer.
+Du sitzt auf einem Kamel und es läuft in die falsche Richtung.
+Die Achterbahn bleibt ganz oben stehen.
+Du springst vom Dreimeterbrett und deine Badehose nicht.
+Du hast im See etwas Weiches unter den Füßen.
+Eine Wespe interessiert sich sehr für dein Eis.
+Eine Mücke summt im dunklen Zimmer. Du findest sie nicht.
+Dein Zelt steht. Es regnet. Innen auch.
+Du hörst nachts vor dem Zelt ein Grunzen.
+Du bist wandern und das Schild sagt: noch sechs Stunden.
+Du stehst zum ersten Mal auf Skiern und die Piste ist schwarz.
+Du liegst im Schnee und ein Dreijähriger fährt elegant vorbei.
+Jemand steckt dir einen Schneeball in den Nacken.
+Dein Schuh bleibt im Matsch stecken, du nicht.
+Du trittst in etwas Warmes. Es ist nicht deine Pfütze.
+Die Waschmaschine hat deinen Lieblingspulli geschrumpft.
+Alles, was weiß war, ist jetzt rosa.
+Du ziehst die neue Hose an und hörst ein Reißen.
+Du kommst auf die Party und jemand trägt genau dein Outfit.
+Du hast den Pulli den ganzen Tag falsch herum getragen.
+Dir klebt Klopapier am Schuh und alle wissen es schon.
+Du hast dir selbst den Pony geschnitten.
+Die neue Haarfarbe heißt Karamell. Sie ist orange.
+Du hast ein graues Haar entdeckt. Und noch eins. Und noch eins.
+Der Tätowierer sagt: „Ups.“
+Du hast dir den Namen deines Ex tätowieren lassen.
+Du machst eine Gesichtsmaske und der Paketbote klingelt.
+Du niest und die Maske ist noch auf.
+Du musst niesen, aber es kommt einfach nicht.
+Du hast Schluckauf bei der Schweigeminute.
+Dir läuft die Nase und du hast kein Taschentuch.
+Dein Magen knurrt in der stillsten Sekunde der Prüfung.
+Dein Fuß ist eingeschlafen und du musst jetzt aufstehen.
+Du stößt dir den kleinen Zeh am Bettpfosten.
+Du hast dir den Musikantenknochen gestoßen und musst weiterlächeln.
+Der Arzt sagt: „So etwas habe ich noch nie gesehen.“
+Du googelst deine Symptome. Schlimmer Fehler.
+Die Nadel ist größer, als du gedacht hast.
+Du wachst nach der Zahnbehandlung auf und deine Lippe hängt.
+Du hast so starken Muskelkater, dass du nicht vom Klo hochkommst.
+Die Yogalehrerin sagt: „Und jetzt ganz entspannt atmen.“
+Du hältst seit zwei Minuten die Planke.
+Du hast beim Laufen jemanden überholt. Er war hundert.
+Der Trainer sagt: „Das war das Aufwärmen.“
+Du fällst vom Laufband und stehst auf, als wäre nichts.
+Du bekommst den Ball ins Gesicht.
+Du schießt das Siegtor. Ins eigene Tor.
+Du stehst im Finale und musst dringend aufs Klo.
+Dein Verein steigt gerade ab.
+Du hast bei der Tombola gewonnen: ein Fass Senf.
+Du hast beim Kartenspielen das perfekte Blatt und darfst nichts zeigen.
+Du verlierst gegen ein Kind im Memory.
+Ein Kind sagt: „Du bist aber alt.“
+Ein Kind fragt im Bus laut, warum du so aussiehst.
+Ein Kind zeigt dir stolz, was es in der Nase gefunden hat.
+Du wirst Babysitter und es ist plötzlich ganz still.
+Das Baby lacht dich an und spuckt dir dann auf die Schulter.
+Du musst dem Kind erklären, wo der Hamster ist.
+Deine Eltern haben ein Handy und entdecken die Sprachnachrichten.
+Dein Vater zeigt deinem Date die Babyfotos.
+Deine Mutter ruft dich mit vollem Namen.
+Deine Mutter fragt: „Willst du wirklich so rausgehen?“
+Deine Eltern erzählen, wie du entstanden bist.
+Deine Tante kneift dir in die Wange. Du bist erwachsen.
+Onkel Uwe fängt an, über Politik zu reden.
+Oma sagt: „Iss, Kind“, und legt den vierten Kloß auf den Teller.
+Opa erklärt dir das Internet.
+Die ganze Familie schaut einen Film und dann kommt diese eine Szene.
+Du packst das Geschenk aus und es ist das, was du letztes Jahr verschenkt hast.
+Alle haben Geschenke mitgebracht. Du nicht.
+Deine Überraschungsparty. Du hast es seit Wochen gewusst.
+Du hast den Geburtstag deiner besten Freundin vergessen und sie steht vor dir.
+Du bekommst einen Gutschein für gemeinsames Fensterputzen.
+Dein Date sieht ganz anders aus als auf dem Foto.
+Dein Date hat die Mutter mitgebracht.
+Dein Date isst die Pizza mit Messer und Gabel. Von innen nach außen.
+Dein Date fragt nach drei Minuten, wie viele Kinder du willst.
+Du beugst dich zum Kuss vor und bekommst einen Handschlag.
+Du sagst zum ersten Mal „Ich liebe dich“. Antwort: „Danke.“
+Dein Schwarm schaut rüber. Du kaust gerade.
+Du flirtest seit einer Stunde und dann kommt der Freund dazu.
+Du findest heraus, dass dein Date dein Cousin ist.
+Du triffst die Eltern zum ersten Mal und nennst sie beim falschen Namen.
+Jemand macht mit dir Schluss. Per Brieftaube.
+Dein Ex heiratet und du bist als DJ gebucht.
+Der Pfarrer fragt, ob jemand etwas dagegen hat. Du musst husten.
+Du hältst die Trauzeugenrede und hast den Zettel vergessen.
+Du bist auf einer Hochzeit und kennst wirklich niemanden.
+Du erwischst beim Tanzen die Braut mit dem Ellbogen.
+Jemand zieht dich auf die Tanzfläche. Es ist Limbo.
+Beim Karaoke kommt der hohe Ton.
+Du klatschst im Konzert. Als Einziger. Zwischen den Sätzen.
+Der Zauberer sucht einen Freiwilligen und schaut dich an.
+Der Komiker auf der Bühne hat dich in der ersten Reihe entdeckt.
+Im Kino sitzt jemand mit Hochsteckfrisur genau vor dir.
+Im Horrorfilm geht sie wirklich allein in den Keller.
+Du hast behauptet, dass du bei Horrorfilmen keine Angst hast.
+Der Hund stirbt am Ende. Du weinst nicht. Du weinst gar nicht.
+Die Serie wurde nach dem spannendsten Moment abgesetzt.
+Der Stream bleibt beim Elfmeter stehen.
+Dein Handy hat noch ein Prozent und du brauchst die Fahrkarte.
+Dein Handy liegt im Klo.
+Du hast das Handy entsperrt weitergegeben und jemand wischt nach links.
+Du bekommst eine Nachricht und sie wird sofort wieder gelöscht.
+Die Familiengruppe hat dreihundert neue Nachrichten.
+Du hast dein Passwort zum fünften Mal falsch eingegeben.
+Du sollst alle Bilder mit Ampeln anklicken. Schon wieder.
+Der Computer macht ein Update. Du hast in einer Minute Abgabe.
+Du hast nicht gespeichert.
+Du bist aus Versehen live gegangen.
+Du siehst dich selbst in der Videokonferenz und die Nase ist riesig.
+Du teilst den Bildschirm. Es ist der falsche Tab.
+Du drückst auf „Allen antworten“.
+Der Chef macht einen Witz und alle schauen, ob du lachst.
+Die Kollegin wärmt in der Büroküche Fisch auf.
+Jemand hat deinen beschrifteten Joghurt gegessen.
+Im Meeting sagt jemand genau deine Idee und bekommt Applaus.
+Du wirst im Vorstellungsgespräch nach deinen Schwächen gefragt.
+Du bekommst eine Gehaltserhöhung. Drei Euro.
+Es ist dein letzter Arbeitstag und du darfst endlich alles sagen.
+Du hast Urlaub und die Arbeit ruft an.
+Der Drucker will nicht. Er weiß, dass du es eilig hast.
+Du hast im Aufzug gepupst und jetzt steigt jemand ein.
+Der Aufzug ist voll und alle schauen dich an.
+Du hältst jemandem die Tür auf, der noch sehr weit weg ist.
+Du verabschiedest dich und dann geht ihr in dieselbe Richtung.
+Jemand erzählt eine Geschichte und du hast vor fünf Minuten abgeschaltet.
+Du hast zum dritten Mal „Wie bitte?“ gesagt und nickst jetzt einfach.
+Du lästerst über jemanden und die Person steht hinter dir.
+Der Mann mit dem Klemmbrett hat dich schon gesehen.
+Eine zweite Kasse macht auf. Du bist zu langsam.
+Dein Einkaufswagen fährt nur nach links.
+Du hast die Selbstbedienungskasse verärgert.
+Du wolltest nur Milch kaufen und kommst mit einem Schlauchboot zurück.
+Das Regal ist fertig. Es sind noch acht Schrauben übrig.
+Der Nachbar fängt sonntags um sieben an zu laubblasen.
+Die Vermieterin steht vor der Tür. Hinter dir läuft die Badewanne über.
+Du hast dich ausgesperrt. In Unterhose.
+Du hörst nachts ein Geräusch in der Küche. Du wohnst allein.
+Der Rauchmelder piept. Alle dreißig Sekunden. Um vier Uhr nachts.
+Der Staubsaugervertreter hat gehört, dass du zu Hause bist.
+Die Polizei klingelt und fragt, ob du kurz Zeit hast.
+Deine Katze bringt dir ein Geschenk. Es lebt noch.
+Dein Hund hat das Sofa neu gestaltet.
+Dein Hund macht mitten auf den roten Teppich.
+Der Papagei wiederholt, was du gestern gesagt hast.
+Eine Gans hat beschlossen, dass du hier nicht vorbeikommst.
+Eine Taube sitzt auf deinem Kopf und du willst sie nicht erschrecken.
+Du bist eine Kuh und siehst zum ersten Mal einen Zug.
+Du bist ein Faultier und jemand sagt: „Beeil dich.“
+Du bist ein Lama und dir hat jemand etwas Unverschämtes gesagt.
+Du bist ein Frosch und wartest seit Jahren auf einen Kuss.
+Du bist eine Eule und jemand hat das Licht angemacht.
+Du bist ein Kugelfisch und regst dich gerade auf.
+Du bist eine Kartoffel und hörst das Wort „Püree“.
+Du bist ein Toast und gleich ist es so weit.
+Du bist die Banane, die ganz unten in der Tasche lag.
+Du bist ein Gartenzwerg und es hat geschneit.
+Du bist die Mona Lisa und hast Feierabend.
+Du bist eine Statue und eine Taube landet.
+Du bist ein Werwolf und der Mond geht gerade auf.
+Du bist ein Zombie und jetzt Vegetarier.
+Du bist ein Gespenst und niemand hat Angst.
+Du bist der Weihnachtsmann am siebenundzwanzigsten Dezember.
+Du bist ein Roboter und fühlst zum ersten Mal etwas.
+Du bist ein Pirat und seekrank.
+Du bist ein Ritter und die Rüstung juckt.
+Du bist ein Geheimagent und hast dich gerade mit Namen vorgestellt.
+Du bist Astronautin und hast die Herdplatte angelassen.
+Du bist der König und das Volk steht mit Fackeln vor der Tür.
+Du bist im Museum und hast etwas umgeworfen. Etwas Teures.
+Du bist auf einem Klassenfoto und die Sonne scheint dir ins Gesicht.
+Du machst Werbung für Zahnpasta.
+Du machst Werbung für ein Abführmittel.
+Du machst Werbung für Parfüm und niemand versteht, worum es geht.
+Du bist auf dem Plakat zur Bürgermeisterwahl.
+Du bist auf dem Cover deines ersten Schlageralbums.
+Du bekommst einen Oscar und tust überrascht.
+Du bekommst den Oscar nicht und klatschst trotzdem.
+Du hast bei einer Quizshow die Millionenfrage und keine Ahnung.
+Du wirst interviewt und hast die Frage nicht verstanden.
+Du stehst hinter der Reporterin und bist live im Bild.
+Die Wahrsagerin schaut in die Kugel und sagt: „Oh.“
+Du drehst dich um und da steht ein Clown.
+Du findest eine Tür in deiner Wohnung, die vorher nicht da war.
+Du kannst Gedanken lesen und bereust es sofort.
+Du bist unsichtbar und merkst, dass es nicht stimmt.
+Du triffst dich selbst aus der Zukunft. Du siehst müde aus.
+Die Zeitmaschine funktioniert, aber nur bis letzten Dienstag.
+Du bist aufgewacht und alle sprechen plötzlich Schwäbisch.
+Der Flaschengeist erfüllt dir nur einen Wunsch und du hast schon „Moment“ gesagt.
+Du sollst ganz natürlich schauen.
+Du tust so, als hättest du das Buch gelesen.
+Du tust so, als würdest du den Preis nicht schlimm finden.
+Du hast den Hochzeitstag vergessen und suchst schnell eine Ausrede.
+Du bist sehr betrunken und versuchst, nüchtern zu wirken.
+Du hast den Wodka für Wasser gehalten.
+Jemand sagt: „Noch ein letzter.“ Es ist fünf Uhr morgens.
+Du warst nur kurz auf ein Bier. Es ist Montag.
+Du hast gestern allen eine Runde ausgegeben und siehst jetzt dein Konto.
+Du wachst neben jemandem auf und überlegst, wie die Person heißt.
+Du findest in deiner Tasche den Schlüssel einer fremden Wohnung.
+Es ist das Lied, zu dem du einfach nicht stillhalten kannst.
+Die Sauna hat neunzig Grad und jemand macht noch einen Aufguss.
+Der Masseur findet genau die Stelle.
+Jemand kitzelt dich und du willst ernst bleiben.
+Du hast die letzte Reihe Schokolade versteckt und findest sie nach Wochen wieder.
+Du duschst schön warm, und jemand dreht in der Küche den Hahn auf.
+Du bist endlich auf dem Sofa und die Fernbedienung liegt ganz weit weg.
+Du liegst im Bett und dir fällt etwas Peinliches von vor zehn Jahren ein.`
   .split('\n')
   .map((t) => t.trim())
   .filter(Boolean);
@@ -179,7 +425,7 @@ export function setup(players, options = {}) {
     pos: 0,
     round: 0,
     totals: Object.fromEntries(players.map((p) => [p.id, 0])), // in Zehnteln
-    past: [], // [{ text, sums }]
+    past: [], // [{ text, sums, imgs: { [id]: Bild } }], in Partien von früher ohne imgs
   };
   startRound(s);
   return s;
@@ -264,12 +510,14 @@ function resolve(s) {
 }
 
 function nextRound(s) {
-  s.past.push({ text: s.text, sums: s.sums });
+  s.past.push({ text: s.text, sums: s.sums, imgs: Object.fromEntries(withImg(s).map((id) => [id, s.shots[id].img])) });
   s.round++;
   if (s.round < s.runden) return startRound(s);
-  Object.assign(s, { phase: 'ende', shots: {}, votes: {}, sums: null, ready: [], text: null }); // auch die letzten Selfies sind jetzt weg
+  Object.assign(s, { phase: 'ende', shots: {}, votes: {}, sums: null, ready: [], text: null });
   s.result = standingsResult(s, { words, nothing: 'Kein einziges Selfie. Niemand gewinnt.' });
 }
+
+export const epilogue = (s, msg) => zeige(s, s.past.length + 1, msg);
 
 export function waitingFor(s) {
   if (s.result) return [];
@@ -331,18 +579,20 @@ export function render(el, s, game) {
   const me = game.me;
   const shot = s.shots?.[me];
   const step = s.phase !== 'knipsen' || game.tv ? '' : shot.done ? 'fertig' : 'offen';
+  const show = (game.tv && s.phase === 'ende' && s.show) || 0; // Bildschirm am Ende: null Endstand, dann Runde für Runde
   const body = frame(el, s, game, {
     cls: 'gm',
-    key: `${s.round}:${s.phase}:${step}`,
+    key: `${s.round}:${s.phase}:${step}:${show}:${s.phase === 'ende' && game.screen ? 1 : 0}`,
+    back: show ? show - 1 : null,
     round: s.round,
     rounds: s.runden,
-    note: s.phase === 'ende' ? '' : 'Wird danach gelöscht',
+    note: s.phase === 'ende' ? '' : 'Nach dem Spiel gelöscht',
     fmt: zehntel,
     build: (b) => BUILD[s.phase](b, s, game),
   });
   UPDATE[s.phase]?.(body, s, game);
   photos(body, game);
-  forget(s.shots ? withImg(s).map((id) => s.shots[id].img) : []);
+  forget([...withImg(s).map((id) => s.shots[id].img), ...s.past.flatMap((r) => Object.values(r.imgs ?? {}))]); // schon geladen, wenn das Ende kommt
 }
 
 // Reihe der Spieler im Sucher; wer fertig ist, bekommt einen Abzug von hinten mit Haken
@@ -415,6 +665,18 @@ const BUILD = {
   },
 
   ende(b, s, game) {
+    if (!game.tv) {
+      b.innerHTML = `<div class="gm-end">${fernHtml(game)}${standingsHtml(s, game, { fmt: zehntel, winners: s.result.winners, title: 'Endstand' })}
+        <section class="gm-alle"><h3 class="sp-title">Alle Selfies</h3>
+        ${s.past.map((r) => `<section class="gm-runde">${schild(r, game)}${rueckblick(r, s, game)}</section>`).join('')}
+        <p class="muted gm-gone">Beim nächsten Spiel oder zurück in der Lobby werden alle Selfies gelöscht.</p></section></div>`;
+      return;
+    }
+    if (s.show) {
+      const r = s.past[s.show - 1];
+      b.innerHTML = `<div class="gm-rate-tv">${schild(r, game, 'wisch')}${rueckblick(r, s, game)}</div>`;
+      return;
+    }
     const rows = s.past.map((r) => {
       const top = Math.max(...Object.values(r.sums));
       const best = ids(s).filter((id) => top && r.sums[id] === top);
@@ -423,9 +685,17 @@ const BUILD = {
         .join('') || 'niemand'} <b class="num">${zehntel(top)}</b></span></li>`;
     });
     b.innerHTML = `<div class="gm-end">${standingsHtml(s, game, { fmt: zehntel, winners: s.result.winners, title: 'Endstand' })}
-      <section class="gm-past ${rows.length > 5 ? 'long' : ''}"><h3 class="sp-title">Die besten Gesichter</h3><ol>${rows.join('')}</ol><p class="muted gm-gone">Alle Selfies sind gelöscht.</p></section></div>`;
+      <section class="gm-past ${rows.length > 5 ? 'long' : ''}"><h3 class="sp-title">Die besten Gesichter</h3><ol>${rows.join('')}</ol><p class="muted gm-gone">Mit Weiter auf euren Handys kommen alle Selfies noch einmal.</p></section></div>`;
   },
 };
+
+// Eine vergangene Runde: alle Selfies mit ihrer Note, das beste mit Rosette
+function rueckblick(r, s, game) {
+  if (!r.imgs) return '<p class="gm-no">Die Selfies dieser Runde sind schon gelöscht.</p>';
+  const players = s.players.filter((p) => r.imgs[p.id]);
+  if (!players.length) return '<p class="gm-no">In dieser Runde gab es kein Selfie.</p>';
+  return wall({ players, sums: r.sums, shots: Object.fromEntries(players.map((p) => [p.id, { img: r.imgs[p.id] }])) }, game, true);
+}
 
 // Alle Selfies nebeneinander. Bei der Auflösung drehen sich die Durchschnitte um, der beste zuletzt.
 function wall(s, game, reveal = false) {
@@ -437,11 +707,11 @@ function wall(s, game, reveal = false) {
     .map((id, i) => {
       const k = order.indexOf(id);
       const img = s.shots[id].img;
-      return `<li class="${reveal ? '' : 'sp-in'}" style="--c:${game.color(id)};--d:${i};--k:${k}">
+      return `<li class="${reveal && s.votes ? '' : 'sp-in'}" style="--c:${game.color(id)};--d:${i};--k:${k}">
         <div class="gm-print">${img ? foto(img, `Selfie von ${game.esc(game.name(id))}`) : `<span class="sp-foto gm-empty">${viewfinder(ids(s).indexOf(id))}</span>`}
           ${reveal ? `<b class="gm-score num">${zehntel(s.sums[id])}</b>` : ''}${reveal && top && s.sums[id] === top ? `<span class="gm-best">${ROSETTE}</span>` : ''}</div>
         <p class="gm-who"><span class="marker"></span><span class="sp-name">${id === game.me ? 'Du' : game.esc(game.name(id))}</span></p>
-        ${reveal ? (img ? notesHtml(notesFor(s.votes, id), game) : '<p class="gm-no">Kein Selfie.</p>') : ''}</li>`;
+        ${reveal && s.votes ? (img ? notesHtml(notesFor(s.votes, id), game) : '<p class="gm-no">Kein Selfie.</p>') : ''}</li>`;
     })
     .join('')}</ul>`;
 }
@@ -498,6 +768,10 @@ const UPDATE = {
 
   aufloesung(b, s, game) {
     next(b, s, game);
+  },
+
+  ende(b, s, game) {
+    fern(b, s, game, s.past.length + 1);
   },
 };
 
@@ -615,6 +889,11 @@ export const style = `${SP_STYLE}${NT_STYLE}${CAM_STYLE}
   .gm-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 8px; }
 
   .gm-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .gm-alle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .gm-runde { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 18px; }
+  .gm-runde .gm-text { font-size: clamp(1.3rem, calc(2.2rem - var(--len, 30) * .014rem), 1.9rem); }
+  .gm-runde .gm-score { bottom: 9px; right: 0; }
+  .gm-runde .gm-wall .gm-who { padding-right: 10px; }
   .gm-past ol { margin-top: 8px; }
   .gm-past li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 10px 0; border-top: 3px solid var(--ink); }
   .gm-past-text { flex: 1 1 14em; min-width: 0; font-weight: 700; }

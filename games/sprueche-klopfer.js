@@ -3,15 +3,16 @@
 // sind die Punkte. Wer das Bild gemacht hat, bewertet mit und sammelt in dieser Runde keine Punkte (alle sind
 // gleich oft dran).
 //
-// Ablauf pro Runde: foto → spruch → noten → aufloesung. Am Ende hängt aus jeder Runde das Polaroid mit dem besten
-// Spruch an der Wand. Die Bilder bleiben dafür bis zum nächsten Spiel (die Plattform löscht sie dann).
+// Ablauf pro Runde: foto → spruch → noten → aufloesung. Am Ende kommt jedes Bild noch einmal mit allen Sprüchen, der
+// beste steht im Abzug. Die Bilder bleiben dafür bis zum nächsten Spiel (die Plattform löscht sie dann).
 //
 // Bildschirm: das Bild groß, beim Bewerten alle Sprüche ohne Namen daneben, dann drehen sich Noten und Namen um.
+// Am Ende die Wand mit den besten Sprüchen; ab drei Spielern blättern die Handys dort Bild für Bild (epilogue, show).
 
 import { setNote, allNoted, notesFor, average, ratePanel, notesHtml, NT_STYLE } from '../lib/noten.js';
 import {
   zehntel, zehntelWort, shuffle, clean, ids, nameOf, isFile, standingsResult,
-  put, frame, crewHtml, crew, waitText, nextHtml, next, standingsHtml, photos, forget, ruf, SP_STYLE,
+  put, frame, crewHtml, crew, waitText, nextHtml, next, standingsHtml, zeige, fernHtml, fern, photos, forget, ruf, SP_STYLE,
 } from '../lib/bausteine.js';
 import { openCamera, fileToCanvas, CAM_STYLE } from '../lib/kamera.js';
 import { INSTANT_CAMERA, ROSETTE } from '../lib/spiele-art.js';
@@ -49,7 +50,7 @@ export function setup(players, options = {}) {
     first: Math.floor(Math.random() * players.length),
     round: 0,
     totals: Object.fromEntries(players.map((p) => [p.id, 0])), // in Zehnteln
-    past: [], // [{ by, pic, best: [{ by, text }], avg }]
+    past: [], // [{ by, pic, slips: [{ by, text }], sums }], in Partien von früher nur { by, pic, best, avg }
   };
   startRound(s);
   return s;
@@ -115,13 +116,16 @@ export function action(s, { player, type, data }) {
 }
 
 function nextRound(s) {
-  const avg = Math.max(...s.sums);
-  s.past.push({ by: s.by, pic: s.pic, avg, best: s.slips.filter((_, i) => s.sums[i] === avg) });
+  s.past.push({ by: s.by, pic: s.pic, slips: s.slips, sums: s.sums });
   s.round++;
   if (s.round < rounds(s)) return startRound(s);
   Object.assign(s, { phase: 'ende', by: null, pic: null, texts: {}, slips: [], votes: {}, sums: null, ready: [] });
   s.result = standingsResult(s, { words, nothing: 'Niemand hat Punkte.' });
 }
+
+// Zu zweit hat jedes Bild nur einen Spruch, dann hängen alle schon an der Wand.
+const tafeln = (s) => (s.players.length > 2 ? s.past.length + 1 : 1);
+export const epilogue = (s, msg) => zeige(s, tafeln(s), msg);
 
 export function waitingFor(s) {
   if (s.result) return [];
@@ -172,9 +176,11 @@ const pola = (pic, caption, alt, cls = '') => `<figure class="kl-pola ${cls}" st
 
 export function render(el, s, game) {
   const mine = s.by === game.me;
+  const show = (game.tv && s.phase === 'ende' && s.show) || 0; // Bildschirm am Ende: null Endstand, dann Bild für Bild
   const body = frame(el, s, game, {
     cls: 'kl',
-    key: `${s.round}:${s.phase}`,
+    key: `${s.round}:${s.phase}:${show}:${s.phase === 'ende' && game.screen ? 1 : 0}`,
+    back: show ? show - 1 : null,
     round: s.round,
     rounds: rounds(s),
     note: s.result ? '' : mine ? 'Dein Bild' : `Bild von ${game.esc(game.name(s.by))}`,
@@ -183,7 +189,7 @@ export function render(el, s, game) {
   });
   UPDATE[s.phase]?.(body, s, game, mine);
   photos(body, game);
-  forget(s.phase === 'ende' ? s.past.map((r) => r.pic.id) : s.pic ? [s.pic.id] : []);
+  forget([...s.past.map((r) => r.pic.id), ...(s.pic ? [s.pic.id] : [])]); // schon geladen, wenn das Ende kommt
 }
 
 const altOf = (s, game) => `Bild von ${game.esc(game.name(s.by))}`;
@@ -251,15 +257,40 @@ const BUILD = {
   },
 
   ende(b, s, game) {
+    if (game.tv && s.show) {
+      b.innerHTML = nochmal(s.past[s.show - 1], game);
+      return;
+    }
+    if (!game.tv && s.players.length > 2) {
+      b.innerHTML = `<div class="kl-end">${fernHtml(game)}${standingsHtml(s, game, { fmt: zehntel, winners: s.result.winners, title: 'Endstand' })}
+        <section class="kl-alle"><h3 class="sp-title">Alle Bilder und Sprüche</h3>${s.past.map((r) => nochmal(r, game)).join('')}</section></div>`;
+      return;
+    }
     // Am Fernseher passen sechs an die Wand: die besten
-    const show = game.tv ? [...s.past].sort((x, y) => y.avg - x.avg).slice(0, 6) : s.past;
+    const all = s.past.map((r) => ({ ...r, top: ranked(r)[0] }));
+    const show = game.tv ? all.sort((x, y) => y.top.sum - x.top.sum).slice(0, 6) : all;
     b.innerHTML = `<div class="kl-end">${standingsHtml(s, game, { fmt: zehntel, winners: s.result.winners, title: 'Endstand' })}
       <section class="buehne rot kl-besten"><h3 class="sp-title">Die besten Sprüche</h3><ul class="kl-wall ${show.length > 3 ? 'two-rows' : ''}">${show
-        .map((r, i) => `<li class="sp-in" style="--d:${i + 2};--r:${[-1.6, 1.2, -0.7, 1.8, -1.1, 0.8][i % 6]}deg">${pola(r.pic, game.esc(r.best[0].text), `Bild von ${game.esc(game.name(r.by))}`, 'small')}
-          <p class="kl-by" style="--c:${game.color(r.best[0].by)}"><span class="sp-name">${game.esc(game.name(r.best[0].by))}</span><b class="num">${zehntel(r.avg)}</b></p></li>`)
-        .join('')}</ul></section></div>`;
+        .map((r, i) => `<li class="sp-in" style="--d:${i + 2};--r:${[-1.6, 1.2, -0.7, 1.8, -1.1, 0.8][i % 6]}deg">${pola(r.pic, game.esc(r.top.text), `Bild von ${game.esc(game.name(r.by))}`, 'small')}
+          ${byHtml(r.top, game)}</li>`)
+        .join('')}</ul>${game.tv && tafeln(s) > 1 ? '<p class="kl-hint">Mit Weiter auf euren Handys kommt jedes Bild mit allen Sprüchen.</p>' : ''}</section></div>`;
   },
 };
+
+// Sprüche einer vergangenen Runde, der beste zuerst: [{ by, text, sum }]
+const ranked = (r) => (r.slips ?? r.best).map((x, i) => ({ ...x, sum: r.sums?.[i] ?? r.avg })).sort((a, b) => b.sum - a.sum);
+const byHtml = (x, game) => `<p class="kl-by" style="--c:${game.color(x.by)}"><span class="sp-name">${game.esc(game.name(x.by))}</span><b class="num">${zehntel(x.sum)}</b></p>`;
+
+// Ein Bild vom Anfang der Partie noch einmal: im Abzug der beste Spruch, daneben alle anderen
+function nochmal(r, game) {
+  const [top, ...rest] = ranked(r);
+  const alt = `Bild von ${game.esc(game.name(r.by))}`;
+  return `<section class="kl-two kl-nochmal"><div class="kl-left buehne rot"><div class="kl-abzug sp-in" style="--ar:${ratio(r.pic.ar)}">${pola(r.pic, game.esc(top.text), alt)}${byHtml(top, game)}</div></div>
+    <div class="kl-right"><h4 class="sp-title">${alt}</h4><ol class="kl-slips kl-rest">${rest
+      .map((x, i) => `<li class="sp-in" style="--d:${i + 1};--c:${game.color(x.by)}"><span class="kl-mark num">${zehntel(x.sum)}</span>
+        <span class="kl-slip"><span class="kl-text">${game.esc(x.text)}</span><span class="kl-meta"><span class="kl-who"><span class="sp-name">${game.esc(game.name(x.by))}</span></span></span></span></li>`)
+      .join('')}</ol></div></section>`;
+}
 
 const gains = (s) => Object.fromEntries(s.slips.map((x, i) => [x.by, s.sums[i]]));
 
@@ -322,6 +353,10 @@ const UPDATE = {
 
   aufloesung(b, s, game) {
     next(b, s, game);
+  },
+
+  ende(b, s, game) {
+    fern(b, s, game, tafeln(s));
   },
 };
 
@@ -447,6 +482,14 @@ export const style = `${SP_STYLE}${NT_STYLE}${CAM_STYLE}
   .kl-by { position: relative; display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; padding: 0 10px; background: var(--c); color: #fff; outline: 3px solid #fff; font: var(--fett) var(--t-base) / 1.7 var(--font-display); text-transform: uppercase; }
   .kl-by b { font-weight: var(--fett); }
 
+  .kl-alle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .kl-alle .kl-nochmal { gap: 14px 28px; padding-bottom: 18px; }
+  .kl-nochmal h4 { margin: 0; }
+  .kl-abzug { width: min(100%, calc(var(--ph, 44vh) * var(--ar) + 20px)); }
+  .kl-abzug .kl-pola { width: 100%; }
+  .kl-rest > li { grid-template-columns: 4.4rem minmax(0, 1fr); padding-right: 12px; }
+  .kl-hint { margin-top: 10px; font-weight: 700; }
+
   .sp-tv .kl-cam { width: 24rem; }
   .sp-tv .kl-rule { font-size: var(--t-lg); }
   .sp-tv .kl-start { min-height: calc(100vh - 11rem); grid-template-columns: 24rem minmax(0, 1fr); gap: 4rem; align-content: center; align-items: center; }
@@ -454,6 +497,8 @@ export const style = `${SP_STYLE}${NT_STYLE}${CAM_STYLE}
   .sp-tv .kl-left { padding: 1.4rem; align-content: center; }
   .sp-tv .kl-pola { --ph: calc(100vh - 18.5rem); padding: .8rem .8rem 0; }
   .sp-tv .kl-two .kl-pola figcaption { min-height: 3.4rem; padding: 0; }
+  .sp-tv .kl-abzug { --ph: calc(100vh - 21.5rem); }
+  .sp-tv .kl-nochmal .kl-right { align-content: center; }
   .sp-tv .kl-slips > li { min-height: 0; }
   .sp-tv .kl-slip { padding: .8vh 0; }
   .sp-tv .kl-text { font-size: var(--t-lg); }

@@ -134,8 +134,8 @@ man den Hinweis für gesperrten Ton. Das Kamerafenster hat `data-state` (`start 
 nach gut dreißig Sekunden muss das Selfie da sein. Echte Geräte (Erlaubnis auf dem iPhone, Lautlos-Schalter, Klang der
 umgedrehten Stimme) lassen sich so nicht prüfen, das dem Nutzer sagen.
 
-**Beleg, dass Fotos gelöscht sind:** ids aus den Anfragen sammeln (`page.on('request')`, `/image\?id=([\w-]+)/`), nach der
-Runde auf jeder Seite `fetch('/api/image?id=…')` aufrufen: vorher 200, danach 404 bei allen (die 404 stehen dann erwartet
+**Beleg, dass Fotos gelöscht sind:** ids aus den Anfragen sammeln (`page.on('request')`, `/image\?id=([\w-]+)/`), nach „Anderes Spiel“
+auf jeder Seite `fetch('/api/image?id=…')` aufrufen: vorher 200, danach 404 bei allen (die 404 stehen dann erwartet
 unter den Konsolenfehlern).
 
 Mehrere Browser-Tests dürfen gleichzeitig laufen (die Kontonamen haben eine zufällige Endung): ein Skript pro Fall, mit `&`
