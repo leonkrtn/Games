@@ -103,7 +103,9 @@ Passend zur Plattform (siehe `CLAUDE.md`, „Gestaltung der Plattform“ und „
   Erst nach seiner Wahl einbauen.
 - Traurig liest sich im Profil nicht über Augenbrauen (wirkt schnell wütend): besser ein halb geschlossenes Lid und
   eine Träne.
-- Text in SVG nur für Zahlen und Buchstaben auf Spielmaterial, mit `style="font:800 12px var(--font-display)"`.
+- Zahlen und Buchstaben auf Spielmaterial als Umrisse setzen (`wordH` aus `lib/anton.js`, `text` in `lib/angesagt-art.js`)
+  statt als `<text>`: braucht die Webschrift nicht, und die Größenprüfung meldet sonst jede Zahl als „abgeschnitten“, weil
+  ihr Zeilenkasten über das kleine SVG ragt.
 - Beschriftung auf gemustertem Grund (Raumnamen auf Dielen und Fliesen): SVG-Text mit `paint-order: stroke`
   und einer Kontur in Papierfarbe stellt ihn frei, ohne Kasten dahinter (`.kd-label` in `games/krimidoku.js`).
 - Grundrisse wie in `games/krimidoku.js`: Möbel von oben gezeichnet (Draufsicht, im Feld 0 bis 100, Lehne

@@ -64,6 +64,24 @@ const streifen = (id, h, t) => `<pattern id="${id}" width="8" height="${h}" patt
 const mitte = (c, x, y, h) => word(c, x - h / ratio(c) / 2, y, h / ratio(c), h).d;
 
 const PLAKATE = {
+  // Das Wort steht im Scheinwerfer: Was im Licht ist, wird schwarz, der Rest bleibt rot im Dunkeln
+  angesagt: {
+    size: [390, 214],
+    grund: K,
+    start: [R, W],
+    wand: (u, T) => {
+      const s = (f) => wort('ANGESAGT', 16, 34, 358, 112, f);
+      const licht = 'M236 -40 L300 -40 L372 90 A106 96 0 1 1 164 90 Z';
+      return `<defs><clipPath id="${u}l"><path d="${licht}"/></clipPath></defs>` + bg(K) + s(R) + p(licht, W) + `<g clip-path="url(#${u}l)">${s(K)}</g>` +
+        T(16, 178, ['Stiche ansagen', 'und genau treffen.'], W);
+    },
+    offen: [470, (u) => {
+      const s = (f) => wort('ANGE', 16, 22, 358, 206, f) + wort('SAGT', 16, 246, 358, 206, f);
+      const licht = 'M330 -400 L430 -400 L340 320 A152 152 0 1 1 60 205 Z';
+      return `<defs><clipPath id="${u}l"><path d="${licht}"/></clipPath></defs>` + bg(K) + pk('up', 0, s(R)) + pk('flash', 420, p(licht, W) + `<g clip-path="url(#${u}l)">${s(K)}</g>`);
+    }],
+  },
+
   cabo: {
     size: [390, 226],
     grund: R,

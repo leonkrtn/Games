@@ -56,6 +56,12 @@ function doodle() {
 // Pro Spiel: ein zufälliger Zug [spieler, typ, daten] für den Stand s. Unerlaubte Züge werden übersprungen.
 const ids = (s) => s.players.map((p) => p.id);
 const PLAY = {
+  angesagt: (s) => {
+    const at = s.seq;
+    if (s.phase === 'abrechnung') return [ids(s)[0], 'weiter', { at }];
+    if (s.phase === 'ansage') return [s.turn, 'ansagen', { at, n: Math.min(s.round, rnd(3)) }];
+    return [s.turn, 'spielen', { at, c: pick(s.hands[s.turn]), neu: s.bids[s.turn] ? pick([-1, 0, 1]) : 1 }];
+  },
   'auf-die-nuesse': (s) => {
     if (s.phase === 'sonder') return [s.special.by, 'sonder', { id: s.special.id, n: 3 }, () => { s.special.startsAt = 0; if (s.special.rolls > 3) s.special.dogs.forEach((id) => (s.special.pack[id].nextAuto = 0)); }];
     return [s.turn, s.phase === 'entscheiden' && chance(0.4) ? 'sichern' : 'wuerfeln', { roll: s.rolls }];
