@@ -145,3 +145,14 @@ gleich hineinsetzen: Erst dann sieht man, ob sie das Wahrzeichen verdeckt.
 - [ ] Mindestens zwei Überarbeitungsrunden mit Vorschau gemacht.
 - [ ] Bewegliche Teile als eigene Gruppen, wenn das Spiel sie animiert.
 - [ ] Im echten Spiel auf 360 px Breite angesehen.
+
+## Icons (App und Browser-Tab)
+
+`node .claude/skills/zeichnen/icons.mjs [vorschau.png]` erzeugt alle Icon-Dateien aus einer Zeichnung. Was dabei zählt:
+
+- Für 16 px eine eigene Fassung zeichnen: ein Auge statt zwei, größere Teile, ein Rand, wenn die Zeichnung am Rand
+  weiß ist. Das Ergebnis Pixel für Pixel vergrößert ansehen, nicht nur das SVG.
+- Flächen, die aneinanderstoßen, übereinanderlegen (die hintere reicht unter die vordere). Stoßen sie nur an, blitzt
+  in der Fuge die Farbe des Grunds durch.
+- Das iPhone rundet die Ecken, Android schneidet einen Kreis: Fläche bis zum Rand füllen, Wichtiges nach innen.
+- Vorschläge für den Nutzer immer groß, auf dem Home-Bildschirm und im hellen und dunklen Tab nebeneinander zeigen.

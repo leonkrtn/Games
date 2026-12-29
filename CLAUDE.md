@@ -43,6 +43,8 @@ Einstellungen dazu: Jede Nachricht hat eine Art (`kind`: `turn`, `start`, `end`,
 
 iPhone-Web-App: `app/manifest.js`, `appleWebApp` und `apple-mobile-web-app-capable` in `app/layout.js`, Abstände über `env(safe-area-inset-*)` in `app/globals.css`, Installationshinweis `InstallHint` in `components/Home.js` (nur iOS, nicht im Vollbildmodus). Die App vom Home-Bildschirm hat einen eigenen Speicher, man meldet sich dort einmal an.
 
+**App-Icon und Favicon** (vom Nutzer gewählt): das Würfelzimmer, eine Zimmerecke in Rot, Schwarz und Weiß mit Tür, die zugleich ein Würfel ist. Nie die Bilddateien einzeln ändern, sondern `.claude/skills/zeichnen/icons.mjs`: schreibt `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` und die drei `public/icon-*.png` neu (mit Pfad als Argument auch eine Vorschau). Der Browser-Tab hat eine eigene, einfachere Fassung mit schwarzem Rand. Das iPhone übernimmt ein neues Icon erst, wenn man die App vom Home-Bildschirm löscht und neu hinzufügt.
+
 ## Ein neues Spiel bauen
 
 Wenn der Nutzer ein Spiel beschreibt: neue Datei `games/<kurzer-name>.js` anlegen (Kleinbuchstaben, Bindestriche). Sonst nichts ändern, außer das Spiel braucht wirklich eine neue Plattform-Funktion.
