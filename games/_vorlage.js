@@ -12,6 +12,8 @@ export const meta = {
   name: 'Bis 10',
   description: 'Zählt reihum 1 oder 2 weiter. Wer die 10 sagt, gewinnt.',
   players: [2, 6],
+  // zahlen: [4, 6],   nur diese Spielerzahlen erlauben (z.B. Zweierteams)
+  // zusammen: true,   alle gewinnen gemeinsam (kommt nicht in den Gewinnbaum)
   // Optional: Einstellungen, die man in der Lobby vor dem Start wählt (erste Wahl = Vorgabe).
   // „Nochmal“ startet mit denselben Einstellungen. Beispiel: qwixx.js
   // options: [

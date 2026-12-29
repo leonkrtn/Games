@@ -15,6 +15,7 @@ export const meta = {
   name: 'Gleichklang',
   description: 'Jeder schreibt geheim ein Wort. Dann sucht ihr Wörter dazwischen, bis alle dasselbe schreiben.',
   players: [2, 6],
+  zusammen: true, // alle gewinnen gemeinsam, deshalb nicht im Gewinnbaum
   options: [
     {
       id: 'runden',

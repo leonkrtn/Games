@@ -1330,7 +1330,6 @@ export const style = `
 
   /* ---------- Regeln ---------- */
   .mae-rules { font-size: var(--t-sm); }
-  .mae-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .mae-rules ol { margin: 10px 0 0; padding-left: 1.3em; display: grid; gap: 6px; }
 
   /* ---------- Auftakt ---------- */

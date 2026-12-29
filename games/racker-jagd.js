@@ -1002,7 +1002,7 @@ export const style = `
   .rj-body { display: grid; gap: 28px; }
   .rj-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 420px; }
   .rj-slot.enter { animation: rj-drop 420ms cubic-bezier(.2,.8,.2,1) both; }
-  .rj-remove { position: absolute; left: 0; right: 0; bottom: 1px; font-size: var(--t-sm); text-align: center; }
+  .rj-remove { position: absolute; left: 0; right: 0; bottom: 1px; display: block; width: 100%; min-height: 30px; padding: 0 2px; border-width: 2px; font-size: min(var(--t-sm), 3.9vw); line-height: 26px; text-align: center; }
   .rj-slot.locked .rj-remove { display: none; }
   .rj-empty { background: none; box-shadow: inset 0 0 0 3px var(--hairline); }
   .rj-empty .rj-pic { background: none; display: grid; place-items: center; }

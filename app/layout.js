@@ -24,12 +24,19 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#ffffff',
+  // Immer hell, auch wenn das Handy im Dunkelmodus ist: für beide Modi Weiß, und „only“ verbietet dem Browser,
+  // die Seite selbst abzudunkeln (Chrome auf Android)
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#ffffff' },
+  ],
+  colorScheme: 'only light',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="de">
+    // Farben direkt am Element: Schon bevor das CSS geladen ist, blitzt im Dunkelmodus nichts schwarz auf
+    <html lang="de" style={{ background: '#ffffff', colorScheme: 'only light' }}>
       <body>{children}</body>
     </html>
   );

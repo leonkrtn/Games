@@ -30,6 +30,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js')).sort()) 
       }
       // Jede erlaubte Spielerzahl bis sechs (so groß werden Gruppen)
       for (let n = min; n <= Math.min(max, 6); n++) {
+        if (mod.meta.zahlen && !mod.meta.zahlen.includes(n)) continue; // z.B. Tabu: nur zu viert oder zu sechst
         const players = Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Spieler ${i + 1}` }));
         for (const chosen of variants) {
           const state = mod.setup(players, chosen);

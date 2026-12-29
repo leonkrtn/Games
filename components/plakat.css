@@ -115,50 +115,8 @@
 
 /* ---------- Lobby ---------- */
 
-.room-lobby {
-  margin-top: 0;
-  gap: 0;
-  padding-bottom: 72px;
-}
-.room-lobby .side {
-  padding: 10px 16px 8px;
-}
-.room-lobby .back {
-  margin: 0 0 6px;
-}
-.lobby-mehr {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 36px;
-  padding: 32px 16px;
-}
-.lobby-mehr > * {
-  margin: 0;
-  max-width: none;
-}
-@media (min-width: 880px) {
-  .room-lobby {
-    grid-template-columns: 360px minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    padding-bottom: 0;
-    min-height: 100vh;
-  }
-  .room-lobby .side {
-    position: static;
-    grid-area: 1 / 1;
-    padding: 18px 24px 0;
-  }
-  .room-lobby #lobby {
-    display: contents;
-  }
-  .room-lobby .wand {
-    grid-area: 1 / 2 / 3 / 3;
-  }
-  .room-lobby .lobby-mehr {
-    grid-area: 2 / 1;
-    align-content: start;
-    padding: 32px 24px;
-  }
+#lobby {
+  min-width: 0;
 }
 
 /* ---------- Geöffnetes Plakat ---------- */
@@ -206,10 +164,11 @@
   width: 24px;
   transform: scaleX(-1);
 }
-.offen-zu:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+.offen-zu .pfeil {
+  transition: translate 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.offen-zu:hover .pfeil {
+  translate: -4px 0;
 }
 .offen-art {
   position: absolute;
@@ -751,9 +710,7 @@
   cursor: pointer;
 }
 .home-nav button:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 6px;
+  opacity: 0.7;
 }
 .home-nav small {
   padding: 3px 8px;

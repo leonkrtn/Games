@@ -10,7 +10,7 @@
 */
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --paper: #ffffff;
   --ink: #0c0c0c;
   --muted: #595959; /* 7:1 auf Weiß */
@@ -249,22 +249,51 @@ code {
   color: var(--muted);
 }
 
-/* Textknopf: für Nebensachen (Teilen, Verlassen, Zurück) */
-.link {
+/* Kleiner Knopf für Nebensachen (Ändern, Verlassen, Neu losen). Knöpfe sind nie unterstrichener Text. */
+.link,
+#game details > summary {
   appearance: none;
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: var(--rand) solid;
+  border-radius: var(--radius);
   background: none;
-  padding: 4px 0;
   color: inherit;
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  font: 700 var(--t-sm) / 1.2 var(--font-body);
+  text-align: left;
   cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
 }
-.link:hover {
-  text-decoration-color: var(--p1);
+.link:not(.back):hover:not(:disabled),
+#game details > summary:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.link:not(.back):active:not(:disabled) {
+  transform: translateY(1px);
+}
+.link:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#game details > summary::-webkit-details-marker {
+  display: none;
+}
+#game details > summary::after {
+  content: '';
+  width: 10px;
+  height: 7px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+#game details[open] > summary::after {
+  transform: scaleY(-1);
 }
 
 label,
@@ -379,169 +408,292 @@ textarea:focus {
 
 /* ---------- Raum ---------- */
 
+/* Am PC steht links immer das Menü (Stand, Reagieren, Verlauf), so hoch wie das Fenster, durch eine schwarze Linie
+   getrennt. Rechts daneben die Plakatwand, der Gewinnbaum oder das Spiel. Am Handy steht es darüber. */
+:root {
+  --menue: clamp(280px, 25vw, 360px);
+}
 .room {
   display: grid;
-  gap: 28px;
-  margin-top: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   /* Platz, damit sich alles über den Reaktionsknopf unten rechts schieben lässt */
-  padding-bottom: 64px;
+  padding-bottom: 72px;
 }
-
+.room-loading {
+  padding: 20px 16px;
+}
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-width: 0;
+}
+.side > * {
+  grid-column: 1 / -1;
+}
+.side > .back {
+  grid-column: 1;
+  justify-self: start;
+  margin: 0;
+  padding: 4px 16px;
+  min-height: 52px;
+}
+.side-nav {
+  grid-column: 2;
+  display: flex;
+  padding-right: 6px;
+}
+.side-nav button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 var(--t-base) / 1.2 var(--font-body);
+  cursor: pointer;
+}
+.side-nav .pfeil {
+  display: none;
+}
+.side > .room-name {
+  --name-max: 2.6rem;
+  margin: 2px 16px 14px;
+}
+#game-wrap {
+  min-width: 0;
+  padding: 18px 16px 0;
+}
 @media (min-width: 880px) {
   .room {
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 64px;
-    align-items: start;
+    grid-template-columns: var(--menue) minmax(0, 1fr);
+    padding-bottom: 0;
+    min-height: 100vh;
   }
   .side {
     position: sticky;
-    top: 24px;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    border-right: var(--rand) solid var(--ink);
+  }
+  .side > * {
+    flex: none;
+  }
+  .side > .back {
+    align-self: flex-start;
+    padding-inline: 20px;
+    min-height: 60px;
+  }
+  .side > .room-name {
+    --name-max: 3.2rem;
+    margin: 0 20px 16px;
+  }
+  .side-nav {
+    order: 9;
+    /* immer zu sehen, auch wenn das Menü in flachen Fenstern scrollt */
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    display: grid;
+    padding: 0;
+    background: var(--paper);
+  }
+  .side-nav button {
+    min-height: 60px;
+    padding: 0 20px;
+    border-top: var(--rand) solid var(--ink);
+    font: 400 1.6rem / 1.2 var(--font-display);
+    text-transform: uppercase;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+  }
+  .side-nav button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .side-nav button:focus-visible {
+    box-shadow: inset 0 0 0 4px var(--ink);
+  }
+  .side-nav .pfeil {
+    display: block;
+    width: 28px;
+    transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .side-nav button:hover .pfeil {
+    transform: translateX(5px);
+  }
+  #game-wrap {
+    width: 100%;
+    max-width: 724px;
+    margin-inline: auto;
+    padding: 24px 40px 40px;
+  }
+}
+/* Flache Fenster: Das Menü passt auch zu sechst ohne Scrollen */
+@media (min-width: 880px) and (max-height: 800px) {
+  .side > .back {
+    min-height: 50px;
+  }
+  .side > .room-name {
+    --name-max: 2.6rem;
+    margin-bottom: 10px;
+  }
+  .side-nav {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border-top: var(--rand) solid var(--ink);
+  }
+  .side-nav button {
+    min-height: 50px;
+    border-top: 0;
+    font-size: 1.35rem;
+  }
+  .side-nav button + button {
+    border-left: var(--rand) solid var(--ink);
+  }
+  .side .many .team {
+    padding: 7px 20px 1px;
+  }
+  .side .many .team-note {
+    height: 17px;
+    margin-top: 2px;
+    font-size: 0.75rem;
+  }
+  .side .react-dock {
+    padding-block: 10px 12px;
+  }
+  .side .react-dock .react-face {
+    height: 36px;
+  }
+  .side .react-dock .react-face .face {
+    width: 29px;
+    height: 29px;
+  }
+  .side .react-dock .react-word {
+    height: 30px;
+    padding-inline: 7px;
+    font-size: 1.05rem;
+  }
+}
+@media (min-width: 880px) and (max-width: 1099px) {
+  #game-wrap {
+    padding-inline: 28px;
   }
 }
 
-/* Anzeigetafel: Namen und gewonnene Spiele in der Plakatschrift. --zeile und --reihe sind die Breiten in
-   Vielfachen der Schriftgröße (Scoreboard in Room.js), --cap die größte erlaubte Größe. */
+/* Anzeigetafel: Farbfelder Kante an Kante, Name und Zahl weiß in der Plakatschrift, alle gleich groß.
+   --reihe ist die längste Zeile in Vielfachen der Schriftgröße (Scoreboard in Room.js), --cap die größte Größe. */
 .scoreboard-box {
   container-type: inline-size;
 }
 .scoreboard {
-  --cap: 2.6rem;
+  --cap: 2.9rem;
+  --spalten: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
   font-family: var(--font-display);
-  line-height: 0.86;
+  font-size: min(var(--cap), calc((100cqw / var(--spalten) - 34px) / var(--reihe)));
   text-transform: uppercase;
 }
-.room-lobby .scoreboard {
-  --cap: 5.2rem;
-}
-.scoreboard.dots {
-  padding-top: 6px;
-}
 .team {
-  color: var(--c);
-}
-.team-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 0 0.3em;
   min-width: 0;
+  padding: 14px 16px 6px;
+  background: var(--c);
+  color: #ffffff;
+}
+.team-name,
+.team-score {
+  /* Zeilenhöhe = Versalhöhe: Der Text sitzt ohne Rand im Feld, Umlaute ragen in den Abstand darüber */
+  line-height: 0.88;
   white-space: nowrap;
 }
 .team-score {
   text-align: right;
 }
+.scoreboard.dots .team {
+  padding-top: calc(8px + 0.26em);
+}
 .team-note {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 8px;
   /* feste Höhe: „gerade nicht da“ und Reaktionen kommen und gehen, ohne etwas zu verschieben */
   height: 24px;
-  margin-top: 5px;
-  color: var(--muted);
-  font: 500 var(--t-sm) / 1.2 var(--font-body);
+  margin-top: 4px;
+  font: 600 var(--t-sm) / 1.2 var(--font-body);
   text-transform: none;
   white-space: nowrap;
-}
-/* Zu zweit am Handy eine Zeile: ANNA 7:5 BEN */
-@media (max-width: 879px) {
-  .scoreboard.duel {
-    display: grid;
-    /* ANNA 7 links, 5 BEN rechts, der Doppelpunkt in der Mitte */
-    grid-template-columns: auto auto minmax(0.3em, 1fr) auto auto;
-    font-size: min(var(--cap), calc(100cqw / var(--zeile)));
-  }
-  .duel .team {
-    display: contents;
-  }
-  .duel .team > * {
-    color: var(--c);
-    grid-row: 1;
-  }
-  .duel .team > .team-note {
-    grid-row: 2;
-    grid-column: 1 / 4;
-    contain: inline-size;
-    color: var(--muted);
-  }
-  .duel .team:first-child .team-name,
-  .duel .team:last-child .team-score {
-    padding-right: 0.22em;
-  }
-  .scoreboard.duel::before {
-    content: ':';
-    grid-area: 1 / 3;
-    justify-self: center;
-    transform: translateY(-0.04em);
-  }
-  .duel .team:last-child .team-name {
-    grid-column: 5;
-  }
-  .duel .team:last-child .team-score {
-    grid-column: 4;
-  }
-  .duel .team:last-child .team-note {
-    grid-column: 3 / 6;
-    flex-direction: row-reverse;
-  }
-}
-/* Gruppen am Handy: zwei Spalten */
-.scoreboard.many {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 20px;
-  font-size: 1.5rem;
-}
-.many .team {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 8px;
-  border-top: var(--rand) solid var(--line);
-  padding-top: 5px;
-}
-.many .team-name {
-  line-height: 1.6;
-  margin: -0.15em 0 -0.2em;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
-.many .team-score {
-  line-height: 1.25;
-}
-.many .team-note {
-  grid-column: 1 / -1;
-  margin-top: 0;
+/* Gruppen am Handy: drei nebeneinander, lange Namen gekürzt */
+@media (max-width: 879px) {
+  .scoreboard.many {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    font-size: 1.3rem;
+  }
+  .many .team {
+    grid-column: span 2;
+    padding: 8px 10px 3px;
+  }
+  .many[data-n='4'] .team,
+  .many[data-n='5'] .team:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .many .team-name {
+    line-height: 1.5;
+    margin-block: -0.2em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .many .team-score {
+    align-self: center;
+  }
+  .many .team-note {
+    height: 21px;
+    margin-top: 2px;
+  }
 }
 @media (min-width: 880px) {
-  /* Seitenleiste: eine Zeile pro Person, so groß, dass der längste Name sie füllt */
-  .scoreboard.duel,
-  .scoreboard.many {
+  .scoreboard {
     --cap: 5rem;
+    --spalten: 1;
     grid-template-columns: minmax(0, 1fr);
-    font-size: min(var(--cap), calc(100cqw / var(--reihe)));
+    gap: 0;
   }
   .scoreboard.many {
-    --cap: 2.9rem;
+    --cap: 2rem;
   }
-  .duel .team,
+  .team {
+    padding: 16px 20px 8px;
+  }
   .many .team {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 0.2em;
-    border: 0;
-    padding: 0;
+    padding: 11px 20px 4px;
   }
-  .duel .team-note {
-    grid-column: 1 / -1;
+  .many .team-note {
+    height: 20px;
+    margin-top: 3px;
   }
-  .many .team-name,
-  .many .team-score {
-    margin: 0;
-    line-height: 0.86;
-    overflow: visible;
+  .many .team + .team {
+    border-top: 3px solid var(--paper);
   }
-  .scoreboard.dots .team + .team {
-    padding-top: 6px;
+  .many .team:last-child {
+    border-bottom: 0;
   }
-}
-.room-name {
-  --name-max: 3rem;
-  margin-bottom: 14px;
 }
 .team-away {
   display: block;
@@ -557,7 +709,6 @@ textarea:focus {
   line-height: 1;
   margin-bottom: 12px;
 }
-.lobby-mehr .section-title,
 .page:not(.hai-page, .tb-page) .section-title {
   text-transform: uppercase;
 }
@@ -609,66 +760,81 @@ textarea:focus {
   transform: translateY(1px);
 }
 
-.history {
-  margin-top: 48px;
+/* Blatt aus dem Menü: Verlauf und Einstellungen des Zimmers (components/Menue.js) */
+.blatt-grund {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: rgb(12 12 12 / 0.55);
 }
-.history table {
-  width: 100%;
-  border-collapse: collapse;
-  border-top: 2px solid var(--line);
-}
-.history td {
-  padding: 10px 12px 10px 0;
-  border-bottom: 1px solid var(--hairline);
-  vertical-align: baseline;
-}
-.history td:first-child {
-  color: var(--muted);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--t-md);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  width: 1%;
-}
-.history td:nth-child(2) {
-  font-weight: 700;
-}
-/* Am Handy: Zeit und Spiel in einer Zeile, Ergebnis darunter */
-@media (max-width: 599px) {
-  .history tr {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--hairline);
-  }
-  .history td {
-    padding: 0;
-    border: 0;
-    width: auto !important;
-  }
-  .history td:nth-child(3) {
-    grid-column: 2;
-  }
-}
-
-.group-edit {
-  margin-top: 48px;
-  max-width: 480px;
-}
-.group-edit + .room-foot {
-  margin-top: 24px;
-}
-.room-foot {
-  margin-top: 48px;
+.menue-blatt {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  align-items: baseline;
-  font-size: var(--t-sm);
+  flex-direction: column;
+  gap: 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(60px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+.menue-blatt > * {
+  flex: none;
+}
+.menue-blatt:focus {
+  outline: none;
+  box-shadow: none;
+}
+.menue-blatt-titel {
+  font: 400 clamp(2.6rem, 13vw, 4rem) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+.menue-blatt .btn {
+  justify-self: start;
+}
+@media (min-width: 880px) {
+  .menue-blatt {
+    right: auto;
+    width: min(520px, 60vw);
+    padding: 68px 32px 48px;
+    border-right: var(--rand) solid var(--ink);
+  }
+  .menue-blatt .offen-zu {
+    left: 20px;
+    top: 8px;
+  }
+}
+.history li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding: 14px 0;
+  border-top: var(--rand) solid var(--line);
+}
+.history li:last-child {
+  border-bottom: var(--rand) solid var(--line);
+}
+.history h3 {
+  grid-area: 1 / 1;
+  font: 400 1.6rem / 1.25 var(--font-display);
+  text-transform: uppercase;
+}
+.history time {
+  align-self: center;
   color: var(--muted);
+  font-weight: 600;
+}
+.history p {
+  grid-column: 1 / -1;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.zimmer-ende {
+  display: grid;
+  gap: 14px;
+  padding-top: 24px;
+  border-top: var(--rand) solid var(--line);
 }
 .install-hint {
   border-top: 1px solid var(--hairline);
@@ -913,18 +1079,21 @@ textarea:focus {
   gap: 8px;
   min-height: 44px;
   margin: -10px 0 8px;
-  text-decoration: none;
+  padding: 4px 0;
+  border: 0;
+  font-size: inherit;
 }
 .back::before {
   content: '';
   width: 22px;
   height: 15px;
   background: currentColor;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
   /* dicker Pfeil nach links */
   clip-path: polygon(0 50%, 38% 0, 52% 13%, 32% 40%, 100% 40%, 100% 60%, 32% 60%, 52% 87%, 38% 100%);
 }
-.back:hover {
-  text-decoration: underline;
+.back:hover::before {
+  transform: translateX(-4px);
 }
 
 /* ---------- Spiel ---------- */
@@ -976,6 +1145,11 @@ textarea:focus {
   text-transform: uppercase;
   overflow-wrap: break-word;
 }
+.result-baum {
+  margin-top: 4px;
+  font: 700 var(--t-base) / 1.3 var(--font-body);
+  text-transform: none;
+}
 /* In der Farbe des Siegers, die Knöpfe weiß */
 .result .btn {
   border-color: var(--paper);
@@ -1013,10 +1187,13 @@ textarea:focus {
   padding-bottom: 200px;
 }
 @media (min-width: 880px) {
-  /* Am PC steht es unter der Spalte des Spiels (Seitenleiste 300 px, Abstand 64 px) */
+  /* Am PC neben dem Menü, unter dem Spiel */
   .result {
-    padding-left: calc(max(0px, (100vw - 1040px) / 2) + 16px + 300px + 64px);
-    padding-right: 16px;
+    left: var(--menue);
+    padding: 20px 40px;
+  }
+  .result-text {
+    font-size: var(--t-xl);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1406,6 +1583,8 @@ textarea:focus {
   line-height: 1.1;
   overflow: hidden;
   text-overflow: ellipsis;
+  background: var(--paper);
+  color: var(--ink);
 }
 @keyframes react-pop {
   from {
@@ -1416,7 +1595,12 @@ textarea:focus {
 /* PC: Gesichter fest in der Seitenleiste statt Knopf unten rechts */
 .react-dock {
   display: none;
-  margin-top: 22px;
+  padding: 18px 20px 24px;
+}
+.board-caption {
+  margin-bottom: 6px;
+  font-size: var(--t-sm);
+  font-weight: 700;
 }
 .react-row {
   display: grid;
@@ -1436,8 +1620,13 @@ textarea:focus {
 }
 .react-dock .react-words {
   padding: 0;
+  gap: 5px;
 }
+/* Die Reihen füllen die Breite */
 .react-dock .react-word {
+  flex: 1 1 auto;
+  height: 36px;
+  border-width: 2px;
   animation: none;
 }
 .react-row.cool .react-face,
@@ -1450,9 +1639,6 @@ textarea:focus {
   }
   .react {
     display: none;
-  }
-  .room {
-    padding-bottom: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1511,6 +1697,10 @@ html.tv-mode .shell {
   line-height: 1.1;
   min-width: 0;
   overflow-wrap: break-word;
+}
+/* Die Knöpfe sind höher als die Schrift: Die Kopfzeile soll davon nicht wachsen, das Spiel braucht den Platz. */
+.tv-tools .link {
+  margin-block: -8px;
 }
 .tv-tools {
   display: flex;
@@ -1652,7 +1842,9 @@ html.tv-mode .shell {
 }
 .tv-tools {
   position: relative;
-  z-index: 2;
+  z-index: 3;
+  gap: 8px;
+  background: var(--paper);
 }
 .tv-away {
   flex: none;
@@ -1893,17 +2085,13 @@ html.tv-mode .react-name {
 
 /* Spielzimmer: wer der Bildschirm ist, und die Wahl in der Lobby */
 .board-screen {
-  margin-top: 8px;
+  padding: 10px 16px 0;
   font-size: var(--t-sm);
   color: var(--muted);
 }
 .board-screen-name {
   color: var(--ink);
   font-weight: 700;
-}
-.screen-pick {
-  max-width: 420px;
-  margin-bottom: 32px;
 }
 .screen-pick .field-hint {
   margin-top: 6px;

@@ -38,7 +38,7 @@ export function Pfeil({ className = '' }) {
   );
 }
 
-function useBreite(start) {
+export function useBreite(start) {
   const ref = useRef(null);
   const [w, setW] = useState(start);
   useLayoutEffect(() => {
@@ -57,7 +57,7 @@ function useBreite(start) {
  * games: [{ id, name, …, sperre }] (sperre = Grund als kurzer Text oder null), recent: Spiel-ids, neueste zuerst.
  */
 export function Wand({ games, recent, onOpen }) {
-  const [ref, breite] = useBreite(typeof innerWidth === 'number' ? (innerWidth < 880 ? innerWidth : innerWidth - 360) : 390);
+  const [ref, breite] = useBreite(typeof innerWidth === 'number' ? (innerWidth < 880 ? innerWidth : innerWidth - Math.min(360, Math.max(280, innerWidth / 4))) : 390);
   const rows = useMemo(() => {
     const rank = (g) => {
       const i = recent.indexOf(g.id);
@@ -89,7 +89,7 @@ export function Wand({ games, recent, onOpen }) {
 }
 
 /** Das Plakat ohne Satz, so groß wie sein Kasten. Quer oder hoch, je nachdem, was den Platz besser füllt. */
-function PlakatBild({ id, name }) {
+export function PlakatBild({ id, name }) {
   const box = useRef(null);
   const [art, setArt] = useState(null);
   useLayoutEffect(() => {
@@ -110,7 +110,7 @@ function PlakatBild({ id, name }) {
 }
 
 const ton = (f) => (f === W ? K : W);
-const farben = ({ grund, fuss, start }) => ({ '--grund': grund, '--oben': ton(grund), '--fuss': fuss, '--ton': ton(fuss), '--start': start[0], '--start-ton': start[1] });
+export const farben = ({ grund, fuss, start }) => ({ '--grund': grund, '--oben': ton(grund), '--fuss': fuss, '--ton': ton(fuss), '--start': start[0], '--start-ton': start[1] });
 
 /** Spielbeginn am Bildschirm: das Plakat groß, daneben (children) worum es geht und wer mitspielt. */
 export function PlakatStart({ id, name, children }) {
@@ -125,48 +125,51 @@ export function PlakatStart({ id, name, children }) {
   );
 }
 
-const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Ein geöffnetes Plakat über der ganzen Seite: Bild, Beschreibung, Einstellungen (children), Startleiste.
- * Es wächst aus seiner Kachel (from). Schließen mit „Zurück“, Escape und der Zurück-Geste des Handys.
+ * Was über der ganzen Seite liegt (geöffnetes Plakat, Auswahl für den Gewinnbaum, Blätter aus dem Menü):
+ * wächst aus der Kachel oder dem Knopf (from), schließt mit close(), Escape und der Zurück-Geste des Handys,
+ * darunter ruht die Seite. bewegung = eigene Keyframes [zu, auf] statt des Ausschnitts.
+ * → close: schließt über den Verlauf des Browsers (für den Zurück-Knopf)
  */
-export function PlakatOffen({ game, from, onClose, onStart, children, fuss }) {
-  const box = useRef(null);
-  const [busy, setBusy] = useState(false);
+export function useOffen({ box, from, onClose, bewegung }) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const ausschnitt = useCallback(() => {
+  const zuStand = useCallback(() => {
+    if (bewegung) return bewegung[0];
     const r = from?.isConnected ? from.getBoundingClientRect() : null;
-    if (!r?.width) return 'inset(40% 0 40% 0)';
-    return `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
+    if (!r?.width) return { clipPath: 'inset(40% 0 40% 0)' };
+    return { clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)` };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from]);
+  const aufStand = bewegung?.[1] ?? { clipPath: 'inset(0)' };
 
   useLayoutEffect(() => {
-    if (!ruhig()) box.current.animate([{ clipPath: ausschnitt() }, { clipPath: 'inset(0)' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (!ruhig()) box.current.animate([zuStand(), aufStand], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Zurück-Geste: ein eigener Eintrag im Verlauf. Startet das Spiel, verschwindet er wieder.
-  const eintrag = useRef(false);
+  const eintrag = useRef(null); // Adresse, unter der er steht
   const zu = useRef(false);
   useEffect(() => {
     // erst nach dem Aufbau: Der strenge Modus von next dev baut Effekte sofort wieder ab
     const push = setTimeout(() => {
       history.pushState(null, '', location.href);
-      eintrag.current = true;
+      eintrag.current = location.href;
     });
     const close = async () => {
       if (zu.current) return;
       zu.current = true;
       if (!ruhig() && box.current) {
-        await box.current.animate([{ clipPath: 'inset(0)' }, { clipPath: ausschnitt() }], { duration: 200, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }).finished.catch(() => {});
+        await box.current.animate([aufStand, zuStand()], { duration: 200, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }).finished.catch(() => {});
       }
       onCloseRef.current();
     };
     const onPop = () => {
-      eintrag.current = false;
+      eintrag.current = null;
       close();
     };
     const onKey = (e) => e.key === 'Escape' && history.back();
@@ -176,7 +179,8 @@ export function PlakatOffen({ game, from, onClose, onStart, children, fuss }) {
       clearTimeout(push);
       window.removeEventListener('popstate', onPop);
       window.removeEventListener('keydown', onKey);
-      if (eintrag.current) history.back();
+      // Hat die Seite inzwischen gewechselt (Gruppe verlassen), führte Zurück wieder hinein
+      if (eintrag.current && eintrag.current === location.href) history.back();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -193,7 +197,19 @@ export function PlakatOffen({ game, from, onClose, onStart, children, fuss }) {
       html.style.overflow = '';
       from?.focus?.({ preventScroll: true });
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from]);
+
+  return () => history.back();
+}
+
+/**
+ * Ein geöffnetes Plakat über der ganzen Seite: Bild, Beschreibung, Einstellungen (children), Startleiste.
+ */
+export function PlakatOffen({ game, from, onClose, onStart, children, fuss }) {
+  const box = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const zurueck = useOffen({ box, from, onClose });
 
   const submit = async (e) => {
     e.preventDefault();
@@ -213,7 +229,7 @@ export function PlakatOffen({ game, from, onClose, onStart, children, fuss }) {
       style={farben(plakat(game.id, game.name))}
     >
       <div className="offen-bild">
-        <button type="button" className="offen-zu" onClick={() => history.back()}>
+        <button type="button" className="offen-zu" onClick={zurueck}>
           <Pfeil />
           Zurück
         </button>

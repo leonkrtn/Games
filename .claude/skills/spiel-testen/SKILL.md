@@ -313,12 +313,18 @@ gewollte Phasenwechsel als Verschiebung: nur ansehen, was innerhalb einer Phase 
 
 ## Plattform: Startseite, Plakatwand, Bildschirm (alle Größen)
 
+Mehrere Aufrufe mit verschiedenen Ansichten laufen gleichzeitig gegen denselben Server, das spart viel Zeit.
+Einen ganzen Gewinnbaum prüft man am schnellsten ohne Browser: `handle` aus `lib/room.js` in Node importieren (ohne
+`.env.local` liegt alles im Arbeitsspeicher), einen Raum mit `getStore().create(code, { players, game: null })` anlegen
+und die laufende Partie über `store.update` kurz vor den Sieg stellen.
+
 `plattform.cjs` legt sechs Konten (eins mit sehr langem Namen), eine Gruppe mit Fernseher, Punkte, Verlauf und
 angefangene Partien an, macht pro Ansicht ein Übersichtsblatt mit allen Größen und meldet Befunde.
 
 ```bash
 node .claude/skills/spiel-testen/plattform.cjs <scratchpad>/shots                       # alles (einige Minuten)
 node .claude/skills/spiel-testen/plattform.cjs <scratchpad>/shots start lobby gruppe    # nur diese
+node .claude/skills/spiel-testen/plattform.cjs <scratchpad>/shots menue baum            # Blätter aus dem Menü, Gewinnbaum (Auswahl, Los, Entscheidung, Sieg)
 node .claude/skills/spiel-testen/plattform.cjs <scratchpad>/shots cabo tutto            # geöffnete Plakate
 GROESSEN=320x640,1280x720 node .claude/skills/spiel-testen/plattform.cjs <scratchpad>/shots start
 ```

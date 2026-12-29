@@ -62,15 +62,15 @@ if (st.present) {
   const { textWidth } = await import('/lib/anton.js');
   const breite = (t) => textWidth(String(t).toUpperCase());
   const duel = st.players.length === 2;
-  const zeile = st.players.reduce((n, p) => n + breite(p.name) + breite('0'), 0) + 1.25;
   const reihe = Math.max(...st.players.map((p) => breite(p.name) + 0.9)) + 0.3;
   const teams = st.players.map((p) => '<li class="team" style="--c:' + color(p.id) + '"><span class="team-name">' + esc(p.name)
     + '</span><span class="team-score">0</span><span class="team-note">' + (p.id === st.me ? '<span>du</span>' : '') + '</span></li>').join('');
-  shell.innerHTML = '<div class="room"><aside class="side"><div class="scoreboard-box"><ul class="scoreboard ' + (duel ? 'duel' : 'many')
-    + '" style="--zeile:' + zeile.toFixed(2) + ';--reihe:' + reihe.toFixed(2) + '">' + teams + '</ul></div></aside><div><div id="game-wrap"><div class="game-head">'
+  shell.className = 'shell breit';
+  shell.innerHTML = '<div class="room breit room-spiel"><aside class="side"><button class="link back">Startseite</button><div class="scoreboard-box"><ul class="scoreboard ' + (duel ? 'duel' : 'many')
+    + '" data-n="' + st.players.length + '" style="--reihe:' + reihe.toFixed(2) + '">' + teams + '</ul></div></aside><div id="game-wrap"><div class="game-head">'
     + '<h2 class="game-title">' + esc(st.title) + '</h2><button class="link">Anderes Spiel</button></div>'
     + '<div id="result" class="result" hidden><p class="result-text"></p><div class="row result-actions"><button class="btn primary">Nochmal</button>'
-    + '<button class="btn">Anderes Spiel</button></div></div><div id="game"></div></div></div></div>';
+    + '<button class="btn">Anderes Spiel</button></div></div><div id="game"></div></div></div>';
 }
 const ctrl = new AbortController();
 window.sent = [];

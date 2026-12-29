@@ -31,6 +31,7 @@ export const meta = {
   name: 'Montagsmaler',
   description: 'Einer zeichnet ein Wort, die anderen sehen live zu und raten. Zusammen gegen die Uhr.',
   players: [2, 6],
+  zusammen: true, // alle gewinnen gemeinsam, deshalb nicht im Gewinnbaum
   options: [
     {
       id: 'jeder',

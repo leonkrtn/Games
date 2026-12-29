@@ -5,6 +5,7 @@
 //   node .claude/skills/spiel-testen/plattform.cjs <ordner> [auswahl …]
 //   node …/plattform.cjs /tmp/…/shots start lobby gruppe        nur diese Ansichten (sonst alle)
 //   node …/plattform.cjs /tmp/…/shots offen                      alle geöffneten Plakate
+//   node …/plattform.cjs /tmp/…/shots menue baum                 Blätter aus dem Menü, Gewinnbaum
 //   GROESSEN=320x640,1280x720 PORT=3100 node …                   nur diese Größen
 // Ergebnis: <ordner>/<ansicht>.png (alle Größen nebeneinander) und Befunde (Überlauf, Überdeckung, abgeschnitten).
 
@@ -58,7 +59,7 @@ fs.mkdirSync(out, { recursive: true });
       await page.setViewportSize({ width: w, height: h });
       if (prepare) await prepare(w, h);
       await sleep(120);
-      for (const msg of await page.evaluate((s) => window.audit(s), selector)) if (!(selector === '.offen' && msg.includes('div#reactions.react'))) findings.push({ step: name, msg, size: `${w}x${h}` });
+      for (const msg of await page.evaluate((s) => window.audit(s), selector)) if (!(['.offen', '#verlauf', '#zimmer'].includes(selector) && msg.includes('div#reactions.react'))) findings.push({ step: name, msg, size: `${w}x${h}` });
       const tall = full ? await page.evaluate(() => document.documentElement.scrollHeight) : h;
       shots.push([w, Math.min(tall, 2600), (await page.screenshot({ fullPage: full, clip: full ? { x: 0, y: 0, width: w, height: Math.min(tall, 2600) } : undefined })).toString('base64')]);
     }
@@ -130,6 +131,54 @@ fs.mkdirSync(out, { recursive: true });
   if (want('gruppe')) {
     await go(`?raum=${gruppe}`, '.wand');
     await sheet(anna.page, 'gruppe', '.room', { full: true });
+  }
+  // Blätter aus dem Menü: Verlauf und Einstellungen
+  if (want('menue')) {
+    for (const [name, room, knopf, sel] of [['menue-verlauf', zimmer(ben), '#menu-verlauf', '#verlauf'], ['menue-mehr', zimmer(ben), '#menu-zimmer', '#zimmer'], ['menue-gruppe', gruppe, '#menu-zimmer', '#zimmer']]) {
+      await go(`?raum=${room}`, '.wand');
+      await anna.page.click(knopf);
+      await anna.page.waitForSelector(sel);
+      await sheet(anna.page, name, sel);
+    }
+  }
+  // Gewinnbaum: Auswahl, Ziehung zu Beginn und mittendrin, Spiel, Ergebnis, Gesamtsieg (Zustand vorgetäuscht)
+  if (want('baum')) {
+    await go(`?raum=${gruppe}`, '.wand');
+    await anna.page.click('#baum-oeffnen');
+    await anna.page.waitForSelector('.baum-offen');
+    await sheet(anna.page, 'baum-auswahl', '.offen');
+    const alle = (await anna.room(gruppe, { t: 'state' })).games.map((g) => g.id);
+    await anna.room(gruppe, { t: 'baum-start', anzahl: 5, spiele: alle });
+    const vor = { baum: null, game: undefined };
+    const faelschen = async (k) => {
+      await k.page.route('**/api/room', async (route) => {
+        const r = await route.fetch();
+        const j = await r.json();
+        if (j.baum && vor.baum) j.baum = { ...j.baum, ...vor.baum(j.players.map((p) => p.id)) };
+        await route.fulfill({ response: r, json: j });
+      });
+    };
+    await faelschen(anna);
+    await faelschen(tv);
+    const NAMEN = ['Mensch ärgere dich nicht', 'Qwixx', 'Wie gut kennst du mich?', 'Cabo', 'Schere, Stein, Papier', 'Tutto'];
+    const runde = (i, winners, stechen = false) => ({ id: 'cabo', name: NAMEN[i], punkte: stechen ? 1 : i + 1, stechen, winners });
+    const staende = {
+      anfang: null,
+      mitte: (p) => ({ naechstes: 'mensch-aergere-dich-nicht', runden: [runde(0, [p[0]]), runde(1, [p[3]]), runde(2, [p[1], p[2]])] }),
+      stechen: (p) => ({ naechstes: 'qwixx', runden: [runde(0, [p[0]]), runde(1, [p[3]]), runde(2, []), runde(3, [p[0]]), runde(4, [p[1], p[4]])] }),
+      ende: (p) => ({ runden: [runde(0, [p[0]]), runde(1, [p[3]]), runde(2, [p[1], p[2]]), runde(3, [p[3]]), runde(4, [p[4]])], ergebnis: { winners: [p[3]], text: 'Maximiliane_von_Berg gewinnt den Gewinnbaum mit sechs Punkten.' } }),
+    };
+    for (const [name, f] of Object.entries(staende)) {
+      vor.baum = f;
+      await go(`?raum=${gruppe}`, name === 'ende' ? '.baum-sieger' : '.zieh.fertig');
+      await sheet(anna.page, `baum-${name}`, '.room', { full: true });
+      await tv.page.goto(`${base}/?raum=${gruppe}`);
+      await tv.page.waitForSelector(name === 'ende' ? '.baum-sieger' : '.zieh.fertig');
+      await sheet(tv.page, `baum-tv-${name}`, '.tv', { groessen: TV });
+    }
+    await anna.page.unroute('**/api/room');
+    await tv.page.unroute('**/api/room');
+    await anna.room(gruppe, { t: 'baum-ende' });
   }
   const spiele = (await anna.room(zimmer(ben), { t: 'state' })).games;
   for (const g of spiele) {

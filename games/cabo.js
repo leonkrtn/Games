@@ -1672,7 +1672,6 @@ export const style = `
 
   /* ---------- Regeln ---------- */
   .cb-rules { font-size: var(--t-sm); }
-  .cb-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .cb-rules ol { display: grid; gap: 4px; max-width: 60ch; margin-top: 8px; padding-left: 1.4em; list-style: decimal; }
 
   @media (min-width: 600px) {

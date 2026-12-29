@@ -157,6 +157,14 @@ const PLAY = {
     return [pick(ids(s)), 'weiter', { r: s.round }];
   },
   'tic-tac-toe': (s) => [s.turn ?? pick(ids(s)), 'setzen', rnd(9)],
+  tabu: (s) => {
+    const zug = () => { s.start = Date.now() - 20000; s.ende = Date.now() + 40000; }; // „drei, zwei, eins“ überspringen
+    if (s.phase === 'teams') return [ids(s)[0], chance(0.6) ? 'mischen' : 'anfangen'];
+    if (s.phase === 'bereit') return [pick(ids(s)), 'los', s.zug];
+    if (s.phase === 'schluss') return [ids(s)[0], 'endstand'];
+    if (chance(0.12)) return [ids(s)[0], 'nichts', null, () => { s.ende = 0; }];
+    return [pick(ids(s)), pick(['richtig', 'richtig', 'weiter', 'tabu']), s.nr, zug];
+  },
   tutto: (s) => {
     const at = s.seq;
     if (s.phase === 'karte') return [s.turn, 'karte', { at }];
@@ -207,8 +215,9 @@ const games = only.length ? only : Object.keys(PLAY);
 const own = env.GROESSEN?.split(',').map((x) => x.split('x').map(Number));
 for (const game of games) {
   const G = await import(path.join(ROOT, 'games', `${game}.js`));
-  const max = G.meta.players[1];
-  for (const n of new Set((env.SPIELER ?? '2,6').split(',').map((x) => Math.min(Number(x), max)))) {
+  const erlaubt = (n) => n >= G.meta.players[0] && n <= G.meta.players[1] && (!G.meta.zahlen || G.meta.zahlen.includes(n));
+  const passend = (n) => [2, 3, 4, 5, 6].filter(erlaubt).sort((a, b) => Math.abs(a - n) - Math.abs(b - n))[0]; // die nächste erlaubte Zahl
+  for (const n of new Set((env.SPIELER ?? '2,6').split(',').map((x) => passend(Number(x))))) {
     const states = playthrough(G, game, n);
     const from = Math.floor(states.length / 3);
     const steps = env.FOLGE

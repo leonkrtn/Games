@@ -2,12 +2,16 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import GameView from './GameView';
+import { BaumAnsicht } from './Gewinnbaum';
 import { Fit, PlakatStart, plakatBreite } from './Plakatwand';
+import { imStechen } from '@/lib/gewinnbaum';
+import { zahl } from '@/lib/bausteine';
 import { playerColor } from '@/lib/colors';
 
 /*
   Der Bildschirm einer Gruppe: ein Mitglied, das nicht mitspielt und alles groß zeigt, z.B. ein Fernseher
   oder Laptop mit eigenem Konto (gewählt in der Lobby, lib/room.js: data.screen).
+  Läuft ein Gewinnbaum, zeigt er zwischen den Spielen den Baum und die Ziehung (components/Gewinnbaum.js).
   Ohne Spiel stehen die gewonnenen Spiele, wer gerade da ist, und der Verlauf da. Beim Spielbeginn kommt
   kurz das Plakat des Spiels über den ganzen Bildschirm (dazu Beschreibung und wer mitspielt), dann zeichnet present() des Spiels; Spiele
   ohne present() (oder wenn in der Lobby „Nur die Punktetafel“ gewählt ist) bekommen eine Tafel: wer dran
@@ -23,7 +27,12 @@ export default function Screen({ snap, code, now, refresh, live, reactions, send
   const game = snap.game;
   const intro = useStartCard(game, snap.now);
   const board = game && !(game.present && !game.error); // die Tafel nennt das Spiel selbst groß
-  const title = [snap.group?.name, board || intro ? null : game?.name].filter(Boolean).join(', ');
+  // Im Gewinnbaum die Runde: Mit dem Ergebnis ist sie schon eingetragen
+  const { baum } = snap;
+  const runde = baum && game && (game.result ? baum.runden.at(-1)?.stechen : imStechen(baum) && !baum.ergebnis)
+    ? 'Entscheidungsspiel'
+    : baum && game && `Spiel ${zahl(baum.runden.length + (game.result ? 0 : 1))} von ${zahl(baum.anzahl)}`;
+  const title = [snap.group?.name, runde, board || intro ? null : game?.name].filter(Boolean).join(', ');
   const winners = game?.result?.winners ?? [];
 
   return (
@@ -50,7 +59,9 @@ export default function Screen({ snap, code, now, refresh, live, reactions, send
         </div>
       </header>
 
-      {!game ? (
+      {!game && baum ? (
+        <BaumAnsicht snap={snap} now={now} send={send} tv />
+      ) : !game ? (
         <TvLobby snap={snap} send={send} online={online} />
       ) : intro ? (
         <StartCard snap={snap} />

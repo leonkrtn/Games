@@ -1,0 +1,801 @@
+/* Gewinnbaum: mehrere Spiele, ein Gesamtsieger (components/Gewinnbaum.js) */
+
+.baum-bild,
+.baum-bild svg {
+  display: block;
+}
+.baum-bild svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Kachel über der Plakatwand ---------- */
+
+.baum-banner {
+  appearance: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 0 16px;
+  border: 0;
+  border-block: 3px solid #fff;
+  background: #0c0c0c;
+  color: #fff;
+  text-align: left;
+  font: 600 1rem / 1.25 var(--font-body);
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 160ms ease-out;
+}
+.baum-banner .baum-bild {
+  align-self: end;
+  width: min(122px, 31vw);
+  margin: 14px 0;
+}
+.baum-banner-text {
+  --gross: 3.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  padding-block: 14px;
+}
+.baum-banner > .pfeil {
+  display: none;
+  width: 60px;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.baum-banner:hover {
+  background: #2a2a2a;
+}
+.baum-banner:hover > .pfeil {
+  transform: translateX(8px);
+}
+.baum-banner:active > * {
+  transform: scale(0.98);
+}
+.baum-banner:focus-visible {
+  box-shadow: none;
+  outline: 4px solid #fff;
+  outline-offset: -8px;
+}
+@media (min-width: 600px) {
+  .baum-banner {
+    gap: 28px;
+    padding-inline: 28px;
+  }
+  .baum-banner .baum-bild {
+    width: 190px;
+    margin-block: 18px;
+  }
+  .baum-banner-text {
+    --gross: 5rem;
+    font-size: 1.1875rem;
+  }
+  .baum-banner > .pfeil {
+    display: block;
+  }
+}
+
+/* ---------- Auswahl (geöffnetes Plakat) ---------- */
+
+.baum-offen .offen-bild {
+  flex: 0 0 auto;
+  height: min(76vw, 38vh);
+}
+.baum-offen .offen-art {
+  inset: 48px 0 0;
+}
+.baum-offen .baum-bild {
+  height: 100%;
+}
+.baum-offen .game-options {
+  padding-bottom: 18px;
+}
+.baum-wahl {
+  flex: 1 0 auto;
+  background: var(--paper);
+  color: var(--ink);
+}
+.baum-wahl-kopf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 14px;
+  padding: 14px 16px 10px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.baum-wahl-kopf h2 {
+  font: 400 1.6rem / 1.2 var(--font-display);
+  text-transform: uppercase;
+}
+.baum-wahl-kopf p {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+.baum-wahl label {
+  position: relative;
+  display: block;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.baum-wahl input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.baum-wahl .plakat {
+  transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease-out;
+}
+.baum-wahl label:active .plakat {
+  transform: scale(0.95);
+}
+.baum-wahl li {
+  outline: 1px solid #fff;
+}
+.baum-haken {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  background: #fff;
+  color: #0c0c0c;
+}
+.baum-wahl .zu .baum-haken {
+  box-shadow: inset 0 0 0 2px #0c0c0c;
+}
+.baum-wahl .zu .baum-haken path {
+  visibility: hidden;
+}
+.baum-wahl input:focus-visible ~ .baum-haken {
+  outline: 4px solid #0c0c0c;
+}
+.baum-offen .offen-start {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: none;
+  margin: 0;
+}
+.baum-offen .offen-start:disabled {
+  background: #595959;
+}
+@media (min-width: 880px) {
+  .baum-offen {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr) clamp(380px, 34vw, 600px);
+  }
+  .baum-offen .baum-wahl {
+    grid-area: 1 / 1 / 4 / 2;
+    overflow-y: auto;
+  }
+  .baum-offen .baum-wahl-kopf {
+    padding: 22px 28px 14px;
+  }
+  .baum-offen .baum-wahl-kopf h2 {
+    font-size: 2.6rem;
+  }
+  .baum-offen .offen-bild {
+    height: auto;
+    min-height: 0;
+  }
+  .baum-offen .offen-art {
+    inset: 60px 28px 0;
+  }
+  .baum-offen .game-options {
+    width: auto;
+    padding-bottom: 28px;
+    overflow: visible;
+  }
+  .baum-offen .offen-start {
+    padding: 24px 28px;
+  }
+}
+
+/* ---------- Im Menü: wie weit sind wir ---------- */
+
+.baum-leiste {
+  display: grid;
+  gap: 8px;
+  padding: 2px 16px 12px;
+}
+.baum-leiste-text {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+.baum-leiste-text b {
+  font: 400 1.3rem / 1.1 var(--font-display);
+  text-transform: uppercase;
+}
+.baum-leiste ol {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+.baum-leiste li {
+  flex: 1 1 0;
+  display: flex;
+  height: calc(10px + var(--i) * 4px);
+}
+.baum-leiste li.leer {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.baum-leiste li.jetzt {
+  background: var(--ink);
+}
+.baum-leiste i {
+  flex: 1;
+}
+@media (min-width: 880px) {
+  .baum-leiste {
+    padding: 0 20px 16px;
+  }
+  .baum-leiste-text {
+    white-space: nowrap;
+  }
+  .baum-leiste-text b {
+    font-size: clamp(1.3rem, 1.9vw, 1.6rem);
+  }
+}
+
+/* ---------- Zwischen den Spielen: Baum und Ziehung ---------- */
+
+.baum-seite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.baum-tafel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+  padding: 16px;
+}
+/* Die Tafel: eine Zeile pro Spiel, Kante an Kante. Mit den Punkten wächst die Zeile, gewonnen trägt sie die Farbe
+   der Person. Was noch kommt, ist nur vorgezeichnet. */
+.baum {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.baum > li {
+  container-type: size;
+  position: relative;
+  isolation: isolate;
+  flex: calc(1 + var(--i) * var(--mehr, 0.36)) 1 auto;
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  height: calc(2.9rem + var(--i) * 0.42rem);
+  padding-inline: 16px;
+  color: #fff;
+}
+.baum > .offen-reihe {
+  color: #0c0c0c;
+  border: 3px solid #0c0c0c;
+  border-inline-width: 0;
+}
+.baum > .offen-reihe + .offen-reihe {
+  margin-top: -6px;
+}
+.baum > .offen-reihe b {
+  color: #fff;
+  -webkit-text-stroke: 4px #0c0c0c;
+  paint-order: stroke fill;
+}
+.baum > .jetzt {
+  background: #0c0c0c;
+  color: #fff;
+}
+.baum > .jetzt b {
+  color: #fff;
+  -webkit-text-stroke: 0;
+}
+.baum b {
+  font: 400 min(74cqh, 6.4rem) / 1 var(--font-display);
+}
+.baum-farbe {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+}
+.baum-farbe i {
+  flex: 1;
+}
+.baum-was {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.baum-was > :first-child {
+  margin-top: -0.2em;
+  overflow: hidden;
+  /* --w: Breite des Namens, damit er ganz in die Zeile passt */
+  font: 400 min(var(--name, 1.3rem), 44cqh, calc(var(--platz, 74cqw) / var(--w))) / 1.5 var(--font-display);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.baum-was small {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 879px) {
+  /* Zuerst kommt die Ziehung bzw. der Gesamtsieg, dann die Tafel */
+  .room-baum {
+    padding-bottom: 0;
+  }
+  .baum-tafel {
+    order: 1;
+    padding: 0 0 76px;
+    border-top: 3px solid #fff;
+  }
+  .baum-fuss {
+    padding: 4px 16px 0;
+  }
+  /* rechts Platz für den Reaktionsknopf */
+  .zieh .offen-start {
+    padding-right: 78px;
+    font-size: min(3.4rem, 14vw);
+  }
+}
+.baum-fuss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Die Ziehung sieht aus wie ein geöffnetes Plakat, steht aber in der Seite */
+.offen.zieh {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  flex-direction: column;
+  overflow: clip; /* nicht hidden: Die Startleiste klebt am unteren Rand des Fensters */
+  min-height: 430px;
+  background: var(--p1);
+  --grund: #0c0c0c;
+  --oben: #fff;
+  --fuss: #0c0c0c;
+  --ton: #fff;
+  --start: #0c0c0c;
+  --start-ton: #fff;
+}
+.zieh.fertig {
+  background: var(--fuss);
+}
+.zieh .offen-bild {
+  flex: 1 0 min(62vw, 300px);
+}
+.zieh-wand,
+.zieh-letztes {
+  position: absolute;
+  inset: 0;
+}
+.zettel {
+  position: absolute;
+  /* größer als die Wand: Schief geklebt darf keine Ecke fehlen */
+  inset: -5%;
+  display: grid;
+  place-items: center;
+  padding: 7%;
+  will-change: transform;
+}
+.zettel svg {
+  width: 100%;
+  height: 100%;
+}
+.zieh-letztes {
+  background: var(--grund);
+}
+.zieh .offen-art {
+  inset: 16px 0 14px;
+}
+.zieh-text {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.zieh-punkte {
+  font: 400 min(2.6rem, 11vw) / 1.15 var(--font-display);
+  text-transform: uppercase;
+}
+.zieh-info {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 14px;
+  background: var(--fuss);
+  color: var(--ton);
+}
+.zieh-info > :not(form) {
+  margin-inline: 16px;
+}
+.zieh.laeuft .zieh-info {
+  visibility: hidden;
+}
+.offen.zieh .game-options {
+  grid-template-columns: minmax(0, 1fr);
+  width: auto;
+  padding-top: 0;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mit-los.fertig .zieh-letztes {
+    animation: zieh-kleben 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mit-los.fertig .zieh-punkte {
+    animation: zieh-stempel 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 950ms backwards;
+  }
+  .mit-los.fertig :is(.offen-text, .zieh-tv, .game-options) {
+    animation: zieh-info 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 420ms backwards;
+  }
+  .baum > .neu .baum-farbe {
+    animation: baum-voll 620ms cubic-bezier(0.6, 0, 0.2, 1) 120ms backwards;
+  }
+  .baum > .jetzt {
+    animation: baum-jetzt 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 760ms backwards;
+  }
+}
+@keyframes zieh-kleben {
+  from {
+    transform: translateY(-104%) rotate(-3deg);
+  }
+}
+@keyframes zieh-stempel {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes zieh-info {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes baum-voll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes baum-jetzt {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (min-width: 880px) {
+  .baum-seite {
+    grid-template-columns: minmax(310px, 0.95fr) minmax(0, 1.25fr);
+    height: 100vh;
+  }
+  .baum-tafel {
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-content: stretch;
+    gap: 0;
+    padding: 0;
+    min-height: 0;
+  }
+  .baum-fuss {
+    padding: 14px 20px;
+  }
+  .baum {
+    min-height: 0;
+  }
+  .baum > li {
+    --name: 2.1rem;
+    --platz: 66cqw;
+    flex-basis: 0;
+    grid-template-columns: 22% minmax(0, 1fr);
+    height: auto;
+    padding-inline: 24px;
+  }
+  .baum-was small {
+    font-size: min(1.0625rem, 2.2vh);
+  }
+  .offen.zieh {
+    min-height: 0;
+  }
+  .zieh .offen-bild {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .zieh .offen-art {
+    inset: clamp(20px, 4vh, 44px) clamp(20px, 3vw, 56px);
+  }
+  .zieh-punkte {
+    font-size: min(4.2rem, 7.5vh, 12.5cqw);
+  }
+  .zieh-info {
+    gap: 16px;
+    padding-top: 22px;
+  }
+  .zieh-info > :not(form) {
+    margin-inline: 28px;
+  }
+}
+
+/* Flache Fenster: Das Plakat braucht den Platz, die Regel steht auch im Spiel */
+@media (min-width: 880px) and (max-height: 800px) {
+  .zieh .zieh-regel {
+    display: none;
+  }
+  .zieh-info,
+  .zieh .game-options {
+    gap: 10px;
+  }
+  .zieh-info {
+    padding-top: 6px;
+  }
+}
+
+/* ---------- Gesamtsieg ---------- */
+
+.baum-sieger {
+  --gross: 11rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(150px, 1fr);
+  grid-auto-rows: auto;
+  gap: 14px;
+  overflow: hidden;
+  min-height: 440px;
+  padding: 24px 16px;
+  background: var(--c);
+  color: #fff;
+}
+/* Die Punkte füllen, was über dem Namen frei ist, Ton in Ton in der Farbe des Siegers */
+.baum-sieger-zahl {
+  container-type: size;
+  min-height: 0;
+  color: color-mix(in srgb, var(--c), #fff 24%);
+}
+.baum-sieger-zahl b {
+  display: block;
+  font: 400 min(84cqh, 90cqw) / 1 var(--font-display);
+}
+.baum-sieger-was {
+  font: 700 1.25rem / 1.2 var(--font-body);
+}
+.baum-sieger-text {
+  max-width: 34ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.baum-rang {
+  margin-top: 8px;
+  border-top: 3px solid;
+}
+.baum-rang li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.5);
+  font: 400 1.6rem / 1.5 var(--font-display);
+  text-transform: uppercase;
+}
+.baum-rang span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.baum-rang b {
+  font-weight: 400;
+}
+.baum-sieger .row {
+  margin-top: 8px;
+}
+.baum-sieger .btn {
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
+}
+.baum-sieger .btn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.16);
+}
+.baum-sieger .btn.primary,
+.baum-sieger .btn.primary:hover:not(:disabled) {
+  background: #fff;
+  color: #0c0c0c;
+}
+.fetzen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fetzen i {
+  position: absolute;
+  left: var(--x);
+  top: -40px;
+  width: calc(18px * var(--g));
+  height: calc(26px * var(--g));
+  background: var(--h);
+  clip-path: polygon(0 12%, 34% 0, 100% 8%, 88% 52%, 100% 100%, 42% 90%, 0 100%, 10% 48%);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .baum-sieger.neu {
+    animation: sieger-flut 520ms cubic-bezier(0.6, 0, 0.2, 1) 620ms backwards;
+  }
+  .baum-sieger.neu > :is(p, .fit, ol, .row, .baum-sieger-zahl) {
+    animation: zieh-info 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 1000ms backwards;
+  }
+  .baum-sieger.neu > .fit {
+    animation: sieger-name 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 900ms backwards;
+  }
+  .baum-sieger.neu > :is(ol, .row) {
+    animation-delay: 1250ms;
+  }
+  .entschieden .baum > .fertig .baum-farbe {
+    animation: baum-voll 360ms cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i) * 90ms) backwards;
+  }
+  .fetzen i {
+    animation: fetzen 1900ms cubic-bezier(0.3, 0.2, 0.7, 1) calc(600ms + var(--d));
+  }
+}
+@keyframes sieger-flut {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes sieger-name {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+@keyframes fetzen {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(30px, 110vh) rotate(calc(var(--r) * 2.5));
+  }
+}
+@media (min-width: 880px) {
+  .baum-sieger {
+    --gross: min(17rem, 38vh);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    gap: 2.4vh;
+    padding: 32px 36px;
+    overflow-y: auto;
+  }
+  .baum-sieger-was {
+    font-size: 1.75rem;
+  }
+  .baum-sieger-text {
+    font-size: 1.375rem;
+  }
+}
+
+/* ---------- Bildschirm der Gruppe ---------- */
+
+.baum-tv {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  height: auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  background: #fff;
+}
+.baum-tv .baum-tafel {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+.baum-tv .baum-tafel > .fit {
+  margin: 3.4vh 2.4vw 2.6vh;
+}
+.baum-tv.entschieden .baum-tafel {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.baum-tv .baum > li {
+  --mehr: 0.2;
+  --name: 1.8rem;
+  padding-inline: 2.4vw;
+}
+.baum-tv .baum-was small {
+  font-size: 1.15rem;
+}
+.baum-tv-stand {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 3px;
+}
+.baum-tv-stand > li {
+  grid-column: span 2;
+}
+.baum-tv-stand:is([data-n='2'], [data-n='4']) > li,
+.baum-tv-stand[data-n='5'] > li:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.baum-tv-stand li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+  min-width: 0;
+  padding: 0 0.5em;
+  background: var(--c);
+  color: #fff;
+  font: 400 1.6rem / 1.5 var(--font-display);
+  text-transform: uppercase;
+}
+.baum-tv-stand span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.baum-tv-stand b {
+  font-weight: 400;
+}
+.baum-tv .zieh-info {
+  gap: 1.4vh;
+  padding: 3vh 0;
+}
+.baum-tv .zieh-info > * {
+  margin-inline: 2.4vw;
+}
+.baum-tv .zieh-info .zieh-regel {
+  display: block;
+}
+.baum-tv .offen-text {
+  font-size: 1.5rem;
+}
+.zieh-tv {
+  font-weight: 600;
+}
+.baum-tv .zieh-punkte {
+  font-size: 4.4rem;
+}
+.baum-tv .baum-sieger {
+  padding: 5vh 3vw;
+}

@@ -18,6 +18,7 @@ export const meta = {
   name: 'Krimidoku',
   description: 'Sudoku für Kriminalfälle. Ihr löst einen Fall zusammen: Wer stand wo, und wer war es?',
   players: [2, 6],
+  zusammen: true, // alle gewinnen gemeinsam, deshalb nicht im Gewinnbaum
   options: [
     {
       id: 'stufe',
@@ -1960,7 +1961,7 @@ export const style = `
   .kd-hint { margin: 0; min-height: 2.7em; font-size: var(--t-sm); }
   .kd-hint:empty { display: none; }
   .kd-sheet.is-solved .kd-token:not(.culprit):not([data-p="0"]) .kd-pawn { opacity: .45; transition: opacity 500ms ease-out 150ms; }
-  .kd-hint .link { font-size: inherit; }
+  .kd-hint .link { min-height: 0; padding: 1px 8px; }
 
   /* Leiste mit den Personen */
   .kd-tray { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px; }
@@ -2011,8 +2012,8 @@ export const style = `
   .kd-clue.fresh.is-bad path + path { animation-delay: 90ms; }
   .kd-clue.fresh.is-bad .kd-clue-text { animation: kd-shake 260ms ease-out; }
   .kd-ref { display: inline-flex; align-items: baseline; gap: 3px; margin: 0; padding: 0 1px; border: 0; background: none;
-    color: inherit; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline 2px; text-underline-offset: 3px; }
-  .kd-ref:hover { background: var(--wash); }
+    color: inherit; font: inherit; font-weight: 700; cursor: pointer; background: var(--wash); }
+  .kd-ref:hover { background: var(--hairline); }
   .kd-ref i { display: inline-block; width: 8px; height: 8px; background: var(--pc); outline: 1.5px solid #fff; }
 
   /* Notizen auf dem Grundriss: Person wählen, ihre möglichen Felder antippen */
@@ -2031,7 +2032,7 @@ export const style = `
   .kd-pen-who.sel .kd-pen-count { color: #fff; }
   .kd-pen-hint { margin: 10px 0 8px; min-height: 2.7em; font-size: var(--t-sm); }
   .kd-pen-hint:empty { display: none; }
-  .kd-pen-hint .link { font-size: inherit; }
+  .kd-pen-hint .link { min-height: 0; padding: 1px 8px; }
   .kd-pen-links { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; }
   .kd-pen-board { max-width: 420px; }
   .kd-pen-plan { container-type: inline-size; }
@@ -2062,7 +2063,6 @@ export const style = `
   .kd-notes-foot:empty { display: none; }
 
   .kd-rules { font-size: var(--t-sm); }
-  .kd-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .kd-rules-list { margin: 10px 0 8px; padding-left: 1.3em; max-width: 60ch; }
   .kd-rules-list li { margin-bottom: 6px; }
   .kd-rules-tip { margin: 0; }

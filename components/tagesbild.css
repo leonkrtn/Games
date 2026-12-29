@@ -854,7 +854,6 @@
 }
 .tb-dayview-nav .link:disabled {
   color: var(--hairline);
-  text-decoration-color: var(--hairline);
   cursor: default;
 }
 

@@ -107,6 +107,23 @@ const PLAKATE = {
       rot(180, 109, 340, pk('turn', 380, wort('FLIP', 16, 288, 186, 108, W), '109 340'))],
   },
 
+  tabu: {
+    size: [390, 214],
+    grund: R,
+    wand: (u, T) => {
+      const a = wordH('SAG ES', 16, 124, 30);
+      return bg(R) + wort('TABU', 16, 14, 358, 96, W) + p(a.d, W) + p(wordH('NICHT', a.x + a.w + 14, 124, 30).d, W) + zensur(6, 131, 172, 17, -1.2) + zensur(150, 131, 112, 17, 1.4) + T(16, 178, ['Erklären, ohne die verbotenen', 'Wörter zu sagen.'], W);
+    },
+    offen: [452, () => {
+      const zeilen = [['SAG', 16, 226], ['ES', 224, 134], ['NICHT', 16, 358]];
+      return (
+        bg(R) + pk('drop', 0, wort('TABU', 16, 14, 358, 190, W)) +
+        zeilen.map(([t, x, w], i) => pk('up2', 160 + i * 70, wort(t, x, i < 2 ? 232 : 344, w === 226 ? 184 : w === 134 ? 134 : w, 92, W))).join('') +
+        pk('left', 520, zensur(0, 254, 214, 50, -2)) + pk('right', 640, zensur(210, 252, 170, 50, 1.6)) + pk('left', 780, zensur(-6, 366, 402, 50, -1))
+      );
+    }],
+  },
+
   'schiffe-versenken': {
     size: [390, 248],
     grund: W,
@@ -358,6 +375,9 @@ const PLAKATE = {
 
 // --- Teile, die in beiden Fassungen vorkommen ---
 
+// Schwarzer Balken über einem Wort, das keiner sagen darf
+const zensur = (x, y, w, h, a) => rot(a, x + w / 2, y + h / 2, r(x, y, w, h, K));
+
 // Kästchen mit einem dicken Kreuz, etwas über den Rand gestrichen
 function kreuz(x, y, w, h, k, d) {
   const strich = (path, dd) => (d ? pk('cross', dd, p(path, R), `${x + w / 2} ${y + h / 2}`) : p(path, R));
@@ -404,6 +424,24 @@ function kritzeln(u, y1, h1, y2, h2) {
     `<g clip-path="url(#${u}m)"><path class="pk-scribble" pathLength="1" d="${z}" fill="none" stroke="${R}" stroke-width="8" stroke-linejoin="round"/></g>` +
     p(m, 'none', `stroke="${R}" stroke-width="2.5" stroke-linejoin="round"`)
   );
+}
+
+
+// Gewinnbaum: wachsende Zahlen, weil jedes Spiel einen Punkt mehr gibt. Mit wortmarke (Farbe) das ganze Plakat.
+export function baumSvg(farbe = W, letzte = R, wortmarke = false) {
+  // „1 2 3 4 5“: Jede Zahl ist so groß wie das, was sie bringt
+  const hoehen = [44, 66, 92, 122, 158];
+  const breit = hoehen.map((h, i) => wordH(String(i + 1), 0, 0, h).w);
+  const summe = breit.reduce((n, w) => n + w, 0) + 4 * 9;
+  const y = wortmarke ? 296 : 158;
+  let x = wortmarke ? (390 - summe) / 2 + 2 : 0;
+  const zahlen = hoehen.map((h, i) => {
+    const d = wordH(String(i + 1), x, y - h, h).d;
+    x += breit[i] + 9;
+    return pk('up', (wortmarke ? 240 : 0) + i * 80, p(d, i === 4 ? letzte : farbe));
+  });
+  if (!wortmarke) return `<svg viewBox="0 0 ${summe.toFixed(1)} 158" aria-hidden="true" focusable="false">${zahlen.join('')}</svg>`;
+  return `<svg viewBox="0 0 390 304" aria-hidden="true" focusable="false">${pk('drop', 0, wort('GEWINNBAUM', 16, 4, 358, 112, wortmarke))}${zahlen.join('')}</svg>`;
 }
 
 // --- Ersatzplakat aus dem Namen ---
@@ -489,9 +527,10 @@ export function besteFassung(id, name, w, h) {
 /**
  * Reihenfolge und Reihen der Wand. Halbe Kacheln stehen immer zu zweit. Schmale Wände: volle Kacheln allein,
  * halbe paarweise. Breite: Blocksatz, die Umbrüche so gewählt, dass die Reihen möglichst gleich hoch sind.
+ * immer: auch auf schmalen Wänden Blocksatz (kleine Plakate zum Auswählen).
  * → [[{ id, name, ratio, … }]]
  */
-export function reihen(spiele, breite, ziel = 240) {
+export function reihen(spiele, breite, ziel = 240, immer = false) {
   const units = [];
   const halbe = spiele.filter((s) => plakat(s.id, s.name).half);
   const done = new Set();
@@ -501,7 +540,7 @@ export function reihen(spiele, breite, ziel = 240) {
     pair.forEach((q) => done.add(q.id));
     units.push(pair);
   }
-  if (breite < 600) return units;
+  if (breite < 600 && !immer) return units;
   const list = units.flat();
   const ar = list.map((s) => plakat(s.id, s.name).ratio);
   const best = [0];

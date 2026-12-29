@@ -1135,7 +1135,6 @@ export const style = `
 
   /* ---------- Regeln ---------- */
   .sv-rules { font-size: var(--t-sm); }
-  .sv-rules summary { width: max-content; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .sv-rules ol { display: grid; gap: 4px; max-width: 60ch; margin-top: 8px; padding-left: 1.4em; list-style: decimal; }
 
   @media (min-width: 700px) {
